@@ -1,0 +1,95 @@
+
+==============================================================================
+C0  Lemma 5: G(c) = c ln F(t/sqrt c) is concave on (0, inf)  (F(s) = P(|g| <= s))
+==============================================================================
+max second difference over grid = 2.536e-16  (<= 0 up to rounding => concave)
+
+==============================================================================
+C0b Theorem 2 (distributional form): P(||Bz||_inf <= t) <= P(sqrt(k/d)||g_k||_inf <= t)
+==============================================================================
+t=0.2: P(frame max <= t)=0.0011   bound=0.0132   ok=True
+t=0.4: P(frame max <= t)=0.0469   bound=0.2795   ok=True
+t=0.6: P(frame max <= t)=0.2526   bound=0.7349   ok=True
+t=0.8: P(frame max <= t)=0.5701   bound=0.9473   ok=True
+
+==============================================================================
+C1  gamma_d = E max g^2 and the Kamath bound  E max_N g >= sqrt(ln N/(pi ln 2))
+==============================================================================
+N=       2: gamma_N=  1.637  2lnN=  1.386   Emax=0.564 >= 0.564
+N=       8: gamma_N=  3.457  2lnN=  4.159   Emax=1.424 >= 0.977
+N=      64: gamma_N=  6.914  2lnN=  8.318   Emax=2.344 >= 1.382
+N=     512: gamma_N= 10.675  2lnN= 12.477   Emax=3.044 >= 1.693
+N=    4096: gamma_N= 14.552  2lnN= 16.636   Emax=3.626 >= 1.954
+N=   65536: gamma_N= 19.813  2lnN= 22.181   Emax=4.291 >= 2.257
+N= 1000000: gamma_N= 25.044  2lnN= 27.631   Emax=4.863 >= 2.519
+
+==============================================================================
+C2  Lemma 1: subtractive-dither absmax quantizer, MSE = d E||y||_inf^2 / (12 L^2)
+==============================================================================
+b=3: dithered MSE=5.3869e+01  predicted=5.3897e+01  ratio=0.9995   | deterministic MSE / pred = 0.8127
+b=4: dithered MSE=9.7384e+00  predicted=9.7504e+00  ratio=0.9988   | deterministic MSE / pred = 0.9628
+b=8: dithered MSE=3.0337e-02  predicted=3.0394e-02  ratio=0.9981   | deterministic MSE / pred = 0.9923
+
+==============================================================================
+C3  Theorem 1: Haar-averaged E||Ux||_inf^2 = tr(Sigma) gamma_d / d for EVERY Sigma
+==============================================================================
+         isotropic: Haar avg=   6.8904 +- 0.0040   theory=   6.9139
+  rank-4 projector: Haar avg=   0.4394 +- 0.0049   theory=   0.4321
+   power-law 1/i^2: Haar avg=   0.1766 +- 0.0027   theory=   0.1760
+   1 massive spike: Haar avg= 117.8962 +- 4.2109   theory= 114.8355
+  heavy-tailed (multivariate t, nu=3, spiked scale): invariance is distribution-free
+    multivariate t: Haar avg=  47.3392 +- 0.3330   theory=  47.7504
+
+==============================================================================
+C4  Theorems 2-3: LB <= optimised rotation <= EBH ; Haar pays gamma_d
+==============================================================================
+       rank-2 proj: r_eff=  2.00  LB=  0.0511  opt=  0.0507  EBH=  0.0507  RHT=  0.2010  Haar(th)=  0.2161  trivial c= 0.0312
+       rank-8 proj: r_eff=  8.00  LB=  0.4322  opt=  0.4467  EBH=  0.4468  RHT=  0.8728  Haar(th)=  0.8642  trivial c= 0.1250
+ spiked r=4 + bulk: r_eff=  3.54  LB=  1.9712  opt=  5.3698  EBH=  5.3698  RHT= 10.9357  Haar(th)= 11.1271  trivial c= 1.6094
+         isotropic: r_eff= 64.00  LB=  6.9139  opt=  6.8967  EBH=  6.9012  RHT=  6.9384  Haar(th)=  6.9139  trivial c= 1.0000
+
+==============================================================================
+C5  Corollary 1: rank-r projector, Haar/EBH gain = gamma_d / gamma_r (scaling log d / log r)
+==============================================================================
+d=  256 r=  2: EBH= 1.657x(tr/d)  [theory gamma_r= 1.637]   RHT=10.419x(tr/d) [gamma_d= 9.404]   gain= 6.29 = 1.33 bits
+d=  256 r= 16: EBH= 4.527x(tr/d)  [theory gamma_r= 4.549]   RHT= 9.274x(tr/d) [gamma_d= 9.404]   gain= 2.05 = 0.52 bits
+d=  256 r= 64: EBH= 6.954x(tr/d)  [theory gamma_r= 6.914]   RHT= 9.366x(tr/d) [gamma_d= 9.404]   gain= 1.35 = 0.21 bits
+d= 1024 r=  2: EBH= 1.611x(tr/d)  [theory gamma_r= 1.637]   RHT=10.046x(tr/d) [gamma_d=11.958]   gain= 6.24 = 1.32 bits
+d= 1024 r= 16: EBH= 4.497x(tr/d)  [theory gamma_r= 4.549]   RHT=12.186x(tr/d) [gamma_d=11.958]   gain= 2.71 = 0.72 bits
+d= 1024 r= 64: EBH= 6.879x(tr/d)  [theory gamma_r= 6.914]   RHT=12.023x(tr/d) [gamma_d=11.958]   gain= 1.75 = 0.40 bits
+d= 4096 r=  2: EBH= 1.590x(tr/d)  [theory gamma_r= 1.637]   RHT=13.685x(tr/d) [gamma_d=14.552]   gain= 8.60 = 1.55 bits
+d= 4096 r= 16: EBH= 4.611x(tr/d)  [theory gamma_r= 4.549]   RHT=14.671x(tr/d) [gamma_d=14.552]   gain= 3.18 = 0.83 bits
+d= 4096 r= 64: EBH= 6.859x(tr/d)  [theory gamma_r= 6.914]   RHT=14.377x(tr/d) [gamma_d=14.552]   gain= 2.10 = 0.53 bits
+
+==============================================================================
+C6  Corollary 2: group size g; Haar = tr*gamma_g/d per coordinate; any U >= tr/d
+==============================================================================
+g=  16: Haar=   7.965 theory=   8.068  identity U=    7.956  RHT=   8.062  floor tr/d= 1.773  max gain bits <= 1.09
+g=  64: Haar=  12.177 theory=  12.261  identity U=   12.050  RHT=  12.353  floor tr/d= 1.773  max gain bits <= 1.39
+g= 256: Haar=  16.489 theory=  16.677  identity U=   16.308  RHT=  16.150  floor tr/d= 1.773  max gain bits <= 1.62
+
+==============================================================================
+C7  Counterexample: Gaussianity is necessary for Theorem 2 (Rademacher data)
+==============================================================================
+Cov = I, r_eff = d = 256.  U = H gives E||Ux||_inf^2 = 1.000 (= tr/d = 1)
+Gaussian lower bound (Thm 2, k=d) would claim >= gamma_d = 9.404;  Haar gives 9.376 (theory gamma_d = 9.404)
+
+==============================================================================
+C8  Spiked model (massive activations): gain of EBH over Haar vs spike energy
+==============================================================================
+rho=   0.01: LB=   11.958  Haar=    12.078  EBH=    11.953  gain= 1.01 (0.01 bits)   bracket EBH in [11.96, 23.97]  limit gamma_d/gamma_r=4.84
+rho=   0.10: LB=   11.958  Haar=    13.154  EBH=    12.968  gain= 1.01 (0.01 bits)   bracket EBH in [11.96, 24.41]  limit gamma_d/gamma_r=4.84
+rho=   1.00: LB=   11.958  Haar=    23.917  EBH=    19.760  gain= 1.21 (0.14 bits)   bracket EBH in [11.96, 28.88]  limit gamma_d/gamma_r=4.84
+rho=  10.00: LB=   12.622  Haar=   131.541  EBH=    58.172  gain= 2.26 (0.59 bits)   bracket EBH in [11.96, 73.51]  limit gamma_d/gamma_r=4.84
+rho= 100.00: LB=  126.166  Haar=  1207.785  EBH=   337.406  gain= 3.58 (0.92 bits)   bracket EBH in [11.96, 519.90]  limit gamma_d/gamma_r=4.84
+rho=1000.00: LB= 1261.601  Haar= 11970.222  EBH=  2732.733  gain= 4.38 (1.07 bits)   bracket EBH in [11.96, 4983.71]  limit gamma_d/gamma_r=4.84
+
+==============================================================================
+C9  Sandwich for flat rank-r covariances:  LB (Thm 2) = EBH (Thm 3) = gamma_r * tr/d  << Haar
+==============================================================================
+d= 1024 r=   16: LB/(tr/d)=  4.549   Haar/(tr/d)= 11.958   max rotation gain =  2.63 (0.70 bits)
+d= 1024 r=  256: LB/(tr/d)=  9.404   Haar/(tr/d)= 11.958   max rotation gain =  1.27 (0.17 bits)
+d= 1024 r= 1024: LB/(tr/d)= 11.958   Haar/(tr/d)= 11.958   max rotation gain =  1.00 (0.00 bits)
+d= 8192 r=   16: LB/(tr/d)=  4.549   Haar/(tr/d)= 15.859   max rotation gain =  3.49 (0.90 bits)
+d= 8192 r=  256: LB/(tr/d)=  9.404   Haar/(tr/d)= 15.859   max rotation gain =  1.69 (0.38 bits)
+d= 8192 r= 8192: LB/(tr/d)= 15.859   Haar/(tr/d)= 15.859   max rotation gain =  1.00 (0.00 bits)
