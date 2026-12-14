@@ -32,7 +32,7 @@ See `docs/RESEARCH.md` Part VII.2 and `experiments/results/summary.md`. All numb
 
 ## End‑to‑end GPU results (Kaggle T4)
 
-OLMoE‑1B‑7B, perplexity WikiText‑2 / C4, calibration seed 0 (seeds 1–2 pending). FP16: 7.488 / 11.808.
+OLMoE‑1B‑7B, perplexity WikiText‑2 / C4, calibration seed 0 (3‑seed means in `experiments/results/summary.md`). FP16: 7.488 / 11.808.
 
 | bits | group | calib seqs | RTN | GPTQ rel=1% | GPTQ‑CV | Stein+CV |
 |---|---|---|---|---|---|---|
@@ -41,8 +41,10 @@ OLMoE‑1B‑7B, perplexity WikiText‑2 / C4, calibration seed 0 (seeds 1–2 p
 | 4 | per‑channel | 16 | 8.426 / 12.718 | 8.542 / 12.612 | 8.306 / 12.509 | **8.296 / 12.499** |
 | 4 | per‑channel | 128 | 8.426 / 12.718 | 8.278 / 12.478 | 8.235 / 12.454 | **8.235** / 12.466 |
 
-With 16 calibration sequences the default 1% damping is worse than RTN on WikiText‑2; data‑chosen damping
-reverses this. With 128 sequences the gain is small (5–6% of the gap to FP16). A negative CPU result
+Over 3 calibration seeds: with 16 sequences, Stein+CV beats GPTQ‑1% on every seed (closing 22–28% of the gap
+to FP16) and cuts the seed‑to‑seed spread up to ~3.7×; GPTQ‑1% is worse than RTN on average on WikiText‑2 but
+not on every seed. With 128 sequences the gain is ~5% at 3 bit (same sign on all seeds) and absent at 4 bit
+per‑channel. A negative CPU result
 (Granite, 3 bit, 64 sequences: CV loses to 1%) is reported in `docs/RESEARCH.md` and `docs/HANDOFF.md`.
 Qwen2.5‑7B runs are in progress.
 

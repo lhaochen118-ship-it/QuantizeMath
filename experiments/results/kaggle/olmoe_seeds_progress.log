@@ -1,0 +1,27 @@
+[   0.2m] env 2.11.0+cu130 5.20.2 ['Tesla T4', 'Tesla T4']
+[   2.3m] data ready {'wikitext2': (140, 2048), 'c4': (256, 2048)} cal seeds [1, 2]
+[  21.9m] DONE cv_b3_g128_n16_s1 {'wikitext2': 9.303, 'c4': 13.362} 19.6 min
+[  29.6m] DONE default_b3_g128_n16_s1 {'wikitext2': 9.794, 'c4': 13.745} 7.7 min
+[  37.3m] DONE stein_cv_b3_g128_n16_s1 {'wikitext2': 9.225, 'c4': 13.337} 7.6 min
+[  44.7m] DONE cv_b4_gNone_n16_s1 {'wikitext2': 8.26, 'c4': 12.518} 7.4 min
+[  52.3m] DONE default_b4_gNone_n16_s1 {'wikitext2': 8.415, 'c4': 12.585} 7.6 min
+[  59.9m] DONE stein_cv_b4_gNone_n16_s1 {'wikitext2': 8.24, 'c4': 12.478} 7.5 min
+[  83.2m] DONE cv_b3_g128_n128_s1 {'wikitext2': 9.171, 'c4': 13.217} 23.3 min
+[  94.5m] DONE default_b3_g128_n128_s1 {'wikitext2': 9.234, 'c4': 13.244} 11.2 min
+[ 105.9m] DONE stein_cv_b3_g128_n128_s1 {'wikitext2': 9.168, 'c4': 13.206} 11.4 min
+[ 117.4m] DONE cv_b4_gNone_n128_s1 {'wikitext2': 8.219, 'c4': 12.434} 11.5 min
+[ 128.8m] DONE default_b4_gNone_n128_s1 {'wikitext2': 8.214, 'c4': 12.417} 11.4 min
+[ 140.4m] DONE stein_cv_b4_gNone_n128_s1 {'wikitext2': 8.221, 'c4': 12.443} 11.5 min
+[ 160.3m] DONE cv_b3_g128_n16_s2 {'wikitext2': 9.334, 'c4': 13.35} 19.9 min
+[ 168.1m] DONE default_b3_g128_n16_s2 {'wikitext2': 9.854, 'c4': 13.827} 7.8 min
+[ 175.9m] DONE stein_cv_b3_g128_n16_s2 {'wikitext2': 9.268, 'c4': 13.323} 7.8 min
+[ 183.6m] DONE cv_b4_gNone_n16_s2 {'wikitext2': 8.295, 'c4': 12.521} 7.6 min
+[ 191.4m] DONE default_b4_gNone_n16_s2 {'wikitext2': 8.455, 'c4': 12.649} 7.8 min
+[ 199.3m] DONE stein_cv_b4_gNone_n16_s2 {'wikitext2': 8.236, 'c4': 12.5} 7.9 min
+[ 222.6m] DONE cv_b3_g128_n128_s2 {'wikitext2': 9.148, 'c4': 13.179} 23.2 min
+[ 234.0m] DONE default_b3_g128_n128_s2 {'wikitext2': 9.216, 'c4': 13.239} 11.4 min
+[ 245.5m] DONE stein_cv_b3_g128_n128_s2 {'wikitext2': 9.115, 'c4': 13.196} 11.5 min
+[ 256.8m] DONE cv_b4_gNone_n128_s2 {'wikitext2': 8.245, 'c4': 12.444} 11.3 min
+[ 268.3m] DONE default_b4_gNone_n128_s2 {'wikitext2': 8.269, 'c4': 12.455} 11.5 min
+[ 279.8m] DONE stein_cv_b4_gNone_n128_s2 {'wikitext2': 8.234, 'c4': 12.466} 11.4 min
+[ 279.8m] ALL DONE

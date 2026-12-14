@@ -61,7 +61,7 @@ và danh sách việc tiếp theo được xếp hạng.
 | Mệnh đề 5: Stein‑GPTQ trội có điều kiện | chứng minh đầy đủ | S8: 20/20 | E4: 24/24 ô; Stein+CV tốt nhất 23/24; E6: tốt nhất 4/4 (WikiText‑2) | mới |
 | Conjecture 1: Stein trội vô điều kiện | **mở** | S8 | – | đóng góp thống kê tiềm năng lớn nhất |
 | Hệ quả 6: MoE starvation, luật căn bậc hai $n_e\propto\sqrt{\pi_eK_e}$ | chứng minh từ Đl 1–2 | – | E5a mức lớp: đạt; **luật căn bậc hai chưa kiểm end‑to‑end** | |
-| End‑to‑end OLMoE‑1B‑7B (GPU) | – | – | **tích cực** ở 16 chuỗi, nhỏ ở 128 chuỗi | 1 seed; seed 1–2 đang chạy |
+| End‑to‑end OLMoE‑1B‑7B (GPU) | – | – | **tích cực, vững qua 3 seed** ở 16 chuỗi; nhỏ ở 128 chuỗi 3 bit; **không có** ở 128 chuỗi 4 bit | 3 seed |
 | End‑to‑end Granite (CPU) | – | – | tích cực ở 8 chuỗi; **âm ở 64 chuỗi, 3 bit** | xem mục 5 |
 | End‑to‑end Qwen2.5‑7B (GPU) | – | – | lượt đầu xong; phần còn lại đang chạy | xem mục 6 |
 
@@ -131,13 +131,33 @@ Thiết lập, tiêu chí bác bỏ và bảng đầy đủ ở `RESEARCH.md` VI
 | 4 | per‑channel | 16 | 8.426 / 12.718 | 8.542 / 12.612 | 8.306 / 12.509 | **8.296 / 12.499** |
 | 4 | per‑channel | 128 | 8.426 / 12.718 | 8.278 / 12.478 | 8.235 / 12.454 | **8.235** / 12.466 |
 
-- **Tích cực (khớp Định lý 2, Hệ quả 6):** ở 16 chuỗi, GPTQ‑1% **tệ hơn RTN** trên WikiText‑2 (3 bit 10.30 > 9.88; 4 bit 8.54 > 8.43). CV đảo ngược điều đó; Stein+CV thu hẹp khoảng cách tới FP16 thêm 33% (3 bit) và 23% (4 bit).
-- **Nhỏ:** ở 128 chuỗi chỉ còn 5–6% khoảng cách. Một seed ⇒ chưa biết có ý nghĩa thống kê không (seed 1–2 đang chạy).
+- (Bảng trên là seed 0. Kết quả 3 seed ở mục 5.2b; một nhận định của seed 0 đã phải sửa.) **Tích cực (khớp Định lý 2, Hệ quả 6), seed 0:** ở 16 chuỗi, GPTQ‑1% **tệ hơn RTN** trên WikiText‑2 (3 bit 10.30 > 9.88; 4 bit 8.54 > 8.43). CV đảo ngược điều đó; Stein+CV thu hẹp khoảng cách tới FP16 thêm 33% (3 bit) và 23% (4 bit).
+- **Nhỏ:** ở 128 chuỗi chỉ còn 5–6% khoảng cách (seed 0); xem 5.2b cho kết luận qua 3 seed.
 - **Giới hạn:** Stein+CV@16 (9.37) vẫn kém GPTQ‑1%@128 (9.24): sửa được cách dùng ngân sách nhỏ, không bù được thiếu dữ liệu.
 - Damping CV chọn: trung bình $\log_{10}$rel = −0.15 (rel ≈ 0.7) ở 16 chuỗi, −0.46 (≈ 0.35) ở 128 chuỗi ⇒ 35–70× lớn hơn 1%, giảm theo $n$ đúng chiều Định lý 4.
 - `frac_n_lt_d` = 6.5% ma trận ở 16 chuỗi (expert hiếm), 0 ở 128 chuỗi.
 - Chi phí: CV thêm ≈ 11–12 phút / lượt trên OLMoE (quantize ≈ 3 phút với 1%, 14–18 phút với CV). Damping CV không phụ thuộc số bit nên được lưu đệm theo (seed, ncal) và dùng lại cho các lượt sau, kể cả Stein+CV — **thời gian của các lượt dùng lại không gồm phần CV**.
 - Dữ liệu: `experiments/results/kaggle/olmoe_results.jsonl`, log tiến độ `olmoe_progress.log`, damping từng ma trận `olmoe_damping/*.json` (mỗi bản ghi có `rel`, `n`, `d`, nguồn rel).
+
+### 5.2b OLMoE qua 3 seed calibration
+**Bảng (seed 0, 1, 2; mỗi seed một tập 16 ⊂ 128 chuỗi riêng).** Trung bình ± độ lệch chuẩn, WikiText‑2 / C4. Cột cuối: hiệu (GPTQ‑1% − Stein+CV) trên WikiText‑2 ghép cặp theo seed.
+
+| bit | group | chuỗi | GPTQ 1% | GPTQ‑CV | Stein+CV | hiệu 1% − Stein (min…max) |
+|---|---|---|---|---|---|---|
+| 3 | 128 | 16 | 9.984±0.278 / 13.822±0.074 | 9.356±0.068 / 13.358±0.007 | **9.288±0.076 / 13.328±0.008** | 0.696 (0.570…0.931) |
+| 3 | 128 | 128 | 9.230±0.012 / 13.246±0.009 | 9.174±0.029 / 13.201±0.019 | **9.140±0.027** / 13.202±0.005 | 0.090 (0.066…0.101) |
+| 4 | per‑channel | 16 | 8.470±0.065 / 12.615±0.032 | 8.287±0.024 / 12.516±0.006 | **8.258±0.034 / 12.492±0.012** | 0.213 (0.174…0.246) |
+| 4 | per‑channel | 128 | 8.254±0.034 / **12.450**±0.031 | 8.233±0.013 / 12.444±0.010 | **8.230**±0.008 / 12.458±0.013 | 0.024 (−0.007…0.043) |
+
+RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit). Kết luận qua 3 seed:
+- **Ở 16 chuỗi, lợi ích vững:** Stein+CV thắng GPTQ‑1% ở **3/3 seed** cho cả hai mức bit và cả hai tập đánh giá; trung bình thu hẹp khoảng cách tới FP16 thêm 28% (3 bit) và 22% (4 bit).
+- **Sửa lại nhận định của seed 0:** "GPTQ‑1% tệ hơn RTN" chỉ đúng ở **1/3 seed** với 3 bit (10.30; hai seed còn lại 9.79 và 9.85 tốt hơn RTN 9.88) và **2/3 seed** với 4 bit (8.54, 8.46 so với RTN 8.43; seed 1 là 8.42). Trung bình qua seed, GPTQ‑1% vẫn kém RTN trên WikiText‑2 ở cả hai mức bit (9.98 > 9.88; 8.47 > 8.43), nhưng tốt hơn RTN trên C4. Đây là vùng biên, không phải đảo ngược rõ rệt.
+- **Phát hiện mới: damping lớn làm kết quả ổn định hơn theo seed.** Ở 16 chuỗi, độ lệch chuẩn qua seed giảm từ 0.278 xuống 0.076 (3 bit, ~3.7 lần) và từ 0.065 xuống 0.034 (4 bit). Điều này khớp trực giác của Định lý 2: damping là prior, nên giảm phương sai ước lượng theo mẫu calibration.
+- **Ở 128 chuỗi, 3 bit:** lợi ích nhỏ (5% khoảng cách) nhưng **cùng dấu ở 3/3 seed** trên cả hai tập ⇒ có thật, không phải nhiễu.
+- **Ở 128 chuỗi, 4 bit per‑channel: không có lợi ích (kết quả trung tính/âm).** Trên WikiText‑2 hiệu trung bình 0.024 với một seed âm; trên C4, Stein+CV **kém** GPTQ‑1% (12.458 so với 12.450; thua ở seed 1 và 2).
+- Tổng cộng 12 cặp (seed × cấu hình): Stein+CV < GPTQ‑1% ở 11/12 trên WikiText‑2 và 10/12 trên C4; Stein+CV ≤ CV ở 11/12 trên WikiText‑2 nhưng chỉ 8/12 trên C4. **Lợi ích của Stein so với CV trên C4 không ổn định.**
+- Dữ liệu: `experiments/results/kaggle/olmoe_seeds_results.jsonl`, `olmoe_seeds_damping/`, `olmoe_seeds_progress.log`, `olmoe_seeds_kernel_stdout.log`. Bảng sinh bởi `kaggle_seeds()` trong `summarize_results.py`.
+- **Hệ quả cho hướng tiếp theo:** (i) thông điệp "GPTQ‑1% thua RTN" ở end‑to‑end yếu hơn ở mức lớp; nên nhấn mạnh *ổn định theo seed* và *thắng ở mọi seed* thay vì "thua RTN"; (ii) cần giải thích vì sao lợi ích biến mất ở 4 bit per‑channel, 128 chuỗi (có thể chỉ là $n/d$ đủ lớn, đúng Định lý 4); (iii) Stein so với CV trên C4 không ổn định ⇒ chưa nên quảng bá Stein như cải tiến end‑to‑end chắc chắn.
 
 ### 5.3 Qwen2.5‑7B (dense) trên Kaggle (2×T4). FP16 = 6.833 / 11.881
 - Đã có: RTN 3 bit g128 = 11.971 / 18.343; GPTQ‑1% 3 bit g128 @16 chuỗi = 8.940 / 14.022 (`experiments/results/kaggle/qwen7b_run1.jsonl`).
@@ -150,7 +170,7 @@ Thiết lập, tiêu chí bác bỏ và bảng đầy đủ ở `RESEARCH.md` VI
 | Kernel | Nội dung | Nơi kết quả sẽ được lưu |
 |---|---|---|
 | `qcal-qwen7b` (v2) | 9 lượt: cv/stein_cv 3b g128 @16; cv/default/stein_cv 3b g128 @128; rtn 4b; cv/default/stein_cv 4b per‑channel @16 | `experiments/results/kaggle/qwen7b_results.jsonl` (+ damping, progress log) |
-| `qcal-olmoe-seeds` | seed calibration 1 và 2; {16,128} chuỗi × {3b g128, 4b per‑channel} × {cv, default, stein_cv} = 24 lượt | `experiments/results/kaggle/olmoe_seeds_results.jsonl` |
+| `qcal-olmoe-seeds` | **ĐÃ XONG** (24/24 lượt, không lỗi) | `experiments/results/kaggle/olmoe_seeds_results.jsonl` |
 
 - Lấy kết quả: `kaggle kernels output <tài khoản>/<kernel> -p DIR` (chỉ hoạt động sau khi kernel kết thúc; trong lúc chạy không lấy được log hay file).
 - `summarize_results.py` tự nhận `qwen7b_results.jsonl` và `olmoe_seeds_results.jsonl`; hàm `kaggle_seeds()` in trung bình ± độ lệch chuẩn qua seed 0–2 và hiệu ghép cặp (1% − Stein+CV) theo từng seed (đã thử với dữ liệu giả).
@@ -193,7 +213,7 @@ Thiết lập, tiêu chí bác bỏ và bảng đầy đủ ở `RESEARCH.md` VI
 ## 8. Hướng tiếp theo (xếp theo lợi ích / chi phí)
 
 ### A. Thực nghiệm (rẻ, làm ngay)
-1. **Gộp seed OLMoE** (khi kernel seed xong): báo trung bình ± độ lệch chuẩn; kiểm xem lợi ích ở 128 chuỗi (5–6%) có vượt nhiễu seed không. Nếu không, viết rõ "lợi ích chỉ có ý nghĩa ở chế độ ít dữ liệu".
+1. ~~Gộp seed OLMoE~~ **đã xong** (mục 5.2b). Việc tiếp: thêm seed (≥5) và một ngân sách trung gian (32, 64 chuỗi) để vẽ đường lợi ích theo $n$ và so với dự báo $\Theta(n^{-2})$ của Định lý 4.
 2. **Hoàn tất bảng Qwen2.5‑7B**, so dự đoán ở 5.3.
 3. **Kiểm giả thuyết B của kết quả âm Granite@64:** chọn damping theo *sai số đầu ra của khối* (block output) hoặc theo perplexity trên một tập calibration giữ lại, thay vì sai số tái tạo từng lớp; hoặc chạy GPTQ tuần tự với đầu vào đã lượng tử hoá (như pipeline GPU) cho CV. Nếu khác biệt biến mất ⇒ hạn chế là "CV theo lớp" chứ không phải lý thuyết.
 4. **Granite 4 bit, 8 chuỗi, fold theo chuỗi** (ô còn thiếu trong bảng 5.1).
@@ -301,4 +321,4 @@ Thiết lập, tiêu chí bác bỏ và bảng đầy đủ ở `RESEARCH.md` VI
 - Chạy lại `synthetic_checks.py`: đầu ra **giống hệt** `results/synthetic_checks_output.txt`.
 - `tests/tiny_pipeline_test.py`: đạt (GPTQ khớp tham chiếu 2.7e‑7 / 7.3e‑7; Bổ đề 1 tỉ số 1.0; pipeline chạy đủ phương pháp).
 - Mọi file Python biên dịch được; mọi script shell qua `bash -n`; `make_kernels.py` sinh đủ 3 job (15, 9, 24 lượt).
-- Các chỗ còn ghi "đang chạy" là thật sự đang chạy (Qwen2.5‑7B, OLMoE seed 1–2) và sẽ được cập nhật khi có kết quả.
+- Các chỗ còn ghi "đang chạy" là thật sự đang chạy (Qwen2.5‑7B) và sẽ được cập nhật khi có kết quả. OLMoE seed 1–2 đã xong và đã cập nhật.

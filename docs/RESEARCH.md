@@ -42,7 +42,7 @@ với $S_\mu$ là S‑transform của Voiculescu. Hệ quả là một **trần 
 - Damping tối ưu giảm theo $n^{-0.79}$ đến $n^{-0.87}$. Kết quả này bác bỏ quy tắc $(d/n)^{1/3}$, nhưng hằng số $\theta^\star$ lệch 2–4 lần.
 - Stein‑GPTQ thắng GPTQ không damping ở 24/24 ô. Stein+CV tốt nhất ở 23/24 ô.
 - Ở expert hiếm, GPTQ với damping mặc định 1% **tệ hơn RTN tới 2–3 lần**, còn damping chọn bằng dữ liệu đưa về ngang hoặc tốt hơn RTN.
-- **End‑to‑end trên OLMoE‑1B‑7B (Kaggle GPU):** với 16 chuỗi calibration, GPTQ‑1% còn tệ hơn RTN trên WikiText‑2 (3 bit: 10.30 so với 9.88); Stein+CV đạt 9.37 và thu hẹp khoảng cách tới FP16 thêm 33% (3 bit) và 23% (4 bit). Với 128 chuỗi, lợi ích còn 5–6%. Một kết quả âm trên CPU (Granite, 64 chuỗi, fold theo token) được báo cáo ở Part VII.2.
+- **End‑to‑end trên OLMoE‑1B‑7B (Kaggle GPU, 3 seed calibration):** với 16 chuỗi calibration, Stein+CV thắng GPTQ‑1% ở 3/3 seed và thu hẹp khoảng cách tới FP16 thêm 28% (3 bit) và 22% (4 bit) trung bình; damping lớn còn giảm độ lệch chuẩn qua seed tới ~3.7 lần. GPTQ‑1% trung bình kém RTN nhẹ trên WikiText‑2, nhưng không ở mọi seed. Với 128 chuỗi, lợi ích còn ~5% ở 3 bit (cùng dấu 3/3 seed) và **không có** ở 4 bit per‑channel. Một kết quả âm trên CPU (Granite, 64 chuỗi, fold theo token) được báo cáo ở Part VII.2.
 
 Đánh giá trung thực (Part VIII): đây là một bài lý thuyết chắc nhưng tính mới bị thu hẹp bởi ba preprint năm 2026. Không thể hứa "90% accept"; Part VIII.4 nêu những việc sẽ nâng xác suất.
 
@@ -579,17 +579,34 @@ Bảng sinh tự động bởi `experiments/summarize_results.py` (xem `experime
 Damping do CV chọn có trung bình $\log_{10}\text{rel}=-0.15$ (rel ≈ 0.7) với 16 chuỗi và $-0.46$ (rel ≈ 0.35) với 128 chuỗi: lớn hơn mặc định 1% từ 35 đến 70 lần, và giảm khi $n$ tăng, đúng chiều của Định lý 4.
 
 **Kết luận E5b/E6.**
-- **Tích cực (khớp Định lý 2 và Hệ quả 6).** Trên OLMoE với 16 chuỗi, GPTQ với damping mặc định 1% **tệ hơn RTN** trên WikiText‑2 ở cả 3 bit (10.30 so với 9.88) lẫn 4 bit (8.54 so với 8.43). Damping chọn bằng CV đảo ngược điều này. Stein+CV thu hẹp khoảng cách tới FP16 so với GPTQ‑1% thêm 33% (3 bit) và 23% (4 bit) trên WikiText‑2, và thắng trên cả C4.
-- **Tích cực nhưng nhỏ.** Với 128 chuỗi, lợi ích còn 5–6% khoảng cách tới FP16. Mức này đúng như dự báo (khi $n/d$ lớn, lựa chọn damping ít quan trọng), nhưng nằm trong vùng mà khác biệt giữa các seed calibration có thể ngang cỡ. Tôi mới chạy **một seed**.
+- **Tích cực (khớp Định lý 2 và Hệ quả 6), seed 0** (xem bảng 3 seed bên dưới cho phiên bản đã sửa). Trên OLMoE với 16 chuỗi, GPTQ với damping mặc định 1% **tệ hơn RTN** trên WikiText‑2 ở cả 3 bit (10.30 so với 9.88) lẫn 4 bit (8.54 so với 8.43). Damping chọn bằng CV đảo ngược điều này. Stein+CV thu hẹp khoảng cách tới FP16 so với GPTQ‑1% thêm 33% (3 bit) và 23% (4 bit) trên WikiText‑2, và thắng trên cả C4.
+- **Tích cực nhưng nhỏ.** Với 128 chuỗi, lợi ích còn 5–6% khoảng cách tới FP16. Mức này đúng như dự báo (khi $n/d$ lớn, lựa chọn damping ít quan trọng), Bảng 3 seed bên dưới cho thấy lợi ích này cùng dấu ở cả 3 seed với 3 bit, nhưng biến mất ở 4 bit.
 - **Stein (Mệnh đề 5) trên mô hình thật:** Stein+CV tốt hơn hoặc bằng CV ở 4/4 ô trên WikiText‑2, và ở 3/4 ô trên C4 (thua 0.01 ở 4 bit, 128 chuỗi).
 - **Tiêu cực (CPU), vẫn đứng.** Trên Granite với 64 chuỗi × 512, CV **thua** mặc định (71.6 so với 61.6). Giả thuyết ban đầu: bản CPU chia fold theo *token*, nên các token tương quan trong cùng một chuỗi nằm ở cả tập huấn luyện lẫn tập kiểm định và CV chọn sai. Tôi đã chạy lại với fold theo *chuỗi* (`--method cv_seq`). Perplexity cải thiện từ 71.6 xuống 67.7 (damping trung bình được chọn tăng từ 0.235 lên 0.333, đúng chiều dự đoán: fold theo token đánh giá quá lạc quan nên chọn damping quá nhỏ), nhưng **vẫn kém mặc định 1% (61.6)**. Ở 8 chuỗi, fold theo chuỗi cũng tốt hơn rõ rệt: 105.1 so với 208.9 (fold theo token) và 848.7 (mặc định 1%). Vậy cách chia fold chỉ giải thích một phần. Giả thuyết còn lại, chưa kiểm: tiêu chí CV là sai số tái tạo *từng lớp* với đầu vào FP, trong khi ở 3 bit trên mô hình 1B, sai số tích luỹ giữa các lớp mới chiếm ưu thế; damping lớn làm GPTQ gần RTN hơn, và điều đó có thể có hại ở mức toàn mô hình dù có lợi ở từng lớp. Với $n/d$ lớn, Định lý 4 không còn dự báo lợi ích, nên kết quả này không mâu thuẫn với lý thuyết, nhưng cho thấy CV theo lớp không phải lúc nào cũng an toàn.
 - **Không đủ để thay thế tăng dữ liệu:** Stein+CV với 16 chuỗi (9.37) vẫn kém GPTQ‑1% với 128 chuỗi (9.24). Lý thuyết sửa được *cách dùng* một ngân sách nhỏ, không bù được việc thiếu dữ liệu.
 - **Chi phí.** CV mất thêm khoảng 11–12 phút trên OLMoE (lượng tử hoá: ~3 phút với 1%, ~14–18 phút với CV). Damping CV chọn không phụ thuộc số bit, nên được lưu đệm và dùng lại cho các lượt khác cùng ngân sách, kể cả Stein+CV; thời gian của các lượt đó không gồm phần CV.
 
+**E6 qua 3 seed calibration (seed 0, 1, 2; mỗi seed một tập 16 ⊂ 128 chuỗi riêng).** Trung bình ± độ lệch chuẩn, WikiText‑2 / C4. Cột cuối: hiệu (GPTQ‑1% − Stein+CV) trên WikiText‑2 ghép cặp theo seed.
+
+| bit | group | chuỗi | GPTQ 1% | GPTQ‑CV | Stein+CV | hiệu 1% − Stein (min…max) |
+|---|---|---|---|---|---|---|
+| 3 | 128 | 16 | 9.984±0.278 / 13.822±0.074 | 9.356±0.068 / 13.358±0.007 | **9.288±0.076 / 13.328±0.008** | 0.696 (0.570…0.931) |
+| 3 | 128 | 128 | 9.230±0.012 / 13.246±0.009 | 9.174±0.029 / 13.201±0.019 | **9.140±0.027** / 13.202±0.005 | 0.090 (0.066…0.101) |
+| 4 | per‑channel | 16 | 8.470±0.065 / 12.615±0.032 | 8.287±0.024 / 12.516±0.006 | **8.258±0.034 / 12.492±0.012** | 0.213 (0.174…0.246) |
+| 4 | per‑channel | 128 | 8.254±0.034 / **12.450**±0.031 | 8.233±0.013 / 12.444±0.010 | **8.230**±0.008 / 12.458±0.013 | 0.024 (−0.007…0.043) |
+
+RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit). Kết luận qua 3 seed:
+- **Ở 16 chuỗi, lợi ích vững:** Stein+CV thắng GPTQ‑1% ở **3/3 seed** cho cả hai mức bit và cả hai tập đánh giá; trung bình thu hẹp khoảng cách tới FP16 thêm 28% (3 bit) và 22% (4 bit).
+- **Sửa lại nhận định của seed 0:** "GPTQ‑1% tệ hơn RTN" chỉ đúng ở **1/3 seed** với 3 bit (10.30; hai seed còn lại 9.79 và 9.85 tốt hơn RTN 9.88) và **2/3 seed** với 4 bit (8.54, 8.46 so với RTN 8.43; seed 1 là 8.42). Trung bình qua seed, GPTQ‑1% vẫn kém RTN trên WikiText‑2 ở cả hai mức bit (9.98 > 9.88; 8.47 > 8.43), nhưng tốt hơn RTN trên C4. Đây là vùng biên, không phải đảo ngược rõ rệt.
+- **Phát hiện mới: damping lớn làm kết quả ổn định hơn theo seed.** Ở 16 chuỗi, độ lệch chuẩn qua seed giảm từ 0.278 xuống 0.076 (3 bit, ~3.7 lần) và từ 0.065 xuống 0.034 (4 bit). Điều này khớp trực giác của Định lý 2: damping là prior, nên giảm phương sai ước lượng theo mẫu calibration.
+- **Ở 128 chuỗi, 3 bit:** lợi ích nhỏ (5% khoảng cách) nhưng **cùng dấu ở 3/3 seed** trên cả hai tập ⇒ có thật, không phải nhiễu.
+- **Ở 128 chuỗi, 4 bit per‑channel: không có lợi ích (kết quả trung tính/âm).** Trên WikiText‑2 hiệu trung bình 0.024 với một seed âm; trên C4, Stein+CV **kém** GPTQ‑1% (12.458 so với 12.450; thua ở seed 1 và 2).
+- Tổng cộng 12 cặp (seed × cấu hình): Stein+CV < GPTQ‑1% ở 11/12 trên WikiText‑2 và 10/12 trên C4; Stein+CV ≤ CV ở 11/12 trên WikiText‑2 nhưng chỉ 8/12 trên C4. **Lợi ích của Stein so với CV trên C4 không ổn định.**
+
 **E6‑GPU: Qwen2.5‑7B (dense).** <!-- QWEN_RESULTS --> Lượt đầu (3 bit, g128, 16 chuỗi): FP16 6.833 / 11.881; RTN 11.971 / 18.343; GPTQ‑1% 8.940 / 14.022. Các cấu hình còn lại đang chạy trên Kaggle.
 
 ### Thực nghiệm chưa làm (khai báo trung thực)
-- Mỗi cấu hình chỉ chạy **một seed calibration**; chưa có khoảng tin cậy.
+- OLMoE có 3 seed calibration (chưa đủ cho khoảng tin cậy chặt); Granite CPU và Qwen chỉ có 1 seed.
 - Chưa có Llama‑3‑8B, MoE lớn (Mixtral, Qwen‑MoE), act‑order, hay phép quay Hadamard thật (Định lý 3 mới chỉ kiểm với Haar mô phỏng).
 - Chưa chạy 2 bit, và chưa so với các phương pháp ngoài họ GPTQ (AWQ, QuIP#, OmniQuant).
 - Mục tiêu của phần này là kiểm giả thuyết, không phải benchmark.
@@ -656,7 +673,7 @@ Các mức này là phán đoán, không phải thống kê.
    - 2/3/4 bit, có và không có Hadamard;
    - so GPTQ‑1%, GPTQ‑CV [ChenYeh], Stein+CV;
    - ngân sách calibration 32–1024 chuỗi.
-   - **Đã làm một phần:** OLMoE‑1B‑7B (đủ, seed 0; seed 1–2 đang chạy) và Qwen2.5‑7B (đang chạy) trên Kaggle T4, xem E6. Còn thiếu: Llama‑3‑8B, MoE lớn, Hadamard, 2 bit, nhiều seed cho Qwen.
+   - **Đã làm một phần:** OLMoE‑1B‑7B (đủ, 3 seed) và Qwen2.5‑7B (đang chạy) trên Kaggle T4, xem E6. Còn thiếu: Llama‑3‑8B, MoE lớn, Hadamard, 2 bit, nhiều seed cho Qwen.
    - Kiểm giả thuyết B cho kết quả âm Granite@64 (tiêu chí CV theo lớp so với theo khối) và luật căn bậc hai của Hệ quả 6 end‑to‑end: xem `docs/HANDOFF.md` mục 8.
 5. **Định vị bài:** "lý thuyết thống kê của calibration trong PTQ", không phải "phương pháp mới". Nếu không làm được (1)–(2), một venue chuyên lý thuyết hoặc tạp chí (TMLR, JMLR) phù hợp hơn và có xác suất cao hơn.
 
