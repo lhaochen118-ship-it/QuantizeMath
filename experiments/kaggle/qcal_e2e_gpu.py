@@ -303,7 +303,11 @@ def _chol(A, upper=False):
 
 
 def upper_chol_inv(A):
-    """Upper U with A^{-1} = U^T U (memory-lean: at most two d x d temporaries alive)."""
+    """Upper U with A^{-1} = U^T U (memory-lean: at most two d x d temporaries alive).
+    Batched cholesky_inverse over many large matrices raised illegal-memory-access errors on
+    Kaggle T4 (torch cu130), so batches are processed one matrix at a time."""
+    if A.dim() > 2 and A.shape[0] > 1:
+        return torch.stack([upper_chol_inv(A[i:i + 1])[0] for i in range(A.shape[0])])
     L = _chol(A)
     Ainv = torch.cholesky_inverse(L)
     del L
