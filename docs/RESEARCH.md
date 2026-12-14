@@ -1,0 +1,466 @@
+# Cái giá của calibration: lý thuyết chính xác (minimax, xác suất tự do, Stein) cho lượng tử hoá bậc hai kiểu GPTQ
+
+**Tài liệu nghiên cứu: Mathematical Foundations for Quantization AI.** Repository `lhaochen118-ship-it/QuantizeMath`, nhánh `claude/gptq-calibration-minimax-free-probability`. Cập nhật 2026‑12‑14.
+
+> **Quy ước trung thực khoa học (dùng xuyên suốt).**
+> - **[Đã chứng minh]**: có chứng minh đầy đủ trong tài liệu này.
+> - **[Đã chứng minh, phác thảo]**: chứng minh đúng hướng và có kiểm soát các bước chính, nhưng một bước kỹ thuật (thường là kiểm soát phần dư hay khả tích đều) mới được nêu, chưa viết đến mức xuất bản.
+> - **[Đã biết]**: kết quả có sẵn, có trích dẫn, không chứng minh lại (hoặc chỉ nhắc lại cho đủ).
+> - **[Mới]**: theo các lượt tìm kiếm prior art ở Part VI, tôi không tìm thấy phát biểu này ở đâu. Điều đó không bảo đảm tuyệt đối tính mới.
+> - **[Conjecture]**: chưa chứng minh. Chỉ có bằng chứng số.
+> - **[Đã kiểm số Sx]** / **[Thực nghiệm Ex]**: kiểm bằng mô phỏng (Sx) hoặc trên lớp thật của mô hình mở (Ex). Code nằm trong `qcalib/` và `experiments/`, kết quả trong `experiments/results/`.
+
+---
+
+## Tóm tắt điều hành (TL;DR)
+
+**Vấn đề.** GPTQ (và các biến thể OBS/LDLQ/Babai) bù sai số làm tròn bằng ma trận bậc hai $\hat H=X^\top X/n$ *ước lượng* từ $n$ token calibration. Như vậy bản chất bài toán là **ước lượng thống kê**: thứ mà ta tối ưu là sai số trên tập calibration, còn thứ ta cần là sai số trên dữ liệu mới. Khoảng cách giữa hai đại lượng này lớn đúng ở những chỗ mà thực tế đang dùng: chuyên gia (expert) hiếm trong MoE, `down_proj` rộng, calibration ít. Một báo cáo công nghiệp năm 2026 đo được sai số held‑out gấp 2.6 lần sai số in‑sample khi $n/d\approx0.1$–$0.4$ [AVELIN]. Năm 2026 đã có ba preprint bắt đầu khai thác hướng này: một đồng nhất thức phân rã sai số thành tổng sai số dự báo của các hồi quy ridge, kèm quy tắc chọn damping bằng cross‑validation [ChenYeh]; các cận tổng quát hoá dạng bất đẳng thức [GeorgeSaab]; và cực tiểu đồng thời theo phép quay và feedback [Keung]. Tuy nhiên vẫn **chưa có lý thuyết *chính xác***: chưa ai biết sai số held‑out bằng bao nhiêu, giới hạn cơ bản là gì, damping tối ưu biến thiên ra sao theo $n$, và liệu GPTQ có thể bị trội một cách đồng đều hay không.
+
+**Đóng góp (tất cả đều đã được kiểm số; xem Part VII):**
+
+1. **Định luật hữu hạn mẫu chính xác (Định lý 1) [Mới; Đã chứng minh; S2].** Với đầu vào Gaussian, sai số tổng thể kỳ vọng của GPTQ không damping là
+$$\mathbb E\,\mathcal E_{\rm test}=\tfrac{\Delta^2}{12}\sum_{t=1}^dD_t\,\frac{n-1}{n-1-p_t},\qquad \mathbb E\,\mathcal E_{\rm in}=\tfrac{\Delta^2}{12}\sum_{t=1}^dD_t\,\frac{n-p_t}{n},$$
+trong đó $D_t$ là phương sai có điều kiện tổng thể của toạ độ $t$ khi biết các toạ độ chưa lượng tử hoá, và $p_t=d-t$. Đẳng thức đúng chính xác, không phải tiệm cận. Hệ quả: với đầu vào đẳng hướng, GPTQ **luôn thua** round‑to‑nearest (RTN) ngoài mẫu, với tỉ số $\to\frac1c\ln\frac1{1-c}$, $c=d/n$.
+2. **Tính minimax chính xác (Định lý 2) [Mới; Đã chứng minh; S7].** Trên lớp mọi hiệp phương sai có cùng các pivot $(D_t)$, GPTQ không damping là quy tắc **minimax** và **equalizer** trong *mọi* quy tắc bù tuyến tính học từ calibration. Rủi ro minimax đúng bằng $\frac{\Delta^2}{12}\sum_tD_t\frac{n-1}{n-1-p_t}$. Rủi ro minimax bằng $+\infty$ khi $n\le d$, và mọi damping cố định đều có rủi ro xấu nhất bằng $+\infty$. Damping vì vậy không phải là "sửa lỗi số học" mà là **một cược Bayes** vào cấu trúc của dữ liệu.
+3. **Định luật phổ dưới phép quay ngẫu nhiên (Định lý 3) [Mới trong ứng dụng này; Đã chứng minh; S3].** Sau phép quay Haar (mô hình lý tưởng hoá của incoherence processing), profile pivot hội tụ về
+$$D(\alpha)=\frac{\alpha}{g(s_\alpha)}=\frac1{S_\mu(-\alpha)},\qquad g(s)=\int\frac{d\mu(x)}{x+s},\quad s_\alpha g(s_\alpha)=1-\alpha,$$
+với $S_\mu$ là S‑transform của Voiculescu. Hệ quả là một **trần lạc quan phổ quát (Hệ quả 3.2)**: với mọi phổ, tỉ số $\mathcal E_{\rm test}/\mathcal E_{\rm in}\le\frac{\ln(1/(1-c))}{c(1-c/2)}$, bằng 1.85 tại $c=\tfrac12$. Với phổ thật của ba lớp Granite, công thức đóng cho 1.63–1.67, tức gần trần bất kể phổ.
+4. **Định luật damping (Định lý 4) [Mới; Đã chứng minh (a)–(c), phác thảo (d); S6, E3].**
+   - Với mọi $\Sigma$ và $n\ge d+3$, đạo hàm của rủi ro theo $\delta$ tại $\delta=0^+$ là âm.
+   - Với $\Sigma$ chéo, rủi ro giảm theo $\delta$ với *mọi* mẫu, nên tối ưu là RTN.
+   - Khi $n\to\infty$, $\delta^\star=\theta^\star/n+o(1/n)$ với $\theta^\star$ tường minh. Giá trị của damping chỉ là $\Theta(n^{-2})$, trong khi cái giá của calibration là $\Theta(n^{-1})$.
+   
+   Định luật $1/n$ **mâu thuẫn** với khuyến nghị dạng $(d/n)^{1/3}$ của [GeorgeSaab] (vốn suy ra từ việc tối ưu một cận trên).
+5. **Stein‑GPTQ (Mệnh đề 5 và Conjecture 1) [Mới; trội có điều kiện đã chứng minh; S8, E4].** Nhân hướng bù của mỗi bước với hệ số co kiểu Baranchik $s_t=(1-c_t\frac{1-R_t^2}{R_t^2})_+$, với $c_t=\frac{p_t-2}{n-p_t+3}$. Cách này không có siêu tham số và chỉ tốn thêm $O(d)$ phép tính. Nó trội GPTQ trong cả 20/20 cấu hình mô phỏng (giảm tới 44% sai số held‑out). Trội *có điều kiện theo thiết kế calibration* đã được chứng minh; trội vô điều kiện là Conjecture 1.
+6. **MoE (Hệ quả 6) [Mới; Đã chứng minh].** Ta suy ra ba điều. Ngưỡng đói dữ liệu $n_e\le d$ là nơi mọi quy tắc không có prior đều có rủi ro xấu nhất vô hạn. Ở bậc một, phân bổ calibration tự nhiên và phân bổ cân bằng cho *cùng* sai số thừa. Phân bổ tối ưu tuân theo luật căn bậc hai $n_e\propto\sqrt{\pi_eK_e}$. Từ đó, lợi ích của expert‑balanced sampling [MoEQuant, EAQuant] đến từ chế độ đói, không đến từ bậc một.
+
+**Điều đã có từ trước và không được nhận là của tôi:** đồng nhất thức "sai số = tổng sai số dự báo của các hồi quy ridge" cùng quy tắc chọn damping bằng CV là của [ChenYeh] (Định lý 1 của họ), với các thành phần đã xuất hiện ở [GeorgeSaab, QuIP, Babai]. Tôi dùng đồng nhất thức này như Bổ đề 1. Cực tiểu $d\det(H)^{1/d}$ theo cặp (phép quay, feedback) là của [Keung].
+
+---
+
+# Part I — Research Landscape
+
+## I.1 Bức tranh 2023–2026
+
+| Dòng nghiên cứu | Ý tưởng toán học cốt lõi | Đại diện (venue đã đối chiếu nếu có ghi) |
+|---|---|---|
+| PTQ bậc hai theo lớp | Tối thiểu $\|(W-\hat W)X^\top\|_F^2$, OBS/Cholesky, error feedback | GPTQ (ICLR 2023), QuIP/LDLQ (NeurIPS 2023), GPTQ ≡ Babai (ICLR 2026; Birnick, ICLR 2026), GPTAQ (ICML 2025), Qronos (ICLR 2026) |
+| Hessian/metric tốt hơn | Kronecker‑KL, metric hai phía, Jacobian về sau | YAQA (ICML 2026), KronQ (COLM 2026), GuidedQuant, [Keung] |
+| Incoherence / phép quay | Hadamard ngẫu nhiên, phép quay học được | QuIP#, QuaRot, SpinQuant (ICLR 2025), ConQuR (NeurIPS 2026), MR‑GPTQ cho FP4 (ICLR 2026) |
+| Định dạng micro‑scaling | FP4 (E2M1) với scale chung theo khối 16/32 | MXFP4/NVFP4; MR‑GPTQ [Egiazarian et al., ICLR 2026] |
+| Vector/lattice/trellis | E8, TCQ, AQLM | QuIP#, QTIP |
+| Lý thuyết thông tin | Rate‑distortion của nhân ma trận | Ordentlich–Polyanskiy; TurboQuant (ICLR 2026) |
+| Cục bộ → toàn cục | Tuyến tính hoá loss | HIGGS (NAACL 2025) |
+| KV cache | Key theo channel, value theo token | KIVI (ICML 2024), KVQuant (NeurIPS 2024) |
+| MoE PTQ | Mất cân bằng calibration giữa các expert | MoEQuant (arXiv 2505.03804), EAQuant (arXiv 2506.13329) |
+| **Thống kê của calibration (2026)** | Sai số held‑out ↔ hồi quy ridge, chọn damping | [ChenYeh] (Zenodo 11/2026), [GeorgeSaab] (arXiv 09/2026), [AVELIN] (10/2026) |
+
+## I.2 Các vấn đề lý thuyết còn mở (khảo sát)
+
+1. **Lan truyền sai số qua nhiều tầng.** Đã có các xử lý thực dụng như HIGGS, YAQA, GPTAQ và Qronos. Chưa có lý thuyết chính xác cho rounding tất định.
+2. **Giới hạn của phép quay.** Nhánh trước của repo (`claude/sweet-curie-uy9l4o`) đã chứng minh cận Brascamp–Lieb sắc nét cho quantizer absmax. [Keung] cho cực tiểu theo cặp (phép quay, feedback).
+3. **FP4/micro‑scaling.** Hiện chủ yếu là phân tích thực nghiệm và các mô hình phân phối đơn giản.
+4. **Calibration như một bài toán ước lượng.** GPTQ học $d$ hồi quy từ $n$ mẫu, nên câu hỏi tự nhiên là sai số tổng quát hoá, giới hạn cơ bản, regularization tối ưu và phân bổ dữ liệu. Năm 2026 mới có những bước đầu: một đồng nhất thức và một quy tắc CV [ChenYeh], cùng các cận [GeorgeSaab]. **Chưa có kết quả chính xác, chưa có cận dưới, và chưa có câu trả lời cho câu hỏi "damping có thể làm tốt hơn đồng đều không".**
+5. **MoE.** Đã có quan sát thực nghiệm rằng expert hiếm bị thiếu dữ liệu. Chưa có lý thuyết về ngưỡng và cách phân bổ.
+
+## I.3 Khoảng trống chính được chọn
+
+Trong mọi phương pháp PTQ bậc hai, ma trận $\hat H$ là **một ước lượng**. Cộng đồng xử lý nó bằng một hằng số damping 1% (GPTQ gốc), 5% (GPTQModel) hoặc 10% (Transformers) mà không có lý thuyết. Một lý thuyết chính xác phải trả lời được bốn câu hỏi:
+- **(Q1)** Sai số ngoài mẫu bằng chính xác bao nhiêu, như một hàm của $(n,d,\Sigma)$?
+- **(Q2)** Có giới hạn dưới nào mà *không* quy tắc học từ $n$ mẫu nào vượt qua được không?
+- **(Q3)** Damping tối ưu là gì, và nó co giãn theo $n$ như thế nào?
+- **(Q4)** Có quy tắc nào tốt hơn GPTQ một cách đồng đều không? Với MoE thì phải làm gì?
+
+---
+
+# Part II — Research Problem Selection
+
+## II.1 Các ứng viên đã xét (xếp hạng sau khi kiểm tra prior art)
+
+| # | Vấn đề | Bản chất toán học | Prior art 2026 | Tiềm năng |
+|---|---|---|---|---|
+| **P1** | **Lý thuyết thống kê chính xác của calibration trong PTQ bậc hai** | Hồi quy Gaussian ngẫu nhiên, inverse‑Wishart, lý thuyết quyết định (minimax, Stein), xác suất tự do | Đồng nhất thức và CV [ChenYeh]; cận [GeorgeSaab]. Chưa có kết quả chính xác hay cận dưới | **Cao**, được chọn |
+| P2 | Giới hạn phép quay cho absmax | Brascamp–Lieb | Đã làm ở nhánh trước; [Keung] cho phần feedback | Trung bình (đã khai thác) |
+| P3 | FP4/MX: ghép (phép quay, lưới phi đều) | Lý thuyết lượng tử hoá cao/thấp tốc độ | MR‑GPTQ (ICLR 2026) có phân tích | Trung bình |
+| P4 | Lan truyền sai số theo độ sâu với rounding tất định | Toán tử ngẫu nhiên, martingale | Dày đặc (GPTAQ, Qronos, QEP) | Thấp–trung bình |
+| P5 | KV cache: hình học softmax | Nhiễu loạn | SageAttention, ZipCache | Thấp |
+| P6 | Precision scaling law từ mô hình giải được | Hồi quy luật luỹ thừa | Kumar et al. (ICLR 2025) thực nghiệm | Trung bình, rủi ro cao |
+
+**Ghi chú trung thực về quá trình chọn.** Ban đầu tôi xây dựng P1 quanh đồng nhất thức "GPTQ = chuỗi hồi quy ridge" và quy tắc chọn damping bằng cross‑validation. Lượt kiểm tra prior art (Part VI) phát hiện cả hai đã có trong [ChenYeh] (preprint v9, 16/11/2026). Tôi giữ P1 vì các câu hỏi Q1–Q4 vẫn chưa được trả lời. Tôi dời đóng góp sang các **kết quả chính xác**: định luật hữu hạn mẫu, minimax, xác suất tự do, định luật damping, Stein và MoE. Đồng nhất thức được dùng như bổ đề đã biết.
+
+## II.2 Vì sao P1 đáng làm
+1. **Ý nghĩa thực tiễn.** GPTQ và các biến thể của nó là xương sống của PTQ trọng số. Với MoE (DeepSeek, Qwen‑MoE, Granite‑MoE) và các lớp rộng, $n/d$ thực tế nhỏ.
+2. **Chiều sâu toán học.** Bài toán nối ba nhánh ít khi gặp nhau trong quantization: lý thuyết quyết định cổ điển (minimax, Stein–Baranchik), ma trận ngẫu nhiên (inverse‑Wishart, deterministic equivalents) và xác suất tự do (S‑transform, nén tự do).
+3. **Kiểm sai được với chi phí nhỏ.** Mọi dự đoán đều ở mức một lớp, chỉ cần activation, chạy được trên CPU.
+4. **Tổng quát.** Mọi quy tắc "làm tròn tuần tự với feedback tuyến tính" (GPTQ, OBS, LDLQ, Babai, Qronos, …) với mọi mô hình và mọi lớp tuyến tính đều nằm trong phạm vi.
+
+---
+
+# Part III — Novel Mathematical Framework
+
+## III.1 Thiết lập và ký hiệu
+
+- **Lớp tuyến tính.** $y=Wx$ với $W\in\mathbb R^{m\times d}$. Ta xét một hàng $w\in\mathbb R^d$; các hàng chia chung mọi đại lượng phụ thuộc dữ liệu.
+- **Đầu vào.** $x\in\mathbb R^d$, $\Sigma=\mathbb E xx^\top\succ0$. Calibration $X\in\mathbb R^{n\times d}$ gồm $n$ hàng i.i.d. cùng phân phối với $x$ (giả thiết **(I)**), $\hat H=X^\top X/n$, và ma trận làm việc $A_\delta=\hat H+\delta I$.
+- **Thứ tự.** Toạ độ được xử lý theo thứ tự $1,\dots,d$ (giả thiết **(O)**: thứ tự không phụ thuộc mẫu calibration). Tập tự do khi xử lý $t$ là $F_t=\{t+1,\dots,d\}$, với $p_t=|F_t|=d-t$.
+- **Tham số hoá Cholesky cải biên.** Với $S\succ0$, đặt
+$$\beta_t(S)=S_{F_tF_t}^{-1}S_{F_tt},\qquad D_t(S)=S_{tt}-S_{tF_t}\beta_t(S)=\frac1{[(S_{\{t\}\cup F_t})^{-1}]_{tt}}.$$
+Khi $S=\Sigma$: $\beta_t$ là hệ số hồi quy tổng thể của $x_t$ theo $x_{F_t}$, và $D_t$ là phương sai phần dư. Viết gọn $D_t:=D_t(\Sigma)$ và $\beta_t:=\beta_t(\Sigma)$.
+- **Quy tắc feedback tuyến tính.** Đây là một ánh xạ đo được $X\mapsto(b_t)_{t\le d}$ với $b_t\in\mathbb R^{p_t}$. Thuật toán: với $t=1..d$, làm tròn giá trị hiện thời $\tilde w_t$ thành $\hat w_t=Q(\tilde w_t)$, đặt $\varepsilon_t=\hat w_t-\tilde w_t$, rồi cập nhật $\tilde w_{F_t}\leftarrow\tilde w_{F_t}-\varepsilon_tb_t$. **GPTQ với damping $\delta$** chính là $b_t=\beta_t(A_\delta)$, tức hồi quy ridge với phạt $\delta$ của cột $t$ theo các cột tự do trên dữ liệu calibration. Undamped GPTQ ứng với $\delta=0$, tức OLS. RTN ứng với $b_t=0$.
+- **Quantizer (Q).** Lưới $\Delta\mathbb Z$ (bỏ qua clipping) với dither trừ: $Q(v)=\Delta(\mathrm{round}(v/\Delta+u)-u)$, $u\sim\mathrm{Unif}[-\frac12,\frac12]$ độc lập.
+- **Sai số.** Gọi $e=\hat w-w$. Sai số tổng thể là $\mathcal E_{\rm test}=\mathbb E_x(e^\top x)^2=e^\top\Sigma e$, và sai số in‑sample là $\mathcal E_{\rm in}=e^\top\hat He$.
+- **Giả thiết Gaussian (G):** $x\sim\mathcal N(0,\Sigma)$. Chỉ dùng ở nơi có ghi rõ.
+
+## III.2 Ý tưởng cốt lõi
+
+> **GPTQ là $d$ bài toán hồi quy chia nhau một tập calibration. Lý thuyết quyết định cổ điển của hồi quy với thiết kế Gaussian ngẫu nhiên, gồm phân phối inverse‑Wishart, minimax, Stein và nén tự do, vì vậy chuyển sang được bài toán calibration, sau khi đi qua hai cầu nối: (i) đồng nhất thức sai số [ChenYeh], và (ii) việc likelihood Gaussian tách thành tích của $d$ likelihood hồi quy theo tham số hoá Cholesky cải biên (Bổ đề 2).**
+
+Cầu nối (ii) là chìa khoá mới. Nó cho phép đưa các kết quả của *một* hồi quy (OLS là minimax, Baranchik) lên *toàn bộ* thuật toán. Lý do là các hồi quy tương tác với nhau chỉ qua ma trận trọng số của loss, và ma trận này lại độc lập với hồi quy đang xét dưới phân phối hậu nghiệm.
+
+## III.3 Các bổ đề nền
+
+**Bổ đề 0 (dither) [Đã biết, kỹ thuật Schuchman 1964].** Nếu $(b_t)$ là hàm của $X$, thì dưới (Q) các sai số $\varepsilon_1,\dots,\varepsilon_d$ là i.i.d. $\mathrm{Unif}[-\frac\Delta2,\frac\Delta2]$ và độc lập với $(w,X)$.
+*Chứng minh.* Quy nạp theo $t$. Giá trị $\tilde w_t$ là hàm của $(w,X,\varepsilon_{<t})$. Với mọi giá trị cố định $v$, $\mathrm{round}(v/\Delta+u)-(v/\Delta+u)$ có phân phối đều trên $[-\frac12,\frac12]$ khi $u$ đều [Sch64]. Do đó $\varepsilon_t$ đều và độc lập với $(w,X,\varepsilon_{<t})$. ∎
+
+**Bổ đề 1 (đồng nhất thức sai số) [Đã biết: Định lý 1 của ChenYeh; các thành phần ở GeorgeSaab, QuIP, Babai; chứng minh lại cho đầy đủ; Đã kiểm số S1].** Đặt $c_t=e_t-(0,b_t)$, tức có 1 ở vị trí $t$, $-b_t$ trên $F_t$ và 0 ở chỗ khác. Khi đó $e=\sum_t\varepsilon_tc_t$. Với mọi $B\succeq0$,
+$$\mathbb E_\varepsilon\,e^\top Be=\frac{\Delta^2}{12}\sum_{t=1}^dc_t^\top Bc_t,\qquad c_t^\top\Sigma c_t=D_t+(b_t-\beta_t)^\top\Sigma_{F_tF_t}(b_t-\beta_t).$$
+*Chứng minh.* Theo thuật toán, $\hat w_s=\tilde w_s+\varepsilon_s$ với $\tilde w_s=w_s-\sum_{t<s}\varepsilon_tb_t[s]$, nên $e_s=\sum_t\varepsilon_tc_t[s]$. Bổ đề 0 cho $\mathbb E\varepsilon_t\varepsilon_{t'}=\frac{\Delta^2}{12}\mathbf 1_{t=t'}$. Đẳng thức thứ hai: $c_t^\top\Sigma c_t=\mathbb E(x_t-b_t^\top x_{F_t})^2$; viết $x_t-b_t^\top x_{F_t}=r_t+(\beta_t-b_t)^\top x_{F_t}$ với $r_t$ không tương quan với $x_{F_t}$, $\mathbb Er_t^2=D_t$. ∎
+
+*Hệ quả.* Sai số không phụ thuộc trọng số $w$. Với nhiều hàng có các bước $\Delta_r$, tổng là $\sum_r\frac{\Delta_r^2}{12}\sum_tc_t^\top Bc_t$. Lấy $B=\hat H$ cho in‑sample, $B=\Sigma$ cho test, $B=\hat H_{\rm val}$ cho held‑out.
+
+**Bổ đề 2 (tách likelihood theo Cholesky cải biên) [Đã biết: Pourahmadi 1999; dạng dùng ở đây đã chứng minh].** Ánh xạ $\Sigma\mapsto(D_t,\beta_t)_{t\le d}$ là song ánh từ nón $\{\Sigma\succ0\}$ lên $\prod_t\big((0,\infty)\times\mathbb R^{p_t}\big)$. Dưới (G), mật độ của $X$ là
+$$p(X\mid\Sigma)=\prod_{t=1}^d\prod_{i=1}^n\varphi_{D_t}\big(X_{it}-\beta_t^\top X_{iF_t}\big),$$
+với $\varphi_v$ là mật độ $\mathcal N(0,v)$.
+*Chứng minh.* Phân rã $p(x)=\prod_tp(x_t\mid x_{F_t})$ (quy tắc nhân theo thứ tự $d,d-1,\dots,1$). Với Gaussian, $x_t\mid x_{F_t}\sim\mathcal N(\beta_t^\top x_{F_t},D_t)$. Song ánh: cho trước $(D_t,\beta_t)$, ta dựng $\Sigma$ ngược từ $t=d$ về $1$ bằng $\Sigma_{F_tt}=\Sigma_{F_tF_t}\beta_t$ và $\Sigma_{tt}=D_t+\beta_t^\top\Sigma_{F_tF_t}\beta_t$; tính xác định dương được giữ vì Schur complement $D_t>0$. ∎
+
+**Bổ đề 3 (inverse‑Wishart) [Đã biết].** Nếu $Z\in\mathbb R^{n\times p}$ có các hàng i.i.d. $\mathcal N(0,S)$ và $n\ge p+2$, thì $\mathbb E(Z^\top Z)^{-1}=S^{-1}/(n-p-1)$. Nếu $n\ge p+4$, thì $\mathbb E(Z^\top Z)^{-2}$ hữu hạn. Nếu $n\le p+1$, thì $\mathbb E\operatorname{tr}(S(Z^\top Z)^{-1})=+\infty$ (hiểu là $+\infty$ khi $Z^\top Z$ suy biến).
+
+---
+
+# Part IV — Theoretical Development
+
+## IV.1 Định luật hữu hạn mẫu chính xác
+
+### Định lý 1 [Mới; Đã chứng minh; Đã kiểm số S2: sai lệch Monte Carlo ≤ 0.02%]
+Giả sử (G), (I), (O), (Q), quy tắc là GPTQ không damping, và $n\ge d+1$. Khi đó
+$$\frac{12}{\Delta^2}\mathbb E\,\mathcal E_{\rm test}=\sum_{t=1}^dD_t\,\frac{n-1}{n-1-p_t},\qquad \frac{12}{\Delta^2}\mathbb E\,\mathcal E_{\rm in}=\sum_{t=1}^dD_t\,\frac{n-p_t}{n}.$$
+
+*Chứng minh.* Cố định $t$, đặt $y=X_{\cdot t}\in\mathbb R^n$ và $Z=X_{\cdot F_t}\in\mathbb R^{n\times p}$ với $p=p_t$. Dưới (G), $y=Z\beta_t+\eta$ với $\eta\sim\mathcal N(0,D_tI_n)$ độc lập với $Z$, và các hàng của $Z$ là i.i.d. $\mathcal N(0,\Sigma_{F_tF_t})$. GPTQ không damping dùng $b_t=\hat\beta=(Z^\top Z)^{-1}Z^\top y$ (OLS); ma trận này khả nghịch hầu chắc chắn vì $n\ge p+1$. Ta có $\hat\beta-\beta_t=(Z^\top Z)^{-1}Z^\top\eta$, nên $\mathbb E[(\hat\beta-\beta_t)^\top\Sigma_{FF}(\hat\beta-\beta_t)\mid Z]=D_t\operatorname{tr}(\Sigma_{FF}(Z^\top Z)^{-1})$. Theo Bổ đề 3, kỳ vọng bằng $D_tp/(n-p-1)$; điều kiện $n\ge p+2$ đúng với mọi $t$ khi $p_t\le d-1$ và $n\ge d+1$. Bổ đề 1 với $B=\Sigma$ cho $D_t+D_tp/(n-p-1)=D_t\frac{n-1}{n-1-p}$. Với in‑sample: $c_t^\top\hat Hc_t=\frac1n\|y-Z\hat\beta\|^2=\frac1n\eta^\top(I-P_Z)\eta\sim\frac{D_t}{n}\chi^2_{n-p}$. Cuối cùng, Bổ đề 0 cho phép lấy kỳ vọng theo $\varepsilon$ trước (độc lập với $X$). ∎
+
+*Điểm đáng chú ý.* (i) Đây là đẳng thức chính xác với mọi $(n,d,\Sigma)$, không có xấp xỉ. (ii) Các hồi quy dùng chung dữ liệu, nhưng điều đó không cản trở gì vì kỳ vọng tuyến tính.
+
+**Hệ quả 1.1 (độ lạc quan in‑sample) [Đã chứng minh].** Tỉ số của từng bước là $\rho_t=\frac{n(n-1)}{(n-p_t)(n-1-p_t)}$. Do đó
+$$1\le\frac{\mathbb E\,\mathcal E_{\rm test}}{\mathbb E\,\mathcal E_{\rm in}}\le\frac{n(n-1)}{(n-d+1)(n-d)} .$$
+
+**Hệ quả 1.2 (GPTQ thua RTN khi đầu vào đẳng hướng) [Đã chứng minh].** Nếu $\Sigma$ chéo, thì $\beta_t=0$, $D_t=\Sigma_{tt}$, và
+$$\mathbb E\,\mathcal E_{\rm test}^{\rm GPTQ}=\tfrac{\Delta^2}{12}\sum_t\Sigma_{tt}\tfrac{n-1}{n-1-p_t}>\tfrac{\Delta^2}{12}\operatorname{tr}\Sigma=\mathcal E^{\rm RTN}.$$
+Với $\Sigma=\sigma^2I$ và $d/n\to c\in(0,1)$, tỉ số tiến tới $\frac1d\sum_{p<d}\frac{1}{1-p/n}\to\frac1c\int_0^c\frac{dx}{1-x}=\frac1c\ln\frac1{1-c}$. Tỉ số bằng 1.15 tại $c=0.25$, 1.39 tại $c=0.5$ và 2.56 tại $c=0.9$ [S2: tỉ số Monte Carlo 1.3761, lý thuyết 1.3763 với $d=20$, $n=40$].
+
+**Hệ quả 1.3 (cỡ mẫu hoà vốn) [Đã chứng minh].** Đặt $T=\operatorname{tr}\Sigma$ (RTN), $O=\sum_tD_t$ (GPTQ oracle) và $G=T/O$. Vì $\frac{n-1}{n-1-p_t}\le\frac{n-1}{n-d}$, điều kiện $n>\frac{dT-O}{T-O}=\frac{dG-1}{G-1}$ đủ để GPTQ thắng RTN về kỳ vọng. Ví dụ: $G=2$ cần $n/d>2$; $G=1.25$ cần $n/d>5$.
+
+**Hệ quả 1.4 (cái giá của calibration, bậc một) [Đã chứng minh].**
+$$\mathbb E\,\mathcal E_{\rm test}-\mathcal E_{\rm oracle}=\tfrac{\Delta^2}{12}\sum_tD_t\tfrac{p_t}{n-1-p_t}=\tfrac{\Delta^2}{12}\,\frac{K}{n}\,(1+O(d/n)),\qquad K:=\sum_tD_tp_t .$$
+
+## IV.2 Giới hạn cơ bản: minimax
+
+### Định lý 2 (minimax chính xác) [Mới; Đã chứng minh; Đã kiểm số S7]
+Cố định $D=(D_1,\dots,D_d)\in(0,\infty)^d$ và đặt $\mathcal P(D)=\{\mathcal N(0,\Sigma):D_t(\Sigma)=D_t\ \forall t\}$. Với một quy tắc feedback tuyến tính $\mathbf b$ (ánh xạ đo được bất kỳ $X\mapsto(b_t)$), đặt $\mathcal R(\mathbf b,\Sigma)=\frac{12}{\Delta^2}\mathbb E\,\mathcal E_{\rm test}=\sum_t\mathbb E\,c_t^\top\Sigma c_t$. Khi đó:
+
+(a) $\displaystyle\inf_{\mathbf b}\sup_{\Sigma\in\mathcal P(D)}\mathcal R(\mathbf b,\Sigma)=\sum_{t=1}^dD_t\frac{n-1}{n-1-p_t}$ nếu $n\ge d+1$, và $=+\infty$ nếu $n\le d$ (với $d\ge2$).
+
+(b) Với $n\ge d+1$, GPTQ không damping đạt infimum và là **equalizer**: rủi ro của nó *không phụ thuộc* $\Sigma\in\mathcal P(D)$.
+
+(c) Với mọi $\delta>0$ cố định và $d\ge2$, GPTQ với damping $\delta$ có $\sup_{\Sigma\in\mathcal P(D)}\mathcal R=+\infty$.
+
+*Chứng minh.* (b) suy ra từ Định lý 1, vì vế phải chỉ phụ thuộc $D$.
+
+(a), cận dưới. Dùng prior $\pi_\tau$: các $\beta_t\sim\mathcal N(0,\tau^2I_{p_t})$ độc lập, còn $D$ cố định. Theo Bổ đề 2, mỗi $\pi_\tau$ là một phân phối trên $\mathcal P(D)$. Cũng theo Bổ đề 2, likelihood tách thành tích theo $t$, mỗi nhân tử chỉ chứa $\beta_t$. Vì prior là tích, posterior cũng là tích: $\beta_1,\dots,\beta_d$ độc lập có điều kiện theo $X$, và $\beta_t\mid X\sim\mathcal N(m_t,V_t)$ với $V_t=D_t(Z_t^\top Z_t+\frac{D_t}{\tau^2}I)^{-1}$, $Z_t=X_{\cdot F_t}$ (cặp liên hợp Gaussian). Theo Bổ đề 1, loss của bước $t$ là $(b_t-\beta_t)^\top\Sigma_{F_tF_t}(b_t-\beta_t)$. Ma trận $\Sigma_{F_tF_t}$ chỉ phụ thuộc $(D_s,\beta_s)_{s>t}$ (dựng ngược từ $d$), nên độc lập có điều kiện với $\beta_t$. Do đó với mọi $b_t$ là hàm của $X$:
+$$\mathbb E\big[(b_t-\beta_t)^\top\Sigma_{F_tF_t}(b_t-\beta_t)\mid X\big]=(b_t-m_t)^\top\bar S_t(b_t-m_t)+\operatorname{tr}(\bar S_tV_t)\ \ge\ \operatorname{tr}(\bar S_tV_t),$$
+với $\bar S_t=\mathbb E[\Sigma_{F_tF_t}\mid X]$. Vậy rủi ro Bayes là $r(\pi_\tau)\ge\sum_tD_t+\sum_t\mathbb E\operatorname{tr}(\Sigma_{F_tF_t}V_t)$ (tower property). Điều kiện theo $(\beta_s)_{s>t}$, các hàng của $Z_t$ là i.i.d. $\mathcal N(0,\Sigma_{F_tF_t})$ và độc lập với $\beta_t$. Khi $\tau\uparrow\infty$, $V_t\uparrow D_t(Z_t^\top Z_t)^{-1}$ (đơn điệu theo thứ tự Loewner, hội tụ đơn điệu). Do đó
+$$\lim_{\tau\to\infty}\mathbb E\operatorname{tr}(\Sigma_{F_tF_t}V_t)=D_t\,\mathbb E\,\mathbb E\big[\operatorname{tr}(\Sigma_{F_tF_t}(Z_t^\top Z_t)^{-1})\,\big|\,\beta_{>t}\big]=D_t\frac{p_t}{n-p_t-1}$$
+theo Bổ đề 3. Đại lượng bên trong không phụ thuộc $\Sigma_{F_tF_t}$, đây là điểm then chốt. Nếu $n\le d$, thì với $t=1$ ta có $p_1=d-1\ge n-1$ và giới hạn bằng $+\infty$ (Bổ đề 3). Kết luận nhờ $\inf_{\mathbf b}\sup_\Sigma\mathcal R\ge r(\pi_\tau)$ với mọi $\tau$. Cận trên trong (a) chính là (b).
+
+(c) Lấy $t$ với $p_t\ge1$ và xét họ $\beta_t=s\,v$ với $\|v\|=1$, các tham số khác cố định. Khi đó $\Sigma_{F_tF_t}$ không đổi (Bổ đề 2). Ridge cho $\hat\beta-\beta_t=-\delta R\beta_t+RZ^\top\eta/n$ với $R=(Z^\top Z/n+\delta I)^{-1}$; hai số hạng trực giao theo kỳ vọng vì $\mathbb E\eta=0$. Vì vậy loss kỳ vọng $\ge s^2\delta^2\,\mathbb E[v^\top R\Sigma_{FF}Rv]\to\infty$ khi $s\to\infty$; phân phối của $R$ không phụ thuộc $s$. ∎
+
+*Ý nghĩa.*
+- Không quy tắc học từ calibration nào (damping, shrinkage, CV, …) có thể làm tốt hơn GPTQ *đồng đều* theo nghĩa minimax.
+- Damping chỉ tốt hơn trên những $\Sigma$ có $\beta_t$ "nhỏ" so với nhiễu, nên nó là **một prior**.
+- Khi $n\le d$ (MoE, `down_proj` rộng, calibration ít), *mọi* quy tắc không có prior đều có rủi ro xấu nhất vô hạn. Ở chế độ đó damping không còn là tuỳ chọn.
+- *Tại sao không phải là viết lại kết quả cũ.* Với *một* hồi quy, OLS minimax dưới thiết kế Gaussian ngẫu nhiên là kết quả đã biết (xem [Mourtada22] cho dạng chính xác $\sigma^2p/(n-p-1)$). Ở đây có $d$ hồi quy *dùng chung* dữ liệu, và loss của hồi quy $t$ được đo bằng ma trận $\Sigma_{F_tF_t}$ phụ thuộc các tham số của những hồi quy khác. Bổ đề 2 và tính độc lập của posterior mới khiến cận dưới cộng được, và mới cho ra giá trị *chính xác*.
+
+**Kiểm số S7.** Với $d=12$, $n=40$, $D$ cố định, phóng $\beta_3$ lên ×1, ×10, ×100: GPTQ không damping cho 18.52, 18.49, 18.51 (minimax = 18.512), không đổi. Damping tương đối 1% cho 18.28, 18.14, 4457.7. Damping 10% cho 17.45, 25.98, 9541.2.
+
+## IV.3 Định luật phổ dưới phép quay ngẫu nhiên (xác suất tự do)
+
+**Mô hình.** $\Sigma=O\Lambda O^\top$, với $O\sim\mathrm{Haar}(O(d))$ độc lập với dữ liệu, và phân phối thực nghiệm của $\Lambda$ hội tụ yếu về $\mu$ có giá trong $[a,b]\subset(0,\infty)$, $\lambda_{\min}\ge a$, $\lambda_{\max}\le b$. Đây là mô hình lý tưởng hoá của incoherence processing (QuIP/QuaRot dùng Hadamard ngẫu nhiên, không phải Haar; xem IV.7).
+
+### Định lý 3 [Mới trong ứng dụng; Đã chứng minh; Đã kiểm số S3]
+Với $\alpha\in(0,1]$, gọi $s_\alpha>0$ là nghiệm duy nhất của $s\,g(s)=1-\alpha$, trong đó $g(s)=\int\frac{d\mu(x)}{x+s}$. Đặt $s_1=0$. Đặt
+$$D(\alpha):=\frac{\alpha}{g(s_\alpha)}=\frac1{g(s_\alpha)}-s_\alpha\quad\Big(=\frac1{S_\mu(-\alpha)}\Big).$$
+Khi $d\to\infty$:
+(a) $\displaystyle\max_{t\le(1-\epsilon)d}\big|D_t-D\big(\tfrac{d-t+1}{d}\big)\big|\to0$ hầu chắc chắn với mọi $\epsilon>0$, và $\frac1d\sum_tD_t\to\int_0^1D(\alpha)\,d\alpha$.
+(b) Nếu thêm (G) và $d/n\to c\in(0,1)$, thì
+$$\frac{12}{d\Delta^2}\mathbb E\,\mathcal E_{\rm in}\to\int_0^1(1-c\alpha)D(\alpha)d\alpha,\qquad \frac{12}{d\Delta^2}\mathbb E\,\mathcal E_{\rm test}\to\int_0^1\frac{D(\alpha)}{1-c\alpha}d\alpha .$$
+(c) $D$ giảm theo $\alpha$, với $D(0^+)=m_1(\mu)$ (trung bình cộng) và $D(1)=\big(\int x^{-1}d\mu\big)^{-1}$ (trung bình điều hoà). Ngoài ra $\int_0^1\ln D(\alpha)d\alpha=\int\ln x\,d\mu$ (trung bình nhân).
+
+*Chứng minh.*
+(a) Gọi $F'=\{t\}\cup F_t$ với $k=|F'|$. Khi đó $1/D_t=e_t^\top\Sigma_{F'}^{-1}e_t$.
+- **Bất biến.** Với mọi $V\in O(k)$ cố định, mở rộng thành $\tilde V=\mathrm{diag}(I,V)$, bất biến Haar cho $\Sigma\overset d=\tilde V\Sigma\tilde V^\top$. Do đó $\Sigma_{F'}\overset d=V\Sigma_{F'}V^\top$, và $e_t^\top\Sigma_{F'}^{-1}e_t\overset d=u^\top\Sigma_{F'}^{-1}u$ với $u$ đều trên $S^{k-1}$, độc lập với $\Sigma_{F'}$.
+- **Tập trung.** Hàm $u\mapsto u^\top Mu$ là Lipschitz với hằng số $2\|M\|\le2/a$ trên mặt cầu. Bất đẳng thức tập trung Lévy cho $\mathbb P(|u^\top Mu-\tau(M)|>\eta)\le2e^{-ck\eta^2a^2}$, với $\tau=\frac1k\operatorname{tr}$. Lấy union bound trên $t\le(1-\epsilon)d$ (khi đó $k\ge\epsilon d$) rồi Borel–Cantelli.
+- **Nén tự do.** Phép chiếu toạ độ $P$ hạng $k=\alpha d$ và $O\Lambda O^\top$ tự do tiệm cận [Voiculescu]. Vì vậy phân phối phổ của $\Sigma_{F'}$ hội tụ về nén tự do $\mu_\alpha$, với $R_{\mu_\alpha}(z)=R_\mu(\alpha z)$ [Nica–Speicher]. Vì phổ nằm trong $[a,b]$, $\tau(\Sigma_{F'}^{-1})\to\int x^{-1}d\mu_\alpha=:m_\alpha$.
+- **Giải.** Vì $G_{\mu_\alpha}(0)=-m_\alpha$ và $K_{\mu_\alpha}(w)=R_\mu(\alpha w)+1/w$, điều kiện $K_{\mu_\alpha}(-m_\alpha)=0$ cho $R_\mu(-\alpha m_\alpha)=1/m_\alpha$. Đặt $y:=K_\mu(-\alpha m_\alpha)=R_\mu(-\alpha m_\alpha)-\frac{1}{\alpha m_\alpha}=-\frac{1-\alpha}{\alpha m_\alpha}<0$. Theo định nghĩa của $K_\mu=G_\mu^{-1}$, ta có $G_\mu(y)=-\alpha m_\alpha$. Viết $s=-y$; khi đó $G_\mu(-s)=-g(s)$, nên $g(s)=\alpha m_\alpha$ và $s=\frac{1-\alpha}{\alpha m_\alpha}=\frac{1-\alpha}{g(s)}$, tức $s\,g(s)=1-\alpha$. Suy ra $D(\alpha)=1/m_\alpha=\alpha/g(s_\alpha)$. Nghiệm là duy nhất vì $s\mapsto sg(s)$ tăng ngặt từ 0 đến 1. Dạng tương đương $1/S_\mu(-\alpha)$ có từ đồng nhất thức $R(zS(z))=1/S(z)$.
+- **Trung bình.** Các $t>(1-\epsilon)d$ đóng góp $\le\epsilon b$, nên cho $\epsilon\to0$.
+
+(b) Theo Định lý 1, $\frac{12}{\Delta^2}\mathbb E\mathcal E_{\rm in}=\sum_tD_t\frac{n-p_t}{n}$. Kết luận nhờ (a) và tổng Riemann với $p_t/n\approx c\alpha$; phần $\mathbb E$ theo $O$ được xử lý bằng hội tụ bị chặn, vì $D_t\le b$. Phần test tương tự, với $\frac{n-1}{n-1-p_t}\to\frac1{1-c\alpha}$, bị chặn đều trên $\alpha\le1$ khi $c<1$.
+
+(c) Từ $D=1/g(s)-s$: $\frac{dD}{ds}=\frac{\int(x+s)^{-2}d\mu}{g(s)^2}-1\ge0$ theo Cauchy–Schwarz. Hơn nữa $\frac{d}{ds}(sg(s))=\int\frac{x}{(x+s)^2}d\mu>0$, nên $s_\alpha$ giảm theo $\alpha$. Suy ra $D$ giảm theo $\alpha$. Các giới hạn tại $\alpha\to0$ ($s\to\infty$, $s\approx m_1/\alpha$) và $\alpha=1$ ($s=0$) tính trực tiếp. Đẳng thức với $\ln$: $\sum_t\ln D_t=\ln\det\Sigma$ (tích các pivot), rồi chia cho $d$ và dùng (a). ∎
+
+*Ghi chú.* Liên hệ giữa đường chéo Cholesky của ma trận bất biến unitary và S‑transform đã xuất hiện trong [GorinSun] (với một quy ước chỉ số khác). Liên hệ giữa $\ln$ và S‑transform trong (c) là dạng của đẳng thức Haagerup–Larsen. Đóng góp ở đây là dạng "ridge‑df" sơ cấp $D(\alpha)=\alpha/g(s_\alpha)$, phép ghép với Định lý 1 để ra định luật tổng quát hoá, và các hệ quả dưới đây. Kiểm số S3 với $d=800$, phổ $i^{-1}$: profile mô phỏng khớp lý thuyết đến sai số $\le0.01$ ở mọi $\alpha$; tổng oracle 0.3872 so với 0.3868; với $c=\frac12$, in‑sample 0.3049 so với 0.3050 và test 0.5113 so với 0.5101.
+
+**Hệ quả 3.1 (định luật lợi ích của GPTQ sau phép quay) [Đã chứng minh].** Đặt $\mathcal E_{\rm or}=\int_0^1D(\alpha)d\alpha$. Khi đó
+$$\frac{\text{RTN}}{\text{GPTQ}_{\rm oracle}}=\frac{m_1(\mu)}{\int_0^1D(\alpha)d\alpha},\qquad \mathrm{GM}(\mu)\le\int_0^1D\le m_1(\mu).$$
+Theo [Keung], cực tiểu theo *cặp* (phép quay, feedback) là $d\det(\Sigma)^{1/d}=d\,\mathrm{GM}$. Như vậy **cái giá của việc dùng phép quay ngẫu nhiên thay cho phép quay tối ưu** trong GPTQ là $\int_0^1D/\exp\int\ln x\,d\mu\ge1$, với dấu bằng khi và chỉ khi $\mu$ là một điểm. Trên ba lớp attention của Granite‑3.0‑1B‑A400M, giá này là 1.043–1.068, tức $\le0.05$ bit. Phổ $i^{-1}$ cho 1.042, MP(1/2) cho 1.019.
+
+**Hệ quả 3.2 (trần lạc quan phổ quát) [Mới; Đã chứng minh].** Dưới các giả thiết của Định lý 3(b), với *mọi* $\mu$:
+$$1-\tfrac c2\le\frac{\mathcal E_{\rm in}}{\mathcal E_{\rm or}}\le1,\qquad 1\le\frac{\mathcal E_{\rm test}}{\mathcal E_{\rm or}}\le\frac1c\ln\frac1{1-c},\qquad\frac{\mathcal E_{\rm test}}{\mathcal E_{\rm in}}\le\frac{\ln\frac1{1-c}}{c\,(1-c/2)} .$$
+Các bất đẳng thức là chặt khi $\mu$ là một điểm.
+*Chứng minh.* $D(\alpha)$ giảm (Định lý 3(c)). Hàm $1-c\alpha$ giảm còn $(1-c\alpha)^{-1}$ tăng. Áp dụng bất đẳng thức tích phân Chebyshev trên $[0,1]$: tích của hai hàm cùng chiều có tích phân $\ge$ tích các tích phân, và ngược chiều thì $\le$. ∎
+*Bảng.* Tại $c=0.25$, $0.5$, $0.75$, trần $\mathcal E_{\rm test}/\mathcal E_{\rm in}$ là 1.31, 1.85, 2.96. Với phổ thật của Granite (pool covariance) và $c=0.5$, tỉ số là 1.63–1.67; với phổ $i^{-1}$ là 1.67; với MP là 1.72. Như vậy tỉ số gần như **không phụ thuộc phổ**. Điều này giải thích vì sao các báo cáo thực nghiệm khác nhau đều thấy những con số cùng cỡ.
+
+## IV.4 Damping: một cược Bayes có định luật co giãn
+
+### Định lý 4 [Mới; (a)–(c) Đã chứng minh, (d) Đã chứng minh dạng phác thảo, (e) Đã biết + áp dụng; Đã kiểm số S4–S6]
+Giả sử (G), (I), (O), (Q), quy tắc là GPTQ với damping $\delta$, và $R_t=(\hat H_{F_tF_t}+\delta I)^{-1}$.
+
+(a) **Phân rã chính xác.**
+$$\frac{12}{\Delta^2}\mathbb E\,\mathcal E_{\rm test}(\delta)=\sum_t\Big[D_t+\delta^2\,\mathbb E\,\beta_t^\top R_t\Sigma_{F_tF_t}R_t\beta_t+\frac{D_t}{n}\mathbb E\operatorname{tr}\big(\Sigma_{F_tF_t}R_t\hat H_{F_tF_t}R_t\big)\Big].$$
+
+(b) **Undamped không bao giờ tối ưu.** Nếu $n\ge d+3$ và $d\ge2$, thì $\frac{d}{d\delta}\mathbb E\,\mathcal E_{\rm test}\big|_{\delta=0^+}=-\frac{\Delta^2}{12}\cdot\frac2n\sum_tD_t\,\mathbb E\operatorname{tr}(\Sigma_{F_tF_t}\hat H_{F_tF_t}^{-2})<0$.
+
+(c) **Đầu vào chéo.** Nếu $\Sigma$ chéo, thì với *mọi* mẫu $X$, $\delta\mapsto\mathcal E_{\rm test}(\delta)$ (lấy kỳ vọng theo $\varepsilon$) là giảm, và $\lim_{\delta\to\infty}$ là RTN.
+
+(d) **Định luật $1/n$.** Với $d$ và $\Sigma$ cố định, $\delta=\theta/n$, và $n\to\infty$:
+$$\frac{12}{\Delta^2}\mathbb E\,\mathcal E_{\rm test}=\sum_tD_t+\frac Kn+\frac{C+\theta^2B-2\theta A}{n^2}+o(n^{-2}),\quad A=\sum_tD_t\operatorname{tr}\Sigma_{F_tF_t}^{-1},\ B=\sum_t\beta_t^\top\Sigma_{F_tF_t}^{-1}\beta_t .$$
+Trong đó $C$ không phụ thuộc $\theta$. Vậy $\theta^\star=A/B$, nghĩa là $\delta^\star=\frac{A}{B\,n}(1+o(1))$. Lợi ích của damping tối ưu so với không damping là $\frac{A^2}{Bn^2}+o(n^{-2})$, nhỏ hơn cái giá của calibration $K/n$ cỡ $1/n$ lần.
+
+(e) **Chế độ tỉ lệ.** Khi $d/n\to c$ với $\delta>0$ cố định, mỗi số hạng của (a) có deterministic equivalent của rủi ro ridge [HMRT22, Bach24]. Gọi $\kappa_t$ là nghiệm của $\delta=\kappa\big(1-\frac1n\operatorname{tr}\Sigma_{FF}(\Sigma_{FF}+\kappa)^{-1}\big)$ và $\mathrm{df}_2=\operatorname{tr}\Sigma_{FF}^2(\Sigma_{FF}+\kappa_t)^{-2}$. Khi đó số hạng $t$ xấp xỉ $D_t+\frac{\kappa_t^2\beta_t^\top\Sigma_{FF}(\Sigma_{FF}+\kappa_t)^{-2}\beta_t+D_t\mathrm{df}_2/n}{1-\mathrm{df}_2/n}$. Dưới mô hình Haar của IV.3, công thức trở thành một profile tường minh theo $(\alpha,c,\delta,\mu)$; xem `qcalib.damped_profile_haar`.
+
+*Chứng minh.*
+(a) Ridge cho $\hat\beta_t-\beta_t=-\delta R_t\beta_t+R_tZ^\top\eta/n$ (thay $y=Z\beta_t+\eta$). Lấy kỳ vọng theo $\eta$ có điều kiện $Z$: số hạng chéo bằng 0 và $\mathbb E\eta\eta^\top=D_tI$. Áp dụng Bổ đề 1.
+(b) Số hạng bias là $\delta^2\times$ một đại lượng bị chặn gần $0$, vì $\mathbb E\|\hat H^{-1}\|^2<\infty$ khi $n\ge p+4$; do đó đạo hàm tại $0^+$ của nó bằng 0. Với số hạng variance, $\frac{d}{d\delta}R\hat HR=-R^2\hat HR-R\hat HR^2$, bằng $-2\hat H^{-2}$ tại $0$. Hoán đổi đạo hàm và kỳ vọng được nhờ hội tụ bị chặn, với chặn trội $2\operatorname{tr}(\Sigma\hat H^{-2})$, khả tích khi $n\ge p+4$.Vì $p_t\le d-1$, điều kiện $n\ge d+3$ bảo đảm $n\ge p_t+4$ với mọi $t$. Số hạng của các $t$ có $p_t\ge1$ âm ngặt.
+(c) Khi $\Sigma$ chéo, $\beta_t=0$, nên chỉ còn số hạng variance, và trong cơ sở riêng của $\hat H_{FF}$ nó bằng $\sum_i\frac{\hat\lambda_i}{(\hat\lambda_i+\delta)^2}\hat u_i^\top\Sigma_{FF}\hat u_i$, giảm theo $\delta$ với mọi mẫu.
+(d) *(phác thảo)* Khai triển $R=\hat H^{-1}-\delta\hat H^{-2}+O(\delta^2\|\hat H^{-3}\|)$.
+- Bias: $\delta^2\beta^\top\hat H^{-1}\Sigma\hat H^{-1}\beta=\frac{\theta^2}{n^2}\beta^\top\Sigma^{-1}\beta+o(n^{-2})$, vì $\hat H\to\Sigma$ trong $L^q$.
+- Variance: $\frac{D}n\operatorname{tr}(\Sigma R\hat HR)=\frac Dn[\operatorname{tr}(\Sigma\hat H^{-1})-2\delta\operatorname{tr}(\Sigma\hat H^{-2})+O(\delta^2)]$, với $\mathbb E\operatorname{tr}(\Sigma\hat H^{-1})=\frac{np}{n-p-1}$ (không phụ thuộc $\theta$) và $\mathbb E\operatorname{tr}(\Sigma\hat H^{-2})=\operatorname{tr}\Sigma^{-1}(1+O(1/n))$.
+- Ghép lại thu được dạng bậc hai theo $\theta$.
+
+  Bước còn thiếu để thành chứng minh xuất bản là chặn phần dư $O(\delta^2)$ một cách đều theo $\theta$ trong một compact, cần moment $\mathbb E\|\hat H^{-1}\|^{4}$ (đúng khi $n\ge d+O(1)$).
+(e) Áp dụng trực tiếp các deterministic equivalent của rủi ro ridge với thiết kế Gaussian [HMRT22, Bach24] cho từng hồi quy $t$, rồi cộng lại theo (a). Kết quả là deterministic equivalent từng số hạng, không phải đẳng thức hữu hạn mẫu. ∎
+
+*Kiểm số.*
+- **S4 (Haar, $d=600$, phổ $i^{-1}$).** Profile damped dự đoán so với mô phỏng: sai lệch $\le1.6\%$ ở cả $c=0.5$ và $c=2$ ($n<d$), với $\delta\in\{0.003,0.03,0.3\}$.
+- **S5 (không Haar, $d=200$, channel scale heavy‑tailed).** Công thức (e) khớp mô phỏng trong $\le2\%$ ở mọi $(n,\delta)$.
+- **S6 (định luật $1/n$).** $\delta^\star_{\rm DE}/(\theta^\star/n)$ bằng 1.29, 1.05, 1.01 tại $n=4000$, 16000, 64000. Lợi ích của damping là 0.138, 0.0073, 0.0004 (giảm như $n^{-2}$), trong khi cái giá của calibration là 19.3, 4.67, 1.16 (giảm như $n^{-1}$). Tại $n/d=5$, $\delta^\star$ lớn gấp 20 lần $\theta^\star/n$: luật tiệm cận chỉ có hiệu lực khi $n\gg d$.
+
+*Ý nghĩa và đối chiếu.*
+- (d) cho thấy khi $n\gg d$ thì damping gần như vô nghĩa, vì lợi ích là $O(n^{-2})$. Điều này khớp với quan sát của [ChenYeh] rằng với 16,384 token các fraction không còn tách biệt.
+- Khi $n\lesssim d$ thì (a), (e) và Định lý 2 cho thấy damping là bắt buộc.
+- Định luật $\delta^\star\propto1/n$ (tức tỉ lệ với $d/n$ khi đo theo fraction của trung bình đường chéo) **khác bậc** so với khuyến nghị $\lambda\propto(d/n)^{1/3}$ của [GeorgeSaab]. Khuyến nghị đó tối ưu một *cận trên*, không phải rủi ro thật. Trên các lớp thật (E3) ta kiểm hướng này.
+
+## IV.5 Stein‑GPTQ: co hướng bù theo từng bước
+
+Mỗi bước GPTQ là một hồi quy Gaussian với $p_t$ biến giải thích. Với $p\ge3$, Baranchik [Bar73] chứng minh rằng ước lượng hợp lý cực đại của hồi quy trong mô hình Gaussian đồng thời là *không chấp nhận được* (inadmissible). Đề xuất: thay $b_t=\hat\beta_t$ bằng $b_t=s_t\hat\beta_t$, với
+$$s_t=\Big(1-c_t\frac{1-R_t^2}{R_t^2}\Big)_+,\qquad R_t^2=1-\frac{\hat D_t}{\hat H_{tt}},\qquad c_t=\frac{p_t-2}{n-p_t+3}\quad(p_t\ge3;\ \text{ngược lại }s_t=1).$$
+Ở đây $\hat D_t=c_t^\top\hat Hc_t$ là phần dư in‑sample, tức pivot mà GPTQ đã tính sẵn. Không có siêu tham số. Chi phí thêm là $O(d)$.
+
+### Mệnh đề 5 (trội có điều kiện) [Mới; Đã chứng minh]
+Giả sử (G), (I), (O), (Q), cố định $t$ với $p=p_t\ge3$, $n\ge p+2$, và đặt $W=Z^\top Z$ với $Z=X_{\cdot F_t}$. Với mọi hằng số $c>0$, quy tắc $b=(1-c\,\mathrm{RSS}/(\hat\beta^\top W\hat\beta))\hat\beta$ (không lấy phần dương) thoả
+$$\mathbb E\big[\text{loss}_t(b)-\text{loss}_t(\hat\beta)\,\big|\,W\big]\le D_t^2(n-p)\,c\,\big[(c(n-p+2)+4)\lambda_{\max}(\Omega)-2\operatorname{tr}\Omega\big]\;\mathbb E\big[(\hat\beta^\top W\hat\beta)^{-1}\big|W\big],$$
+với $\Omega=\Sigma_{FF}^{1/2}W^{-1}\Sigma_{FF}^{1/2}$. Do đó trên mọi thiết kế $W$ thoả $\operatorname{tr}\Omega/\lambda_{\max}(\Omega)>2+\frac{c(n-p+2)}{2}$, quy tắc co cho rủi ro có điều kiện **nhỏ hơn ngặt**. Ma trận $\Omega$ có cùng phổ với $\tilde W^{-1}$, $\tilde W\sim\mathrm{Wishart}_p(n,I)$, nên xác suất của sự kiện này là một đại lượng *pivotal*, không phụ thuộc $\Sigma$.
+
+*Chứng minh.* Có điều kiện theo $W$: $\hat\beta\sim\mathcal N(\beta,D_tW^{-1})$, còn $\mathrm{RSS}\sim D_t\chi^2_{n-p}$ độc lập với $(\hat\beta,W)$, với $\mathbb E\mathrm{RSS}=D_t(n-p)$ và $\mathbb E\mathrm{RSS}^2=D_t^2(n-p)(n-p+2)$. Đặt $q=\hat\beta^\top W\hat\beta$ và $h(\hat\beta)=\Sigma_{FF}\hat\beta/q$. Bổ đề Stein cho vector Gaussian với hiệp phương sai $D_tW^{-1}$: $\mathbb E[(\hat\beta-\beta)^\top h]=D_t\mathbb E\operatorname{tr}(W^{-1}\nabla h)=D_t\mathbb E[\operatorname{tr}(W^{-1}\Sigma_{FF})/q-2\hat\beta^\top\Sigma_{FF}\hat\beta/q^2]$. Khai triển hiệu loss:
+$$c^2\mathrm{RSS}^2\frac{\hat\beta^\top\Sigma\hat\beta}{q^2}-2c\,\mathrm{RSS}\frac{(\hat\beta-\beta)^\top\Sigma\hat\beta}{q},$$
+rồi lấy kỳ vọng (RSS độc lập). Ta được $D_t^2(n-p)c\,\mathbb E[(c(n-p+2)+4)\hat\beta^\top\Sigma\hat\beta/q^2-2\operatorname{tr}(W^{-1}\Sigma)/q]$. Dùng $\hat\beta^\top\Sigma\hat\beta\le\lambda_{\max}(\Omega)\,q$ và $\operatorname{tr}(W^{-1}\Sigma)=\operatorname{tr}\Omega$. Việc lấy phần dương chỉ làm giảm thêm rủi ro, theo lập luận chuẩn của Baranchik về phần dương, áp dụng có điều kiện. ∎
+
+**Conjecture 1 (trội vô điều kiện).** Với $c_t=\frac{p_t-2}{n-p_t+3}$ và $n\ge d+3$, Stein‑GPTQ có $\mathcal R(\text{Stein},\Sigma)<\mathcal R(\text{GPTQ},\Sigma)$ với **mọi** $\Sigma\succ0$. Hệ quả là GPTQ không damping không chấp nhận được, và Stein‑GPTQ vừa minimax vừa trội nó.
+*Bằng chứng.* (i) [Bar73] chứng minh tính không chấp nhận được trong mô hình Gaussian đồng thời với $p\ge3$. Tôi chưa đọc được toàn văn để kiểm hằng số và sự khác biệt về intercept. (ii) Kiểm số S8: 20/20 cấu hình (5 loại $\Sigma$ × 4 giá trị $n$, $d=30$), Stein luôn tốt hơn với độ lệch 29–650 sai số chuẩn. Ví dụ ở $n=36$: đẳng hướng 65.6 → 37.0, tương quan yếu 59.3 → 33.5, AR(0.9) 13.2 → 12.2.
+*Phần còn thiếu.* Cận có điều kiện ở Mệnh đề 5 chỉ âm khi $\operatorname{tr}\Omega/\lambda_{\max}\Omega>2+c(n-p+2)/2\approx p/2+1$, tương đương khoảng $p/n<1/9$. Cần một lập luận vô điều kiện kiểu Baranchik, khai thác phân phối đồng thời của $(W,\hat\beta)$, thay cho cận theo $\lambda_{\max}$.
+
+## IV.6 MoE: ngưỡng đói dữ liệu và luật phân bổ
+
+### Hệ quả 6 [Mới; Đã chứng minh từ Định lý 1–2]
+Giả sử expert $e$ nhận tỉ lệ $\pi_e$ của các lượt định tuyến khi triển khai và có $n_e$ token calibration. Gọi $K_e=\sum_tD_t^{(e)}p_t$ và $\omega_e$ là trọng số scale (ví dụ $\sum_r\Delta_{r}^2/12$).
+(a) **Ngưỡng đói.** Nếu $n_e\le d$, thì *mọi* quy tắc feedback có rủi ro xấu nhất vô hạn trên $\mathcal P(D^{(e)})$ (Định lý 2(a)). Mọi đảm bảo ở chế độ này đều phải đến từ prior (damping, CV, chia sẻ thống kê giữa các expert).
+(b) **Bậc một.** Sai số thừa tổng cộng là $\sum_e\pi_e\omega_eK_e/n_e\,(1+O(d/n_e))$.
+(c) **Luật căn bậc hai.** Với ngân sách $\sum_en_e=N$, ở bậc một, phân bổ tối ưu là $n_e\propto\sqrt{\pi_e\omega_eK_e}$, cho sai số thừa $(\sum_e\sqrt{\pi_e\omega_eK_e})^2/N$. Nếu $\omega_eK_e\equiv\kappa$, thì phân bổ tự nhiên $n_e\propto\pi_e$ và phân bổ cân bằng $n_e=N/E$ cho **cùng** sai số thừa $E\kappa/N$, còn phân bổ tối ưu cho $\kappa(\sum_e\sqrt{\pi_e})^2/N\le E\kappa/N$.
+*Chứng minh.* (b) cộng Hệ quả 1.4 theo các expert. (c) tối ưu bằng Lagrange, hoặc dùng Cauchy–Schwarz $\sum a_e/n_e\cdot\sum n_e\ge(\sum\sqrt{a_e})^2$. ∎
+*Đọc kết quả.* Lợi ích của expert‑balanced sampling [MoEQuant, EAQuant] **không** đến từ bậc một: ở đó cân bằng không tốt hơn tự nhiên. Nó đến từ việc đưa các expert ra khỏi chế độ đói (a). Trên Granite, routing khá đều, nên lợi ích bậc một của luật căn bậc hai chỉ là $E/(\sum\sqrt{\pi_e})^2=1.05$–$1.09$. Trong khi đó expert hiếm nhất ở lớp 4 chỉ nhận 0.03% lượt định tuyến, tức đói nặng.
+
+## IV.7 Phạm vi, phản ví dụ và các điểm gãy
+
+| Giả thiết | Dùng ở đâu | Bỏ đi thì sao |
+|---|---|---|
+| Dither (Q) | Bổ đề 0–1 | Rounding tất định: đồng nhất thức chỉ còn gần đúng. E1 cho thấy tỉ số thực đo/dự đoán ≈ 1 ở 4 bit (xem Part VII). Clipping làm lệch nhiều hơn [ChenYeh] |
+| Gaussian (G) | Định lý 1, 2, 4, Mệnh đề 5 | Bổ đề 1 vẫn đúng. Với đuôi nặng, hệ số $\frac{n-1}{n-1-p}$ không còn chính xác (với thiết kế elliptic, $\mathbb E\operatorname{tr}\Sigma\hat H^{-1}$ phụ thuộc phân phối bán kính). Kiểm trên dữ liệu thật ở E1 |
+| i.i.d. (I) | Mọi định lý | Token trong cùng một cửa sổ phụ thuộc nhau. Khi đó cỡ mẫu hiệu dụng nhỏ hơn $n$; CV theo token chọn damping quá nhỏ [ChenYeh, Atanasov et al.]. Ta lấy mẫu theo cửa sổ ở E3–E4 |
+| Thứ tự cố định (O) | Bổ đề 0–1 | Act‑order sắp theo $\hat H_{tt}$ (phụ thuộc dữ liệu). Bổ đề 1 vẫn đúng có điều kiện theo thứ tự, nhưng Định lý 1 không còn chính xác |
+| Haar | Định lý 3 | Hadamard ngẫu nhiên chỉ xấp xỉ Haar. Hệ quả 3.2 cần $D(\alpha)$ đơn điệu: **phản ví dụ** nếu không quay, vì một $\Sigma$ chéo với $\Sigma_{tt}$ tăng theo $t$ cho $D_t$ không đơn điệu và Chebyshev có thể đổi chiều. Khi đó chỉ còn cận thô của Hệ quả 1.1 |
+| Sai số lớp ↔ loss mô hình | Toàn bộ | Lý thuyết ở mức một lớp. Kiểm end‑to‑end ở E5 |
+
+**Phản ví dụ cho "càng damping càng tốt".** Định lý 2(c) và S7 cho thấy damping cố định có thể tệ tuỳ ý khi một hồi quy có hệ số lớn, chẳng hạn hai channel gần cộng tuyến với scale khác nhau.
+**Phản ví dụ cho "GPTQ luôn tốt hơn RTN".** Hệ quả 1.2 cho thấy với đầu vào đẳng hướng hoặc chéo, GPTQ thua RTN ngoài mẫu với mọi $n$.
+
+---
+
+# Part V — Proposed Method
+
+## V.1 Ba công cụ suy ra trực tiếp từ lý thuyết
+
+**(T1) Dự báo sai số held‑out không cần lượng tử hoá.** Theo Bổ đề 1, sai số trên tập $B$ bằng $\frac{\Delta^2}{12}\sum_tc_t^\top Bc_t$. Ta tính được nó với một phép Cholesky, chi phí $O(d^3)$, và không phụ thuộc $W$. Cùng với Định lý 1 và Định lý 3, ta tiên đoán được tỉ số held‑out/in‑sample ngay từ phổ (`qcalib.oracle_profile`).
+
+**(T2) Stein‑GPTQ.** Đây là thay đổi một dòng trong GPTQ.
+
+```
+Input : W (m×d), calibration X (n×d), bits, relative damping ν (default: ≈0 if n ≥ d+3)
+H ← XᵀX/n ;  A ← H + ν·mean(diag H)·I
+U ← chol(A⁻¹, upper)                          # as in GPTQ
+C ← U / diag(U)[:,None]                       # rows c_t = (…,1,−β̂_t)
+D̂_t ← c_tᵀ H c_t ;  R²_t ← 1 − D̂_t / H_tt ;  p_t ← d − t
+s_t ← max(0, 1 − (p_t−2)/(n−p_t+3) · (1−R²_t)/R²_t)  if p_t ≥ 3 else 1
+U_s ← U · s[:,None];  diag(U_s) ← diag(U)     # shrink each step's compensation only
+run GPTQ with U_s in place of U (lazy-batch updates unchanged)
+```
+
+Chi phí thêm: $O(d^2)$ để tính $\hat D_t$ (hoặc $O(d)$ nếu đọc từ các pivot sẵn có), không đáng kể so với $O(md^2)$ của GPTQ.
+
+**(T3) Damping.**
+- Khi $n\gtrsim10d$, Định lý 4(d) cho thấy lợi ích chỉ là $O(n^{-2})$. Nếu muốn có một giá trị, dùng $\delta=\hat A/(\hat Bn)$ với $\hat A,\hat B$ ước lượng từ $\hat H$ (`experiments/damping_scaling.theta_star`).
+- Khi $n\lesssim10d$, chọn bằng CV theo đơn vị độc lập (cửa sổ). Đây là quy tắc *unit CV* của [ChenYeh]; chỗ của tôi chỉ là cài đặt lại để kiểm.
+- Khi $n\le d$ (MoE), Định lý 2(a) cho thấy bắt buộc phải có prior.
+
+## V.2 Độ phức tạp
+
+| Bước | Chi phí |
+|---|---|
+| GPTQ chuẩn | $O(d^3+md^2)$ |
+| Stein‑GPTQ | Như trên, cộng $O(d^2)$ |
+| Dự báo held‑out (T1), mỗi giá trị $\delta$ | $O(d^3)$, không phụ thuộc $m$ |
+| $\theta^\star$ (V.1‑T3) | $O(d^3)$ (Cholesky ngược + $d$ phép giải tam giác) |
+| CV theo $K$ fold, $G$ giá trị $\delta$ | $O(KGd^3)$ |
+
+## V.3 Khả năng tổng quát hoá
+- **Mọi thuật toán feedback tuyến tính** (OBS, LDLQ, Babai, Qronos với ma trận bù khác): Bổ đề 1–2 và Định lý 2 áp dụng nguyên vẹn, chỉ cần thay $b_t$.
+- **Group‑wise scale:** trọng số hoá bước $t$ bằng $\Delta_{g(t)}^2$; các định lý giữ nguyên dưới dạng có trọng số.
+- **Metric khác** (Hessian Kronecker kiểu YAQA, GPTAQ): thay $\Sigma$ bằng metric tương ứng trong Bổ đề 1. Định lý 1 cần thêm phân phối của metric ước lượng.
+
+---
+
+# Part VI — Comparison with Existing Research
+
+## VI.1 Kiểm tra prior art (các lượt tìm và đọc trong phiên này)
+
+| Công trình | Đã có gì | Quan hệ với tài liệu này |
+|---|---|---|
+| **[ChenYeh]** Chen & Yeh, *How Much Should GPTQ Damp? Cross‑Validation over Independent Calibration Units*, Zenodo 10.5281/zenodo.24281200, v9, 16/11/2026, preprint chưa phản biện. *Đã đọc toàn văn (pdftotext).* | Định lý 1 của họ: sai số = tổng sai số dự báo của các hồi quy ridge (= Bổ đề 1 ở đây). Unit CV, chứng minh không chệch và nhất quán theo số đơn vị. Nhận xét bằng lời rằng với $\Sigma$ chéo thì damping vô hạn là tốt nhất. Thực nghiệm rộng trên LLM | **Trùng: Bổ đề 1 và quy tắc CV.** Không có: định luật hữu hạn mẫu chính xác, minimax, xác suất tự do, định luật $1/n$, Stein, MoE |
+| **[GeorgeSaab]** George & Saab, *Generalization Behavior of OPTQ and the Role of Regularization*, arXiv:2609.31560, 09/2026. *Đã đọc các định lý chính.* | Cận đều (matrix Chernoff) giữa sai số tổng thể và sai số calibration có điều chỉnh. Cận cho stochastic OPTQ. Khuyến nghị $\lambda\propto\|X\|_F^2/(m^{1/3}\min(m,N)^{2/3})$ với hằng số thực nghiệm | Là cận, không chính xác. Khuyến nghị co giãn $(d/n)^{1/3}$, **khác** định luật $1/n$ (Định lý 4(d)) |
+| **[Keung]** Keung et al., *Revisiting Error Feedback for Model Quantization*, arXiv:2610.18139, 10/2026. *Đã đọc abstract và phần mở đầu.* | Cực tiểu theo cặp (phép quay, feedback) là $n\det(H)^{1/n}$, đạt bởi geometric mean decomposition | Hệ quả 3.1 dùng kết quả này để đo cái giá của phép quay Haar |
+| [AVELIN] Akinin, báo cáo kỹ thuật 10/2026 | Đo thực nghiệm: held‑out gấp 2.6 lần in‑sample khi $n/d=0.12$–$0.4$ (NVFP4) | Định lý 1 và Hệ quả 3.2 giải thích định lượng (ở chế độ $n>d$) |
+| QuIP [Chee et al., NeurIPS 2023] | LDLQ tối ưu trong lớp feedback tuyến tính (in‑sample); cận theo $\operatorname{tr}(H^{1/2})^2$ | In‑sample, không có phần thống kê |
+| GPTQ ≡ Babai [Chen et al., ICLR 2026; Birnick, ICLR 2026] | Hình học lattice, cận lỗi Babai | In‑sample |
+| [GorinSun] arXiv:1812.06532 | Đường chéo Cholesky của ma trận bất biến unitary ↔ S‑transform (quy ước khác) | Định lý 3 dùng cùng hiện tượng, ở dạng ridge‑df và cho mục đích khác |
+| [Mourtada22] Ann. Statist. 2022 | Rủi ro minimax chính xác của bình phương tối thiểu với thiết kế ngẫu nhiên | Một hồi quy. Định lý 2 mở rộng sang $d$ hồi quy dùng chung dữ liệu nhờ Bổ đề 2 |
+| [Bar73] Baranchik, Ann. Statist. 1973 | Inadmissibility của MLE hồi quy với Gaussian đồng thời, $p\ge3$ | Cơ sở cho Stein‑GPTQ và Conjecture 1 |
+| MoEQuant (arXiv 2505.03804), EAQuant (arXiv 2506.13329) | Expert‑balanced sampling, thực nghiệm | Hệ quả 6 giải thích lợi ích đến từ đâu |
+| [HMRT22], [Bach24], [Patil21], [Atanasov25] | Rủi ro ridge tiệm cận; CV/GCV, kể cả với mẫu tương quan | Công cụ cho Định lý 4(e) |
+
+**Những gì tôi đã tìm mà không thấy:** một định luật hữu hạn mẫu chính xác cho GPTQ; cận dưới minimax cho calibration; profile Haar/S‑transform của các pivot GPTQ; định luật $\delta^\star\sim1/n$; co giãn kiểu Stein cho hướng bù của GPTQ; lý thuyết phân bổ calibration cho MoE. Các truy vấn đã dùng: "GPTQ calibration overfitting theory", "GPTQ ridge regression out‑of‑sample risk", "MoE PTQ calibration tokens per expert", "Cholesky S‑transform free compression", cùng việc đọc toàn văn [ChenYeh] và [GeorgeSaab]. **Novelty chưa thể khẳng định tuyệt đối**: lĩnh vực đang chuyển động rất nhanh (ba preprint liên quan chỉ trong tháng 9–11/2026).
+
+## VI.2 Những ưu thế có thể chứng minh
+1. **Chính xác thay vì cận.** Định lý 1 và Định lý 3 là đẳng thức (hữu hạn mẫu, hoặc giới hạn), trong khi [GeorgeSaab] cho cận có hằng số.
+2. **Có cận dưới.** Định lý 2 cho biết không quy tắc nào vượt được, và chỉ ra khi nào damping là bắt buộc ($n\le d$).
+3. **Định luật co giãn đúng bậc.** $\delta^\star\sim1/n$ (Định lý 4(d), S6) thay cho $(d/n)^{1/3}$.
+4. **Một phương pháp mới không có siêu tham số** (Stein‑GPTQ), trội có điều kiện đã chứng minh, trội vô điều kiện là conjecture có bằng chứng số mạnh.
+
+## VI.3 Giới hạn còn tồn tại
+- Gaussian và i.i.d. là giả thiết mạnh. Dữ liệu LLM có đuôi nặng và token phụ thuộc nhau.
+- Lý thuyết ở mức một lớp. Hiệu ứng lan truyền qua các lớp (GPTAQ, Qronos) chưa được mô hình hoá.
+- Conjecture 1 chưa chứng minh. Định lý 4(d) mới ở mức phác thảo.
+- Không xét clipping và group scale chi tiết.
+
+---
+
+# Part VII — Minimal Validation
+
+## VII.1 Kiểm số tổng hợp (CPU, giây đến phút; `experiments/synthetic_checks.py`)
+
+| Mã | Kiểm gì | Kết quả |
+|---|---|---|
+| S1 | Bổ đề 1 (GPTQ dither, $d=12$, 20k hàng) | Tỉ số thực/dự đoán: 0.996 ($B$ tuỳ ý), 0.995 ($B=A$); GPTQ tất định: 0.997 |
+| S2 | Định lý 1 ($d=20$, $n=40$, $\Sigma$ không đẳng hướng, 20k lần lấy mẫu) | test: 1.00002; in‑sample: 0.99986; đẳng hướng: 1.3761 so với 1.3763 |
+| S3 | Định lý 3 (Haar, $d=800$, phổ $i^{-1}$) | Profile khớp; oracle 0.3872/0.3868; $c=\frac12$: in‑sample 0.3049/0.3050, test 0.5113/0.5101 |
+| S4 | Định lý 4(e) Haar damped, $c\in\{0.5,2\}$ | Sai lệch ≤ 1.6% |
+| S5 | Định lý 4(e) không Haar, $d=200$ | Sai lệch ≤ 2% |
+| S6 | Định lý 4(d), luật $1/n$ | Tỉ số $\delta^\star/(\theta^\star/n)$: 1.29 → 1.05 → 1.01 |
+| S7 | Định lý 2, equalizer và damping nổ | Xem IV.2 |
+| S8 | Stein‑GPTQ | 20/20 cấu hình trội; xem IV.5 |
+
+## VII.2 Thực nghiệm tối thiểu trên lớp thật
+
+**Thiết lập.** Granite‑3.0‑1B‑A400M (MoE, 32 expert, top‑8, $d=1024$; `down_proj` có $d=512$), chạy trên CPU. Calibration lấy từ WikiText‑2 train (cửa sổ 512 token), held‑out từ WikiText‑2 test. Lượng tử hoá đối xứng theo hàng, absmax, 3 và 4 bit, dùng GPTQ tất định *thật* (không dither) với lazy‑batch. Code: `experiments/collect_activations.py`, `layerwise_validation.py`, `damping_scaling.py`, `stein_real.py`, `e2e_moe_ppl.py`.
+
+**Giả thuyết và tiêu chí bác bỏ.**
+- **H1 (Bổ đề 1 và Định lý 1 dự báo đúng thực tế).** Sai số held‑out của GPTQ tất định nằm trong ±15% so với dự báo dither ở 4 bit. *Bác bỏ* nếu lệch hệ thống > 30%.
+- **H2 (lạc quan in‑sample).** Tỉ số held‑out/in‑sample tăng khi $n/d$ giảm, và ở $n/d\ge2$ không vượt trần của Hệ quả 3.2 quá 20% (Hệ quả 3.2 chỉ chặt dưới phép quay).
+- **H3 (định luật damping).** Damping tốt nhất giảm theo $n$, với độ dốc $\log\delta^\star$ theo $\log n$ gần $-1$ khi $n\gg d$ (không phải $-1/3$).
+- **H4 (Stein‑GPTQ).** Stein‑GPTQ không tệ hơn GPTQ không damping trên mọi lớp và mọi $n$, và tốt hơn ở $n/d$ nhỏ.
+- **H5 (MoE).** Ở ngân sách calibration nhỏ, lợi ích của damping chọn bằng dữ liệu so với 1% tập trung ở các expert có $n_e/d$ nhỏ. End‑to‑end, perplexity cải thiện ở calibration nhỏ và gần như biến mất ở calibration lớn.
+
+RESULTS_PLACEHOLDER
+
+---
+
+# Part VIII — Scientific Assessment
+
+ASSESSMENT_PLACEHOLDER
+
+---
+
+# Part IX — References
+
+**Prior art trực tiếp (đã đọc trong phiên này):**
+- [ChenYeh] G.-Y. Chen, Y.-F. Yeh. *How Much Should GPTQ Damp? Cross‑Validation over Independent Calibration Units.* Zenodo, doi:10.5281/zenodo.24281200, v9 (2026‑11‑16). Preprint, chưa phản biện.
+- [GeorgeSaab] E. George, R. Saab. *Generalization Behavior of OPTQ and the Role of Regularization.* arXiv:2609.31560 (2026).
+- [Keung] W.‑Y. Keung, C. Cui, W.‑K. Ma, J. Cid‑Sueiro, H. V. Cheng. *Revisiting Error Feedback for Model Quantization.* arXiv:2610.18139 (2026).
+- [AVELIN] Y. Akinin. *Calibration Leakage in a Layer‑Wise Quantization Benchmark.* AVELIN AI technical report (10/2026), https://avelin.ai/lab/calibration-leakage-layer-wise-quantization-benchmark.
+
+**PTQ và quantization (venue như ghi; các mục có dấu * được đối chiếu ở nhánh trước của repo hoặc qua thư mục tham khảo của [ChenYeh]):**
+- [GPTQ] E. Frantar, S. Ashkboos, T. Hoefler, D. Alistarh. *GPTQ.* ICLR 2023. arXiv:2210.17323.
+- [QuIP] J. Chee, Y. Cai, V. Kuleshov, C. De Sa. *QuIP: 2‑Bit Quantization of LLMs with Guarantees.* NeurIPS 2023. arXiv:2307.13304.
+- [Babai] J. Chen, Y. Shabanzadeh, E. Crnčević, T. Hoefler, D. Alistarh. *The Geometry of LLM Quantization: GPTQ as Babai's Nearest Plane Algorithm.* ICLR 2026*. arXiv:2507.18553.
+- [Birnick] J. Birnick. *The Lattice Geometry of Neural Network Quantization.* ICLR 2026*. arXiv:2508.01077.
+- [GPTAQ] Y. Li et al. *GPTAQ: Efficient Finetuning‑Free Quantization for Asymmetric Calibration.* ICML 2025, PMLR 267. arXiv:2504.02692.
+- [Qronos] S. Zhang, H. Zhang, I. Colbert, R. Saab. *Qronos.* ICLR 2026*. arXiv:2505.11695.
+- [MR‑GPTQ] V. Egiazarian et al. *Bridging the Gap Between Promise and Performance for Microscaling FP4 Quantization.* ICLR 2026. arXiv:2509.23202.
+- [GLoRA] S. Zhang, R. Saab. *GPTQ‑intrinsic LoRA.* arXiv:2606.01412 (2026).
+- [MoEQuant] arXiv:2505.03804 (2025). [EAQuant] arXiv:2506.13329 (2025). Venue chưa đối chiếu.
+- [Calib] M. Williams, N. Aletras. *On the Impact of Calibration Data in Post‑training Quantization and Pruning.* arXiv:2311.09755. Venue chưa đối chiếu trong phiên này.
+- Bối cảnh (theo nhánh trước của repo)*: SpinQuant (ICLR 2025), HIGGS (NAACL 2025), Scaling Laws for Precision (ICLR 2025), KIVI (ICML 2024), KVQuant (NeurIPS 2024), YAQA (ICML 2026), TurboQuant (ICLR 2026), ConQuR (NeurIPS 2026), QuaRot (arXiv:2404.00456), QuIP# (arXiv:2402.04396), QTIP (arXiv:2406.11235).
+
+**Thống kê, ma trận ngẫu nhiên, xác suất tự do [Đã biết]:**
+- [Sch64] L. Schuchman. *Dither signals and their effect on quantization noise.* IEEE Trans. Commun. Technol. (1964).
+- [Pou99] M. Pourahmadi. *Joint mean‑covariance models with applications to longitudinal data: unconstrained parameterisation.* Biometrika 86(3) (1999).
+- [Mourtada22] J. Mourtada. *Exact minimax risk for linear least squares, and the lower tail of sample covariance matrices.* Ann. Statist. 50(4) (2022).
+- [Bar73] A. J. Baranchik. *Inadmissibility of Maximum Likelihood Estimators in Some Multiple Regression Problems with Three or More Independent Variables.* Ann. Statist. 1(2):312–321 (1973). (Chỉ đọc abstract.)
+- [JS61] W. James, C. Stein. *Estimation with quadratic loss.* Proc. 4th Berkeley Symp. (1961).
+- [KZ07] R. Kan, G. Zhou. *Optimal portfolio choice with parameter uncertainty.* J. Financial Quant. Anal. 42(3) (2007).
+- [HMRT22] T. Hastie, A. Montanari, S. Rosset, R. Tibshirani. *Surprises in high‑dimensional ridgeless least squares interpolation.* Ann. Statist. 50(2) (2022).
+- [Bach24] F. Bach. *High‑dimensional analysis of double descent for linear regression with random projections.* SIAM J. Math. Data Sci. 6(1) (2024).
+- [DW18] E. Dobriban, S. Wager. *High‑dimensional asymptotics of prediction: ridge regression and classification.* Ann. Statist. 46(1) (2018).
+- [Patil21] P. Patil, Y. Wei, A. Rinaldo, R. Tibshirani. *Uniform consistency of cross‑validation estimators for high‑dimensional ridge regression.* AISTATS 2021.
+- [Atanasov25] A. Atanasov, J. Zavatone‑Veth, C. Pehlevan. *Risk and cross validation in ridge regression with correlated samples.* ICML 2025*. arXiv:2408.04607.
+- [LW04] O. Ledoit, M. Wolf. *A well‑conditioned estimator for large‑dimensional covariance matrices.* J. Multivariate Anal. 88(2) (2004).
+- [Voi87] D. Voiculescu. *Multiplication of certain non‑commuting random variables.* J. Operator Theory 18 (1987). (S‑transform.)
+- [NS96] A. Nica, R. Speicher. *On the multiplication of free N‑tuples of noncommutative random variables.* Amer. J. Math. 118 (1996). (Nén tự do.)
+- [HL00] U. Haagerup, F. Larsen. *Brown's spectral distribution measure for R‑diagonal elements in finite von Neumann algebras.* J. Funct. Anal. 176 (2000).
+- [GorinSun] V. Gorin, Y. Sun. *Gaussian fluctuations for products of random matrices.* arXiv:1812.06532. Venue chưa đối chiếu.
+- [Lévy] Bất đẳng thức tập trung trên mặt cầu; xem R. Vershynin, *High‑Dimensional Probability*, CUP 2018, Ch. 5.

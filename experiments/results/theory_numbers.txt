@@ -1,0 +1,46 @@
+== Isotropic inputs: E[undamped GPTQ]/RTN = (1/c) log(1/(1-c)) (Cor. 1.2)
+  c=d/n= 0.10: 1.054
+  c=d/n= 0.25: 1.151
+  c=d/n= 0.50: 1.386
+  c=d/n= 0.75: 1.848
+  c=d/n= 0.90: 2.558
+  c=d/n= 0.99: 4.652
+== Break-even sample size (Cor. 1.3, sufficient): n > (d G - 1)/(G - 1), G = RTN/oracle
+  G= 1.25: n/d > 5.00
+  G= 1.50: n/d > 3.00
+  G= 2.00: n/d > 2.00
+  G= 4.00: n/d > 1.33
+  G=10.00: n/d > 1.11
+== power law i^-1: RTN=1, oracle GPTQ after Haar rotation=0.3180 (gain 3.14x, 0.83 bit), det-bound GM=0.3052, price of random rotation=1.0418
+   c=0.10: in-sample=0.3046  test=0.3323  test/in-sample=1.091  test/oracle=1.045
+   c=0.25: in-sample=0.2845  test=0.3579  test/in-sample=1.258  test/oracle=1.126
+   c=0.50: in-sample=0.2510  test=0.4188  test/in-sample=1.668  test/oracle=1.317
+   c=0.75: in-sample=0.2176  test=0.5344  test/in-sample=2.456  test/oracle=1.681
+== power law i^-0.5: RTN=1, oracle GPTQ after Haar rotation=0.8354 (gain 1.20x, 0.13 bit), det-bound GM=0.8333, price of random rotation=1.0025
+   c=0.10: in-sample=0.7953  test=0.8783  test/in-sample=1.104  test/oracle=1.051
+   c=0.25: in-sample=0.7351  test=0.9559  test/in-sample=1.300  test/oracle=1.144
+   c=0.50: in-sample=0.6349  test=1.1429  test/in-sample=1.800  test/oracle=1.368
+   c=0.75: in-sample=0.5346  test=1.5061  test/in-sample=2.817  test/oracle=1.803
+== Marchenko-Pastur ratio 1/2: RTN=1, oracle GPTQ after Haar rotation=0.7500 (gain 1.33x, 0.21 bit), det-bound GM=0.7358, price of random rotation=1.0193
+   c=0.10: in-sample=0.7167  test=0.7856  test/in-sample=1.096  test/oracle=1.047
+   c=0.25: in-sample=0.6666  test=0.8493  test/in-sample=1.274  test/oracle=1.132
+   c=0.50: in-sample=0.5833  test=1.0001  test/in-sample=1.715  test/oracle=1.333
+   c=0.75: in-sample=0.4999  test=1.2830  test/in-sample=2.566  test/oracle=1.711
+== Granite L4 attention input (pool covariance, d=1024): RTN=1, oracle GPTQ after Haar rotation=0.2090 (gain 4.79x, 1.13 bit), det-bound GM=0.2003, price of random rotation=1.0432
+   c=0.10: in-sample=0.2002  test=0.2183  test/in-sample=1.091  test/oracle=1.045
+   c=0.25: in-sample=0.1870  test=0.2351  test/in-sample=1.258  test/oracle=1.125
+   c=0.50: in-sample=0.1650  test=0.2750  test/in-sample=1.667  test/oracle=1.316
+   c=0.75: in-sample=0.1431  test=0.3504  test/in-sample=2.449  test/oracle=1.677
+   routing freq: max 0.062 min 0.0003; sqrt-law gain over natural/balanced (first order, equal K_e) = E/(sum sqrt pi)^2 = 1.067
+== Granite L12 attention input (pool covariance, d=1024): RTN=1, oracle GPTQ after Haar rotation=0.1371 (gain 7.29x, 1.43 bit), det-bound GM=0.1284, price of random rotation=1.0678
+   c=0.10: in-sample=0.1316  test=0.1430  test/in-sample=1.086  test/oracle=1.043
+   c=0.25: in-sample=0.1233  test=0.1534  test/in-sample=1.244  test/oracle=1.119
+   c=0.50: in-sample=0.1096  test=0.1782  test/in-sample=1.626  test/oracle=1.300
+   c=0.75: in-sample=0.0958  test=0.2247  test/in-sample=2.344  test/oracle=1.639
+   routing freq: max 0.071 min 0.0040; sqrt-law gain over natural/balanced (first order, equal K_e) = E/(sum sqrt pi)^2 = 1.085
+== Granite L20 attention input (pool covariance, d=1024): RTN=1, oracle GPTQ after Haar rotation=0.2453 (gain 4.08x, 1.01 bit), det-bound GM=0.2312, price of random rotation=1.0612
+   c=0.10: in-sample=0.2354  test=0.2559  test/in-sample=1.087  test/oracle=1.043
+   c=0.25: in-sample=0.2206  test=0.2748  test/in-sample=1.246  test/oracle=1.120
+   c=0.50: in-sample=0.1958  test=0.3194  test/in-sample=1.631  test/oracle=1.302
+   c=0.75: in-sample=0.1710  test=0.4030  test/in-sample=2.356  test/oracle=1.643
+   routing freq: max 0.071 min 0.0046; sqrt-law gain over natural/balanced (first order, equal K_e) = E/(sum sqrt pi)^2 = 1.045

@@ -1,0 +1,1 @@
+{"method": "fp", "bits": 3, "ncal": 8, "seqlen": 512, "neval": 40, "ppl": 9.179928599984283, "secs": 252.30980730056763, "mean_rel": null, "frac_n_lt_d": null}
