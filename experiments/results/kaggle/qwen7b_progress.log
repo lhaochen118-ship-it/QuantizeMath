@@ -1,0 +1,36 @@
+[   0.2m] env 2.11.0+cu130 5.20.2 ['Tesla T4', 'Tesla T4']
+[   2.1m] data ready {'wikitext2': (144, 2048), 'c4': (256, 2048)} cal (128, 2048)
+[ 186.3m] DONE cv_b3_g128_n16 {'wikitext2': 8.314, 'c4': 13.381} 184.2 min
+[ 227.0m] DONE stein_cv_b3_g128_n16 {'wikitext2': 8.189, 'c4': 13.327} 40.6 min
+[ 449.6m] DONE cv_b3_g128_n128 {'wikitext2': 8.052, 'c4': 13.183} 222.6 min
+[ 459.1m] layer 4: dropped 1048576 non-finite activation rows from statistics
+[ 460.3m] layer 5: dropped 1048576 non-finite activation rows from statistics
+[ 461.5m] layer 6: dropped 1048576 non-finite activation rows from statistics
+[ 462.8m] layer 7: dropped 1048576 non-finite activation rows from statistics
+[ 464.1m] layer 8: dropped 1048576 non-finite activation rows from statistics
+[ 465.4m] layer 9: dropped 1048576 non-finite activation rows from statistics
+[ 466.7m] layer 10: dropped 1048576 non-finite activation rows from statistics
+[ 468.0m] layer 11: dropped 1048576 non-finite activation rows from statistics
+[ 469.3m] layer 12: dropped 1048576 non-finite activation rows from statistics
+[ 470.6m] layer 13: dropped 1048576 non-finite activation rows from statistics
+[ 471.8m] layer 14: dropped 1048576 non-finite activation rows from statistics
+[ 473.1m] layer 15: dropped 1048576 non-finite activation rows from statistics
+[ 474.4m] layer 16: dropped 1048576 non-finite activation rows from statistics
+[ 475.7m] layer 17: dropped 1048576 non-finite activation rows from statistics
+[ 477.0m] layer 18: dropped 1048576 non-finite activation rows from statistics
+[ 478.3m] layer 19: dropped 1048576 non-finite activation rows from statistics
+[ 479.6m] layer 20: dropped 1048576 non-finite activation rows from statistics
+[ 480.9m] layer 21: dropped 1048576 non-finite activation rows from statistics
+[ 482.2m] layer 22: dropped 1048576 non-finite activation rows from statistics
+[ 483.5m] layer 23: dropped 1048576 non-finite activation rows from statistics
+[ 484.8m] layer 24: dropped 1048576 non-finite activation rows from statistics
+[ 486.1m] layer 25: dropped 1048576 non-finite activation rows from statistics
+[ 487.4m] layer 26: dropped 1048576 non-finite activation rows from statistics
+[ 488.7m] layer 27: dropped 1048576 non-finite activation rows from statistics
+[ 505.6m] DONE default_b3_g128_n128 {'wikitext2': nan, 'c4': nan} 55.9 min
+[ 585.9m] DONE stein_cv_b3_g128_n128 {'wikitext2': 8.071, 'c4': 13.194} 80.4 min
+[ 607.5m] DONE rtn_b4_gNone_nNone {'wikitext2': 9.122, 'c4': 15.294} 21.5 min
+[ 645.8m] DONE cv_b4_gNone_n16 {'wikitext2': 7.718, 'c4': 12.844} 38.3 min
+[ 645.8m] SKIP (time budget) {'method': 'default', 'bits': 4, 'group': None, 'ncal': 16, 'est_min': 40}
+[ 645.8m] SKIP (time budget) {'method': 'stein_cv', 'bits': 4, 'group': None, 'ncal': 16, 'est_min': 40}
+[ 645.8m] ALL DONE

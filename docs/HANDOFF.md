@@ -63,7 +63,7 @@ và danh sách việc tiếp theo được xếp hạng.
 | Hệ quả 6: MoE starvation, luật căn bậc hai $n_e\propto\sqrt{\pi_eK_e}$ | chứng minh từ Đl 1–2 | – | E5a mức lớp: đạt; **luật căn bậc hai chưa kiểm end‑to‑end** | |
 | End‑to‑end OLMoE‑1B‑7B (GPU) | – | – | **tích cực, vững qua 3 seed** ở 16 chuỗi; nhỏ ở 128 chuỗi 3 bit; **không có** ở 128 chuỗi 4 bit | 3 seed |
 | End‑to‑end Granite (CPU) | – | – | tích cực ở 8 chuỗi; **âm ở 64 chuỗi, 3 bit** | xem mục 5 |
-| End‑to‑end Qwen2.5‑7B (GPU) | – | – | lượt đầu xong; phần còn lại đang chạy | xem mục 6 |
+| End‑to‑end Qwen2.5‑7B (GPU) | – | – | **tích cực (1 seed)**: 16 chuỗi 3 bit, Stein+CV thu hẹp 36% khoảng cách; 128 chuỗi: **GPTQ‑1% phân kỳ (NaN)**, CV ổn; 2 lượt 4 bit bị bỏ | xem mục 5.3 |
 
 ---
 
@@ -159,9 +159,20 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 - Dữ liệu: `experiments/results/kaggle/olmoe_seeds_results.jsonl`, `olmoe_seeds_damping/`, `olmoe_seeds_progress.log`, `olmoe_seeds_kernel_stdout.log`. Bảng sinh bởi `kaggle_seeds()` trong `summarize_results.py`.
 - **Hệ quả cho hướng tiếp theo:** (i) thông điệp "GPTQ‑1% thua RTN" ở end‑to‑end yếu hơn ở mức lớp; nên nhấn mạnh *ổn định theo seed* và *thắng ở mọi seed* thay vì "thua RTN"; (ii) cần giải thích vì sao lợi ích biến mất ở 4 bit per‑channel, 128 chuỗi (có thể chỉ là $n/d$ đủ lớn, đúng Định lý 4); (iii) Stein so với CV trên C4 không ổn định ⇒ chưa nên quảng bá Stein như cải tiến end‑to‑end chắc chắn.
 
-### 5.3 Qwen2.5‑7B (dense) trên Kaggle (2×T4). FP16 = 6.833 / 11.881
-- Đã có: RTN 3 bit g128 = 11.971 / 18.343; GPTQ‑1% 3 bit g128 @16 chuỗi = 8.940 / 14.022 (`experiments/results/kaggle/qwen7b_run1.jsonl`).
-- Các cấu hình CV / Stein / 128 chuỗi / 4 bit đang chạy (mục 6). Dự đoán trước (để kiểm sau): với mô hình dense, $n/d$ lớn hơn nhiều so với expert ⇒ lợi ích của CV/Stein **nhỏ hơn** OLMoE; nếu thấy lợi ích lớn ở 16 chuỗi thì đó là do `down_proj` có $d=18944$ (16×2048 = 32768 token ⇒ $n/d\approx1.7$, gần vùng nguy hiểm).
+### 5.3 Qwen2.5‑7B (dense) trên Kaggle (2×T4). FP16 = 6.833 / 11.881. **Đã xong** (1 seed, 7/9 lượt + 3 lượt từ lần chạy đầu)
+
+| Bit | Nhóm | Chuỗi | RTN | GPTQ‑1% | CV | Stein+CV |
+|---|---|---|---|---|---|---|
+| 3 | 128 | 16 | 11.971 / 18.343 | 8.940 / 14.022 | 8.314 / 13.381 | **8.189 / 13.327** |
+| 3 | 128 | 128 | 11.971 / 18.343 | **NaN** (phân kỳ) | **8.052 / 13.183** | 8.071 / 13.194 |
+| 4 | per‑channel | 16 | 9.122 / 15.294 | bỏ (hết giờ) | **7.718 / 12.844** | bỏ (hết giờ) |
+
+- **Dự đoán viết trước (lợi ích nhỏ hơn OLMoE) đã sai:** ở 16 chuỗi 3 bit, Stein+CV thu hẹp 36% (WT2) / 32% (C4) khoảng cách tới FP16 so với GPTQ‑1%, lớn hơn OLMoE (28%). Chỉ 1 seed.
+- **Phần dự đoán về `down_proj` có bằng chứng gián tiếp:** CV chọn rel = 0.75 cho `down_proj` ở 25/28 lớp (16 chuỗi) và ≥ 0.225 ở 26/28 lớp ngay cả với 128 chuỗi; các ma trận khác (q/k/v, o, gate/up) phần lớn 0.075–0.225 (16 chuỗi) và 0.0225–0.075 (128 chuỗi). Chưa có ablation (chỉ đổi damping của `down_proj`) để khẳng định nguồn lợi ích.
+- **Kết quả bất ngờ: GPTQ‑1% với 128 chuỗi phân kỳ.** Sau khi lượng tử hoá lớp 0–3, mọi activation vào lớp 4 không hữu hạn (log: `layer 4..27: dropped 1048576 non-finite activation rows`), perplexity NaN. Với 16 chuỗi thì không. CV/Stein+CV cùng 128 chuỗi ổn. Đây gần như chắc là nguyên nhân của lỗi `cholesky failed` ở lượt Qwen đầu tiên; bản sửa "bỏ hàng không hữu hạn" chỉ tránh crash. **Giả thuyết (chưa kiểm):** tràn fp16 ở các kênh activation cực lớn của Qwen2.5 khi trọng số lượng tử hoá với damping nhỏ. Việc cần làm: chạy lại lượt này với forward fp32 hoặc bf16, ghi $\max|W_q|$ và $\max|$activation$|$ từng lớp; nếu phân kỳ do fp16 thì đây là lập luận *thực tiễn* cho damping lớn (ổn định số), khác với lập luận thống kê của Định lý 2. Không được viết là "GPTQ‑1% luôn phân kỳ".
+- Stein so với CV: thắng ở 16 chuỗi, thua nhẹ ở 128 chuỗi (8.071 so với 8.052) — cùng mẫu hình với OLMoE.
+- Thời gian lượng tử hoá: CV lần đầu 165 phút (16 chuỗi) và 203 phút (128 chuỗi), so với 13 phút cho GPTQ‑1%; Stein+CV dùng damping lưu đệm: 21 và 61 phút. Đây là điểm yếu thực tế cần nêu trong bài (hoặc thay CV bằng công thức $\delta^\star\approx\theta^\star/n$ của Định lý 4).
+- Dữ liệu: `experiments/results/kaggle/qwen7b_results.jsonl` (lượt 2), `qwen7b_run1.jsonl` (FP16, RTN 3 bit, GPTQ‑1% 16 chuỗi), `qwen7b_damping/`, `qwen7b_progress.log`, `qwen7b_kernel_stdout.log`. Cột "frac n<d" = 0.857 trong `summary.md` cho lượt phân kỳ là do $n=0$ sau khi bỏ hàng.
 
 ---
 
@@ -169,7 +180,7 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 
 | Kernel | Nội dung | Nơi kết quả sẽ được lưu |
 |---|---|---|
-| `qcal-qwen7b` (v2) | 9 lượt: cv/stein_cv 3b g128 @16; cv/default/stein_cv 3b g128 @128; rtn 4b; cv/default/stein_cv 4b per‑channel @16 | `experiments/results/kaggle/qwen7b_results.jsonl` (+ damping, progress log) |
+| `qcal-qwen7b` (v2) | **ĐÃ XONG** sau 10.8 giờ: 7/9 lượt; `default` và `stein_cv` 4b per‑channel @16 bị bỏ (hết ngân sách giờ) | `experiments/results/kaggle/qwen7b_results.jsonl` (+ damping, progress log, stdout) |
 | `qcal-olmoe-seeds` | **ĐÃ XONG** (24/24 lượt, không lỗi) | `experiments/results/kaggle/olmoe_seeds_results.jsonl` |
 
 - Lấy kết quả: `kaggle kernels output <tài khoản>/<kernel> -p DIR` (chỉ hoạt động sau khi kernel kết thúc; trong lúc chạy không lấy được log hay file).
@@ -197,7 +208,7 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 | CUDA illegal memory access khi chạy RTN trên 2 GPU | copy trực tiếp GPU↔GPU | `mv()` đi vòng qua CPU; OLMoE dùng `single_gpu` |
 | Illegal memory access trong `magma_spotrs_batched` | `cholesky_inverse` batched trên 16 expert × 2048² | `upper_chol_inv` lặp từng ma trận |
 | OOM "Tried to allocate 1.34 GiB" (Qwen CV) | thống kê K fold cho `down_proj` $d=18944$ tốn 5.7 GB | với $d>8192$ chỉ giữ fold hiện tại trên GPU, đẩy fold đã xong sang RAM |
-| `cholesky failed` (Qwen, 128 chuỗi) | nghi H có giá trị không hữu hạn do tràn fp16 | bỏ các hàng không hữu hạn, đếm vào log (`acc.bad`); **chờ xác nhận trên GPU** |
+| `cholesky failed` (Qwen, 128 chuỗi) | activation không hữu hạn sau khi lượng tử hoá lớp 0–3 với GPTQ‑1% (đã xác nhận ở lượt 2: lớp 4–27 có 100% hàng không hữu hạn) | bỏ hàng không hữu hạn tránh được crash nhưng lượt đó vẫn ra NaN; **nguyên nhân gốc chưa chẩn đoán** (mục 5.3) |
 | E3: các độ dốc giống hệt nhau | argmin bị lượng tử hoá theo lưới | nội suy parabol theo $\log\delta$ (`refined_argmin`) |
 
 ### 7.3 CPU cục bộ
@@ -214,7 +225,7 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 
 ### A. Thực nghiệm (rẻ, làm ngay)
 1. ~~Gộp seed OLMoE~~ **đã xong** (mục 5.2b). Việc tiếp: thêm seed (≥5) và một ngân sách trung gian (32, 64 chuỗi) để vẽ đường lợi ích theo $n$ và so với dự báo $\Theta(n^{-2})$ của Định lý 4.
-2. **Hoàn tất bảng Qwen2.5‑7B**, so dự đoán ở 5.3.
+2. **Qwen2.5‑7B:** (a) chẩn đoán lượt GPTQ‑1% phân kỳ ở 128 chuỗi (forward fp32/bf16, ghi chuẩn trọng số và activation từng lớp); (b) chạy 2 lượt 4 bit bị bỏ (`make_kernels.py` với job chỉ gồm 2 lượt này); (c) ablation chỉ đổi damping của `down_proj`; (d) thêm seed 1–2 cho cấu hình 16 chuỗi.
 3. **Kiểm giả thuyết B của kết quả âm Granite@64:** chọn damping theo *sai số đầu ra của khối* (block output) hoặc theo perplexity trên một tập calibration giữ lại, thay vì sai số tái tạo từng lớp; hoặc chạy GPTQ tuần tự với đầu vào đã lượng tử hoá (như pipeline GPU) cho CV. Nếu khác biệt biến mất ⇒ hạn chế là "CV theo lớp" chứ không phải lý thuyết.
 4. **Granite 4 bit, 8 chuỗi, fold theo chuỗi** (ô còn thiếu trong bảng 5.1).
 5. **Kiểm luật căn bậc hai (Hệ quả 6)** end‑to‑end: cùng tổng số token, so (a) calibration tự nhiên, (b) cân bằng expert, (c) $n_e\propto\sqrt{\pi_eK_e}$. Đây là dự đoán *mới* chưa được kiểm, có giá trị cho bài.
@@ -269,6 +280,7 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 | `experiments/download_data.sh`, `experiments/requirements.txt` | Tải dữ liệu/mô hình; phiên bản môi trường |
 | `experiments/kaggle/smoke_test.py` | Kernel thăm dò môi trường Kaggle |
 | `experiments/results/kaggle/olmoe_kernel_stdout.log`, `qwen7b_run1_*` | Log đầy đủ lượt OLMoE thành công; damping và tiến độ lượt Qwen đầu |
+| `experiments/results/kaggle/qwen7b_results.jsonl`, `qwen7b_damping/`, `qwen7b_progress.log`, `qwen7b_kernel_stdout.log` | Lượt Qwen2.5‑7B thứ hai (7 lượt, gồm lượt GPTQ‑1% phân kỳ) |
 | `experiments/cpu_queues/` | Thứ tự chạy CPU thực tế (đường dẫn thay bằng `$REPO`, `$SCRATCH`) |
 | `experiments/results/logs/` | Log các lượt chạy CPU (thu activation, E1–E4, e2e) |
 
@@ -321,4 +333,4 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 - Chạy lại `synthetic_checks.py`: đầu ra **giống hệt** `results/synthetic_checks_output.txt`.
 - `tests/tiny_pipeline_test.py`: đạt (GPTQ khớp tham chiếu 2.7e‑7 / 7.3e‑7; Bổ đề 1 tỉ số 1.0; pipeline chạy đủ phương pháp).
 - Mọi file Python biên dịch được; mọi script shell qua `bash -n`; `make_kernels.py` sinh đủ 3 job (15, 9, 24 lượt).
-- Các chỗ còn ghi "đang chạy" là thật sự đang chạy (Qwen2.5‑7B) và sẽ được cập nhật khi có kết quả. OLMoE seed 1–2 đã xong và đã cập nhật.
+- Không còn lượt nào đang chạy: OLMoE seed 1–2 và Qwen2.5‑7B đều đã xong và đã cập nhật (Qwen: 2 lượt bị bỏ vì hết giờ, ghi ở mục 5.3 và 6).

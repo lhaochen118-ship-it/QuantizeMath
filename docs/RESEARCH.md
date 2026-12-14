@@ -42,6 +42,7 @@ với $S_\mu$ là S‑transform của Voiculescu. Hệ quả là một **trần 
 - Damping tối ưu giảm theo $n^{-0.79}$ đến $n^{-0.87}$. Kết quả này bác bỏ quy tắc $(d/n)^{1/3}$, nhưng hằng số $\theta^\star$ lệch 2–4 lần.
 - Stein‑GPTQ thắng GPTQ không damping ở 24/24 ô. Stein+CV tốt nhất ở 23/24 ô.
 - Ở expert hiếm, GPTQ với damping mặc định 1% **tệ hơn RTN tới 2–3 lần**, còn damping chọn bằng dữ liệu đưa về ngang hoặc tốt hơn RTN.
+- **End‑to‑end trên Qwen2.5‑7B (dense, 1 seed):** với 16 chuỗi, 3 bit, Stein+CV thu hẹp khoảng cách tới FP16 so với GPTQ‑1% thêm 36% (WikiText‑2) và 32% (C4); CV chọn damping 0.75 cho `down_proj` ($d=18944$). Với 128 chuỗi, GPTQ‑1% **phân kỳ** (NaN, chưa chẩn đoán) trong khi CV/Stein+CV chạy bình thường. Xem E6.
 - **End‑to‑end trên OLMoE‑1B‑7B (Kaggle GPU, 3 seed calibration):** với 16 chuỗi calibration, Stein+CV thắng GPTQ‑1% ở 3/3 seed và thu hẹp khoảng cách tới FP16 thêm 28% (3 bit) và 22% (4 bit) trung bình; damping lớn còn giảm độ lệch chuẩn qua seed tới ~3.7 lần. GPTQ‑1% trung bình kém RTN nhẹ trên WikiText‑2, nhưng không ở mọi seed. Với 128 chuỗi, lợi ích còn ~5% ở 3 bit (cùng dấu 3/3 seed) và **không có** ở 4 bit per‑channel. Một kết quả âm trên CPU (Granite, 64 chuỗi, fold theo token) được báo cáo ở Part VII.2.
 
 Đánh giá trung thực (Part VIII): đây là một bài lý thuyết chắc nhưng tính mới bị thu hẹp bởi ba preprint năm 2026. Không thể hứa "90% accept"; Part VIII.4 nêu những việc sẽ nâng xác suất.
@@ -603,7 +604,20 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 - **Ở 128 chuỗi, 4 bit per‑channel: không có lợi ích (kết quả trung tính/âm).** Trên WikiText‑2 hiệu trung bình 0.024 với một seed âm; trên C4, Stein+CV **kém** GPTQ‑1% (12.458 so với 12.450; thua ở seed 1 và 2).
 - Tổng cộng 12 cặp (seed × cấu hình): Stein+CV < GPTQ‑1% ở 11/12 trên WikiText‑2 và 10/12 trên C4; Stein+CV ≤ CV ở 11/12 trên WikiText‑2 nhưng chỉ 8/12 trên C4. **Lợi ích của Stein so với CV trên C4 không ổn định.**
 
-**E6‑GPU: Qwen2.5‑7B (dense).** <!-- QWEN_RESULTS --> Lượt đầu (3 bit, g128, 16 chuỗi): FP16 6.833 / 11.881; RTN 11.971 / 18.343; GPTQ‑1% 8.940 / 14.022. Các cấu hình còn lại đang chạy trên Kaggle.
+**E6‑GPU: Qwen2.5‑7B (dense, 28 lớp, $d_{\rm model}=3584$, `down_proj` $d=18944$), Kaggle 2×T4, 1 seed (seed 0).** FP16: 6.833 / 11.881 (WikiText‑2 / C4). Ô in đậm là tốt nhất trên WikiText‑2.
+
+| Bit | Nhóm | Số chuỗi | RTN | GPTQ‑1% | CV | Stein+CV |
+|---|---|---|---|---|---|---|
+| 3 | 128 | 16 | 11.971 / 18.343 | 8.940 / 14.022 | 8.314 / 13.381 | **8.189 / 13.327** |
+| 3 | 128 | 128 | 11.971 / 18.343 | **NaN / NaN** (phân kỳ) | **8.052 / 13.183** | 8.071 / 13.194 |
+| 4 | per‑channel | 16 | 9.122 / 15.294 | bỏ qua (hết giờ) | **7.718 / 12.844** | bỏ qua (hết giờ) |
+
+- **Tích cực, mạnh hơn OLMoE (1 seed).** Với 16 chuỗi, 3 bit: Stein+CV thu hẹp khoảng cách tới FP16 so với GPTQ‑1% thêm **36%** trên WikiText‑2 (8.940 → 8.189) và **32%** trên C4; CV riêng: 30% / 30%. Dự đoán viết trước khi có kết quả ("lợi ích trên mô hình dense *nhỏ hơn* OLMoE") **sai**.
+- **Damping CV chọn rất khác nhau theo loại ma trận.** `down_proj` ($d=18944$): rel = 0.75 ở 25/28 lớp với 16 chuỗi (75 lần mặc định) và ≥ 0.225 ở 26/28 lớp ngay cả với 128 chuỗi ($n/d\approx13.8$); các ma trận khác (q/k/v, o, gate/up) phần lớn 0.075–0.225 với 16 chuỗi và 0.0225–0.075 với 128 chuỗi. Điều này khớp giải thích ở Định lý 2/Định lý 4 (ma trận có $n/d$ nhỏ cần damping lớn), nhưng **chưa có ablation** tách đóng góp của `down_proj`.
+- **GPTQ‑1% phân kỳ ở 128 chuỗi (3 bit).** Sau khi lượng tử hoá lớp 0–3 với damping 1%, toàn bộ activation vào lớp 4 (262 144 token × 4 điểm móc) không hữu hạn; mọi lớp sau dùng $n=0$ và perplexity là NaN. Cùng cấu hình với 16 chuỗi thì không phân kỳ (8.940). CV và Stein+CV ở cùng 128 chuỗi chạy bình thường. Lỗi `cholesky failed` ở lượt Qwen đầu tiên (128 chuỗi) gần như chắc chắn là cùng hiện tượng: bản sửa "bỏ hàng không hữu hạn" chỉ tránh crash chứ không cứu được mô hình. **Chưa chẩn đoán nguyên nhân**: giả thuyết là tràn fp16 ở các kênh activation cực lớn đã biết của Qwen2.5 sau khi trọng số lượng tử hoá với damping nhỏ bị khuếch đại; cần chạy lại với forward fp32/bf16 và ghi chuẩn trọng số từng lớp. Không được diễn giải là "GPTQ‑1% luôn phân kỳ".
+- **Stein so với CV:** tốt hơn ở 16 chuỗi (cả hai tập), kém nhẹ ở 128 chuỗi (8.071 so với 8.052; 13.194 so với 13.183). Khớp với OLMoE: phần lợi của Stein nhỏ và không ổn định khi $n$ lớn.
+- **Chi phí:** lượt CV đầu tiên mất 165 phút lượng tử hoá (gồm thống kê K fold cho $d=18944$, đẩy sang RAM) so với 13 phút cho GPTQ‑1%; lượt CV ở 128 chuỗi mất 203 phút. Sau khi lưu đệm damping, Stein+CV chỉ mất 21 phút (16 chuỗi) và 61 phút (128 chuỗi).
+- 2 lượt bị bỏ vì hết ngân sách 11.3 giờ: GPTQ‑1% và Stein+CV ở 4 bit per‑channel, 16 chuỗi. Dữ liệu: `experiments/results/kaggle/qwen7b_results.jsonl`, `qwen7b_run1.jsonl`, `qwen7b_damping/`, `qwen7b_progress.log`, `qwen7b_kernel_stdout.log`. Cột "frac n<d" = 0.857 trong `summary.md` cho lượt phân kỳ là do $n=0$ sau khi bỏ hàng, không phải do thiếu dữ liệu calibration.
 
 ### Thực nghiệm chưa làm (khai báo trung thực)
 - OLMoE có 3 seed calibration (chưa đủ cho khoảng tin cậy chặt); Granite CPU và Qwen chỉ có 1 seed.
@@ -673,7 +687,7 @@ Các mức này là phán đoán, không phải thống kê.
    - 2/3/4 bit, có và không có Hadamard;
    - so GPTQ‑1%, GPTQ‑CV [ChenYeh], Stein+CV;
    - ngân sách calibration 32–1024 chuỗi.
-   - **Đã làm một phần:** OLMoE‑1B‑7B (đủ, 3 seed) và Qwen2.5‑7B (đang chạy) trên Kaggle T4, xem E6. Còn thiếu: Llama‑3‑8B, MoE lớn, Hadamard, 2 bit, nhiều seed cho Qwen.
+   - **Đã làm một phần:** OLMoE‑1B‑7B (đủ, 3 seed) và Qwen2.5‑7B (1 seed, 7/9 lượt; 2 lượt 4 bit bị bỏ vì hết giờ) trên Kaggle T4, xem E6. Còn thiếu: Llama‑3‑8B, MoE lớn, Hadamard, 2 bit, nhiều seed cho Qwen, chẩn đoán lượt GPTQ‑1% phân kỳ của Qwen.
    - Kiểm giả thuyết B cho kết quả âm Granite@64 (tiêu chí CV theo lớp so với theo khối) và luật căn bậc hai của Hệ quả 6 end‑to‑end: xem `docs/HANDOFF.md` mục 8.
 5. **Định vị bài:** "lý thuyết thống kê của calibration trong PTQ", không phải "phương pháp mới". Nếu không làm được (1)–(2), một venue chuyên lý thuyết hoặc tạp chí (TMLR, JMLR) phù hợp hơn và có xác suất cao hơn.
 
