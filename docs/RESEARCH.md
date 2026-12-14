@@ -42,6 +42,7 @@ với $S_\mu$ là S‑transform của Voiculescu. Hệ quả là một **trần 
 - Damping tối ưu giảm theo $n^{-0.79}$ đến $n^{-0.87}$. Kết quả này bác bỏ quy tắc $(d/n)^{1/3}$, nhưng hằng số $\theta^\star$ lệch 2–4 lần.
 - Stein‑GPTQ thắng GPTQ không damping ở 24/24 ô. Stein+CV tốt nhất ở 23/24 ô.
 - Ở expert hiếm, GPTQ với damping mặc định 1% **tệ hơn RTN tới 2–3 lần**, còn damping chọn bằng dữ liệu đưa về ngang hoặc tốt hơn RTN.
+- **End‑to‑end trên OLMoE‑1B‑7B (Kaggle GPU):** với 16 chuỗi calibration, GPTQ‑1% còn tệ hơn RTN trên WikiText‑2 (3 bit: 10.30 so với 9.88); Stein+CV đạt 9.37 và thu hẹp khoảng cách tới FP16 thêm 33% (3 bit) và 23% (4 bit). Với 128 chuỗi, lợi ích còn 5–6%. Một kết quả âm trên CPU (Granite, 64 chuỗi, fold theo token) được báo cáo ở Part VII.2.
 
 Đánh giá trung thực (Part VIII): đây là một bài lý thuyết chắc nhưng tính mới bị thu hẹp bởi ba preprint năm 2026. Không thể hứa "90% accept"; Part VIII.4 nêu những việc sẽ nâng xác suất.
 
@@ -554,14 +555,43 @@ Ba lớp × 32 expert × (gate_up, down), 4 bit. Ngân sách calibration là t�
 - Ở ngân sách lớn ($n_e/d\ge4$), khác biệt giữa CV và 1% chỉ còn 2–3%.
 - Một chi tiết khớp lý thuyết: **nhóm tệ nhất là $n_e/d\in[0.25,1]$, không phải nhóm đói nhất** ($<0.25$). Theo Định lý 4(e), rủi ro với damping cố định nhỏ có đỉnh kiểu double descent quanh $c=d/n\approx1$ (hiện tượng đã biết của ridge gần như không điều chuẩn [HMRT22]). Khi $n\ll d$, damping 1% chiếm ưu thế trên không gian null của $\hat H$, nên GPTQ suy biến gần thành RTN.
 
-### E5b — End‑to‑end perplexity
+### E5b/E6 — End‑to‑end perplexity (CPU và Kaggle GPU)
 
-<!-- E2E_TABLE -->
-*Đang chạy trên CPU; bảng sẽ được cập nhật trong commit kế tiếp. Baseline FP16: perplexity 9.180 (WikiText‑2 test, 40×512 token).*
+Bảng sinh tự động bởi `experiments/summarize_results.py` (xem `experiments/results/summary.md`); số trong văn bản dưới đây được đọc từ đó.
+
+**E5b‑CPU: Granite‑3.0‑1B‑A400M (40 expert), WikiText‑2 test 40×512 token, calibration WikiText‑2 train.** FP16: 9.180.
+
+| bit | chuỗi calib (×512) | RTN | GPTQ rel=1% | GPTQ‑CV |
+|---|---|---|---|---|
+| 3 | 8 | 2094.7 | 848.7 | **208.9** |
+| 3 | 64 | – | **61.6** | 71.6 |
+| 4 | 8 | 14.17 | 12.49 | **11.25** |
+
+**E6‑GPU: OLMoE‑1B‑7B (64 expert, top‑8), Kaggle 1×T4.** Calibration theo giao thức GPTQ (C4 train, chuỗi 2048 token, seed 0, tập 16 lồng trong tập 128). Đánh giá: perplexity WikiText‑2 test / C4 validation (256×2048 token), cửa sổ 2048. FP16: 7.488 / 11.808. Ô in đậm là tốt nhất trên WikiText‑2.
+
+| bit | group | chuỗi calib | RTN | GPTQ rel=1% | GPTQ‑CV | Stein‑GPTQ‑CV |
+|---|---|---|---|---|---|---|
+| 3 | 128 | 16 | 9.883 / 13.963 | 10.303 / 13.894 | 9.433 / 13.362 | **9.372 / 13.325** |
+| 3 | 128 | 128 | 9.883 / 13.963 | 9.239 / 13.256 | 9.205 / 13.208 | **9.137 / 13.203** |
+| 4 | per‑channel | 16 | 8.426 / 12.718 | 8.542 / 12.612 | 8.306 / 12.509 | **8.296 / 12.499** |
+| 4 | per‑channel | 128 | 8.426 / 12.718 | 8.278 / 12.478 | 8.235 / 12.454 | **8.235** / 12.466 |
+
+Damping do CV chọn có trung bình $\log_{10}\text{rel}=-0.15$ (rel ≈ 0.7) với 16 chuỗi và $-0.46$ (rel ≈ 0.35) với 128 chuỗi: lớn hơn mặc định 1% từ 35 đến 70 lần, và giảm khi $n$ tăng, đúng chiều của Định lý 4.
+
+**Kết luận E5b/E6.**
+- **Tích cực (khớp Định lý 2 và Hệ quả 6).** Trên OLMoE với 16 chuỗi, GPTQ với damping mặc định 1% **tệ hơn RTN** trên WikiText‑2 ở cả 3 bit (10.30 so với 9.88) lẫn 4 bit (8.54 so với 8.43). Damping chọn bằng CV đảo ngược điều này. Stein+CV thu hẹp khoảng cách tới FP16 so với GPTQ‑1% thêm 33% (3 bit) và 23% (4 bit) trên WikiText‑2, và thắng trên cả C4.
+- **Tích cực nhưng nhỏ.** Với 128 chuỗi, lợi ích còn 5–6% khoảng cách tới FP16. Mức này đúng như dự báo (khi $n/d$ lớn, lựa chọn damping ít quan trọng), nhưng nằm trong vùng mà khác biệt giữa các seed calibration có thể ngang cỡ. Tôi mới chạy **một seed**.
+- **Stein (Mệnh đề 5) trên mô hình thật:** Stein+CV tốt hơn hoặc bằng CV ở 4/4 ô trên WikiText‑2, và ở 3/4 ô trên C4 (thua 0.01 ở 4 bit, 128 chuỗi).
+- **Tiêu cực (CPU).** Trên Granite với 64 chuỗi × 512, CV **thua** mặc định (71.6 so với 61.6). Bản CPU chia fold theo *token*, nên các token tương quan mạnh trong cùng một chuỗi rơi vào cả tập huấn luyện lẫn tập kiểm định: CV đánh giá lạc quan và chọn sai. Bản GPU chia fold theo *chuỗi* (như [ChenYeh]) và không thấy sự đảo ngược này. Đây là giả thuyết giải thích phù hợp với dữ liệu, chưa phải bằng chứng: tôi chưa chạy lại Granite với fold theo chuỗi.
+- **Không đủ để thay thế tăng dữ liệu:** Stein+CV với 16 chuỗi (9.37) vẫn kém GPTQ‑1% với 128 chuỗi (9.24). Lý thuyết sửa được *cách dùng* một ngân sách nhỏ, không bù được việc thiếu dữ liệu.
+- **Chi phí.** CV mất thêm khoảng 11–12 phút trên OLMoE (lượng tử hoá: ~3 phút với 1%, ~14–18 phút với CV). Damping CV chọn không phụ thuộc số bit, nên được lưu đệm và dùng lại cho các lượt khác cùng ngân sách, kể cả Stein+CV; thời gian của các lượt đó không gồm phần CV.
+
+**E6‑GPU: Qwen2.5‑7B (dense).** <!-- QWEN_RESULTS --> Lượt đầu (3 bit, g128, 16 chuỗi): FP16 6.833 / 11.881; RTN 11.971 / 18.343; GPTQ‑1% 8.940 / 14.022. Các cấu hình còn lại đang chạy trên Kaggle.
 
 ### Thực nghiệm chưa làm (khai báo trung thực)
-- Không có mô hình dense lớn (Llama, Qwen 7B+), act‑order, group‑wise scale, hay phép quay Hadamard thật (Định lý 3 mới chỉ kiểm với Haar mô phỏng).
-- Chỉ dùng một bộ dữ liệu (WikiText‑2) và một mô hình MoE nhỏ, chạy trên CPU.
+- Mỗi cấu hình chỉ chạy **một seed calibration**; chưa có khoảng tin cậy.
+- Chưa có Llama‑3‑8B, MoE lớn (Mixtral, Qwen‑MoE), act‑order, hay phép quay Hadamard thật (Định lý 3 mới chỉ kiểm với Haar mô phỏng).
+- Chưa chạy 2 bit, và chưa so với các phương pháp ngoài họ GPTQ (AWQ, QuIP#, OmniQuant).
 - Mục tiêu của phần này là kiểm giả thuyết, không phải benchmark.
 
 ---
@@ -577,9 +607,9 @@ Ba lớp × 32 expert × (gate_up, down), 4 bit. Ngân sách calibration là t�
 | Định lý 2 (minimax, equalizer, damping nổ) | chứng minh đầy đủ | S7 | gián tiếp: E2b, E5a (GPTQ‑1% thua RTN khi $n\lesssim d$) |
 | Định lý 3 + Hệ quả 3.2 (S‑transform, trần lạc quan) | chứng minh (dưới Haar) | S3 | E2: q_proj nằm trong trần ±6%; down vượt trần |
 | Định lý 4(d) (luật $1/n$) | **phác thảo** | S6 | E3: độ dốc −0.79 đến −0.87 (bác bỏ $-1/3$); **hằng số lệch 2–4 lần** |
-| Mệnh đề 5 (Stein‑GPTQ trội có điều kiện) | chứng minh đầy đủ | S8 (20/20) | E4: **24/24**; Stein+CV tốt nhất ở 23/24 |
+| Mệnh đề 5 (Stein‑GPTQ trội có điều kiện) | chứng minh đầy đủ | S8 (20/20) | E4: **24/24**; Stein+CV tốt nhất ở 23/24; E6: tốt nhất 4/4 (WikiText‑2) |
 | Conjecture 1 (trội vô điều kiện) | **chưa chứng minh** | S8 | – |
-| Hệ quả 6 (MoE) | chứng minh | – | E5a: đạt mức lớp; E5b: xem VII.2 |
+| Hệ quả 6 (MoE) | chứng minh | – | E5a: đạt mức lớp; **E6 (OLMoE): đạt**, lợi ích lớn khi ít dữ liệu; E5b CPU: một kết quả âm (fold theo token) |
 
 ## VIII.2 Đánh giá theo các tiêu chí của hội nghị
 
