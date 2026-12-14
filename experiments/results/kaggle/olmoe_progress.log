@@ -1,0 +1,18 @@
+[   0.2m] env 2.11.0+cu130 5.20.2 ['Tesla T4', 'Tesla T4']
+[   1.9m] data ready {'wikitext2': (140, 2048), 'c4': (256, 2048)} cal (128, 2048)
+[   6.6m] DONE fp_bNone_gNone_nNone {'wikitext2': 7.488, 'c4': 11.808} 4.8 min
+[  12.0m] DONE rtn_b3_g128_nNone {'wikitext2': 9.883, 'c4': 13.963} 5.4 min
+[  17.3m] DONE rtn_b4_gNone_nNone {'wikitext2': 8.426, 'c4': 12.718} 5.3 min
+[  35.9m] DONE cv_b3_g128_n16 {'wikitext2': 9.433, 'c4': 13.362} 18.6 min
+[  43.2m] DONE default_b3_g128_n16 {'wikitext2': 10.303, 'c4': 13.894} 7.3 min
+[  50.4m] DONE stein_cv_b3_g128_n16 {'wikitext2': 9.372, 'c4': 13.325} 7.1 min
+[  57.7m] DONE cv_b4_gNone_n16 {'wikitext2': 8.306, 'c4': 12.509} 7.3 min
+[  65.1m] DONE default_b4_gNone_n16 {'wikitext2': 8.542, 'c4': 12.612} 7.3 min
+[  72.6m] DONE stein_cv_b4_gNone_n16 {'wikitext2': 8.296, 'c4': 12.499} 7.5 min
+[  94.9m] DONE cv_b3_g128_n128 {'wikitext2': 9.205, 'c4': 13.208} 22.3 min
+[ 105.5m] DONE default_b3_g128_n128 {'wikitext2': 9.239, 'c4': 13.256} 10.6 min
+[ 116.4m] DONE stein_cv_b3_g128_n128 {'wikitext2': 9.137, 'c4': 13.203} 10.8 min
+[ 127.1m] DONE cv_b4_gNone_n128 {'wikitext2': 8.235, 'c4': 12.454} 10.7 min
+[ 137.9m] DONE default_b4_gNone_n128 {'wikitext2': 8.278, 'c4': 12.478} 10.7 min
+[ 148.6m] DONE stein_cv_b4_gNone_n128 {'wikitext2': 8.235, 'c4': 12.466} 10.7 min
+[ 148.6m] ALL DONE
