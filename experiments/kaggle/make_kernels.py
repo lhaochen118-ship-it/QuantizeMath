@@ -1,0 +1,51 @@
+"""Write Kaggle kernel folders (script + kernel-metadata.json) for the GPU runs.
+
+    python experiments/kaggle/make_kernels.py OUTDIR KAGGLE_USER
+    kaggle kernels push -p OUTDIR/qcal-olmoe --accelerator NvidiaTeslaT4
+
+No credentials are stored here; the Kaggle CLI reads them from ~/.kaggle.
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def runs(ncals, bits_list, est):
+    r = [dict(method="fp", est_min=est[0])]
+    r += [dict(method="rtn", bits=b, group=g, est_min=est[0]) for b, g in bits_list]
+    for n in ncals:
+        for b, g in bits_list:
+            for m in ["cv", "default", "stein_cv"]:
+                r.append(dict(method=m, bits=b, group=g, ncal=n, est_min=est[1] if n == ncals[0] else est[2]))
+    return r
+
+
+JOBS = {
+    "qcal-olmoe": dict(model="allenai/OLMoE-1B-7B-0924", seqlen=2048, budget_h=11.3,
+                       runs=runs([16, 128], [(3, 128), (4, None)], (10, 25, 40))),
+    "qcal-qwen7b": dict(model="Qwen/Qwen2.5-7B", seqlen=2048, budget_h=11.3,
+                        runs=runs([16, 128], [(3, 128)], (15, 60, 90)) + [
+                            dict(method=m, bits=4, group=None, ncal=16, est_min=60) for m in ["cv", "default", "stein_cv"]]),
+}
+
+
+def main(out, user):
+    src = open(os.path.join(HERE, "qcal_e2e_gpu.py")).read()
+    for name, job in JOBS.items():
+        d = os.path.join(out, name)
+        os.makedirs(d, exist_ok=True)
+        code = src.replace("JOB = None  # replaced by make_kernels.py", "JOB = " + json.dumps(job))
+        assert code != src
+        fn = name.replace("-", "_") + ".py"
+        open(os.path.join(d, fn), "w").write(code)
+        meta = dict(id=f"{user}/{name}", title=name, code_file=fn, language="python", kernel_type="script",
+                    is_private=True, enable_gpu=True, enable_tpu=False, enable_internet=True,
+                    dataset_sources=[], kernel_sources=[], competition_sources=[], model_sources=[])
+        json.dump(meta, open(os.path.join(d, "kernel-metadata.json"), "w"), indent=1)
+        print(d, len(job["runs"]), "runs")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
