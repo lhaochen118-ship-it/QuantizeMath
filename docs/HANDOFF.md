@@ -153,7 +153,7 @@ Thiết lập, tiêu chí bác bỏ và bảng đầy đủ ở `RESEARCH.md` VI
 | `qcal-olmoe-seeds` | seed calibration 1 và 2; {16,128} chuỗi × {3b g128, 4b per‑channel} × {cv, default, stein_cv} = 24 lượt | `experiments/results/kaggle/olmoe_seeds_results.jsonl` |
 
 - Lấy kết quả: `kaggle kernels output <tài khoản>/<kernel> -p DIR` (chỉ hoạt động sau khi kernel kết thúc; trong lúc chạy không lấy được log hay file).
-- `summarize_results.py` đã tự nhận `qwen7b_results.jsonl`. **Cần thêm** phần gộp seed (trung bình ± độ lệch chuẩn qua seed 0–2) khi có `olmoe_seeds_results.jsonl`.
+- `summarize_results.py` tự nhận `qwen7b_results.jsonl` và `olmoe_seeds_results.jsonl`; hàm `kaggle_seeds()` in trung bình ± độ lệch chuẩn qua seed 0–2 và hiệu ghép cặp (1% − Stein+CV) theo từng seed (đã thử với dữ liệu giả).
 - Ngân sách thời gian trong code là 11.3 giờ; lượt nào không kịp sẽ được ghi `SKIP (time budget)` vào progress log.
 
 ---
@@ -246,3 +246,5 @@ Thiết lập, tiêu chí bác bỏ và bảng đầy đủ ở `RESEARCH.md` VI
 | `experiments/summarize_results.py` | Sinh `results/summary.md` |
 | `experiments/tests/tiny_pipeline_test.py` | Kiểm thử đúng đắn cho pipeline GPU |
 | `experiments/explorations/` | Script thăm dò ban đầu |
+| `experiments/cpu_queues/` | Thứ tự chạy CPU thực tế (đường dẫn thay bằng `$REPO`, `$SCRATCH`) |
+| `experiments/results/logs/` | Log các lượt chạy CPU (thu activation, E1–E4, e2e) |
