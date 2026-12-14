@@ -36,6 +36,15 @@ với $S_\mu$ là S‑transform của Voiculescu. Hệ quả là một **trần 
 
 **Điều đã có từ trước và không được nhận là của tôi:** đồng nhất thức "sai số = tổng sai số dự báo của các hồi quy ridge" cùng quy tắc chọn damping bằng CV là của [ChenYeh] (Định lý 1 của họ), với các thành phần đã xuất hiện ở [GeorgeSaab, QuIP, Babai]. Tôi dùng đồng nhất thức này như Bổ đề 1. Cực tiểu $d\det(H)^{1/d}$ theo cặp (phép quay, feedback) là của [Keung].
 
+**Kiểm trên mô hình thật (Granite‑3.0‑1B‑A400M MoE, Part VII.2).**
+- Bổ đề 1 dự báo đúng sai số GPTQ tất định trong khoảng ±3% ở 4 bit.
+- Trần lạc quan của Hệ quả 3.2 khớp ở q_proj (1.83–1.94 so với 1.85 tại $n=2d$), nhưng **bị vượt ở down_proj của expert** (đuôi nặng, dịch phân phối).
+- Damping tối ưu giảm theo $n^{-0.79}$ đến $n^{-0.87}$. Kết quả này bác bỏ quy tắc $(d/n)^{1/3}$, nhưng hằng số $\theta^\star$ lệch 2–4 lần.
+- Stein‑GPTQ thắng GPTQ không damping ở 24/24 ô. Stein+CV tốt nhất ở 23/24 ô.
+- Ở expert hiếm, GPTQ với damping mặc định 1% **tệ hơn RTN tới 2–3 lần**, còn damping chọn bằng dữ liệu đưa về ngang hoặc tốt hơn RTN.
+
+Đánh giá trung thực (Part VIII): đây là một bài lý thuyết chắc nhưng tính mới bị thu hẹp bởi ba preprint năm 2026. Không thể hứa "90% accept"; Part VIII.4 nêu những việc sẽ nâng xác suất.
+
 ---
 
 # Part I — Research Landscape
@@ -415,13 +424,210 @@ Chi phí thêm: $O(d^2)$ để tính $\hat D_t$ (hoặc $O(d)$ nếu đọc từ
 - **H4 (Stein‑GPTQ).** Stein‑GPTQ không tệ hơn GPTQ không damping trên mọi lớp và mọi $n$, và tốt hơn ở $n/d$ nhỏ.
 - **H5 (MoE).** Ở ngân sách calibration nhỏ, lợi ích của damping chọn bằng dữ liệu so với 1% tập trung ở các expert có $n_e/d$ nhỏ. End‑to‑end, perplexity cải thiện ở calibration nhỏ và gần như biến mất ở calibration lớn.
 
-RESULTS_PLACEHOLDER
+Mọi con số dưới đây được sinh bởi `experiments/summarize_results.py` từ các file JSON trong `experiments/results/`; bảng đầy đủ ở `experiments/results/summary.md`.
+
+### E1 — Bổ đề 1 trên lớp thật (kiểm H1)
+
+Ta so sai số của GPTQ **tất định** (round‑to‑nearest có clipping, không dither) với dự báo dither $\frac{\Delta^2}{12}\sum_tc_t^\top Bc_t$. Có 9 ma trận (q_proj, gate_up và down của expert được dùng nhiều nhất, ở các lớp 4, 12, 20), $n/d$ từ 0.5 đến 32, 3 và 4 bit, và 10 mức damping, tổng cộng 1020 cấu hình.
+
+| Tập con | Đại lượng | Trung vị thực/dự báo | 5%–95% | Lệch lớn nhất |
+|---|---|---|---|---|
+| 4 bit | held‑out | 0.992 | 0.971–1.013 | 10.5% |
+| 4 bit | in‑sample | 0.997 | 0.975–1.007 | 3.0% |
+| 3 bit | held‑out | 0.953 | 0.844–0.994 | 19.6% |
+| 3 bit | in‑sample | 0.981 | 0.863–1.012 | 14.7% |
+
+**Kết luận H1.**
+- **Đạt ở 4 bit:** 90% số cấu hình lệch dưới 3%.
+- **Đạt một phần ở 3 bit:** rounding tất định tốt hơn mô hình nhiễu đều khoảng 5% (trung vị), đuôi lệch tới 20%. Mức này vẫn dưới ngưỡng bác bỏ 30%, nhưng vượt ±15%. Nguyên nhân: ở 3 bit, clipping và phân phối sai số làm tròn không còn đều.
+- E1 chỉ kiểm *đồng nhất thức* (Bổ đề 1, có điều kiện theo $\hat H$). Phần thống kê (Định lý 1 và 3) được kiểm ở E2.
+
+### E2 — Lạc quan in‑sample (kiểm H2)
+
+Tỉ số held‑out/in‑sample, 4 bit, damping gần bằng 0 (tương đối $10^{-4}$):
+
+| Ma trận | n/d=0.5 | 1 | 2 | 4 | 8 | 16 | 32 |
+|---|---|---|---|---|---|---|---|
+| L4 q_proj | 14.1 | 5.65 | 1.94 | 1.39 | 1.21 | – | 1.08 |
+| L12 q_proj | 17.3 | 5.19 | 1.84 | 1.35 | 1.19 | – | 1.08 |
+| L20 q_proj | 13.2 | 5.28 | 1.83 | 1.36 | 1.20 | – | 1.10 |
+| L4 e30 gate_up | 16.7 | 7.76 | 2.26 | 1.52 | 1.28 | – | – |
+| L12 e19 gate_up | 16.0 | 6.88 | 1.87 | 1.38 | 1.21 | – | – |
+| L20 e8 gate_up | 16.0 | 7.39 | 2.06 | 1.47 | 1.28 | – | – |
+| L4 e30 down | 27.3 | 11.6 | 2.87 | 1.72 | 1.31 | 1.17 | – |
+| L12 e19 down | 19.4 | 8.39 | 2.10 | 1.42 | 1.19 | 1.09 | – |
+| L20 e8 down | 47.6 | 22.3 | 4.88 | 2.45 | 1.88 | 1.58 | – |
+| **Trần Hệ quả 3.2 (Haar, Gaussian)** | ∞ | ∞ | 1.85 | 1.32 | 1.14 | 1.07 | 1.03 |
+
+**Kết luận H2.** Kết quả khác nhau theo loại ma trận.
+- **Tỉ số tăng đơn điệu khi $n/d$ giảm** ở mọi ma trận, và bùng nổ khi $n\le d$. Điều này khớp định tính với Định lý 1 (rủi ro không damping $=\infty$ khi $n\le d$) và Định lý 2(a).
+- **q_proj đạt**, và đạt *định lượng*: ở $n/d=2$, tỉ số đo được là 1.83–1.94, so với trần 1.85 và giá trị công thức đóng 1.63–1.67 từ phổ thật (Part IV). Ở $n/d\ge4$, vượt trần không quá 6% (trừ $n/d=32$: 1.08–1.10 so với 1.03).
+- **gate_up đạt** (vượt trần 1–22%).
+- **down_proj không đạt**: ở $n/d=2$ vượt trần 14–164%. Ngay cả ở $n/d=16$, tỉ số vẫn là 1.09–1.58 thay vì 1.07. Như vậy có một *sàn* không tiêu biến theo $n$.
+
+Tôi cho rằng sàn này đến từ hai thứ: dịch phân phối WikiText train → test, và đầu vào $\mathrm{silu}(g)\odot u$ đuôi nặng, không Gaussian. Cả hai nằm ngoài giả thiết (G) và (I) (xem IV.7). Đây là giới hạn thật của lý thuyết, không phải nhiễu đo.
+
+### E2b — Hệ quả thực hành: damping 1% so với damping chọn bằng dữ liệu
+
+Bảng đầy đủ (9 ma trận × 2 mức bit × 5–6 giá trị $n$) ở `summary.md`. Tóm tắt, ở 4 bit (3 bit cho cùng xu hướng):
+
+| | $n/d\le1$ | $n/d=2$ | $n/d\ge8$ |
+|---|---|---|---|
+| q_proj: giảm sai số held‑out của CV so với 1% | 22–40% | 9–13% | ≤ 2% |
+| gate_up (expert) | 41–51% | 16–21% | ≤ 3% |
+| down (expert) | 44–63% | 22–40% | 1.5–15% |
+| GPTQ‑1% tệ hơn RTN? | gate_up và down: **có** (tới 3.0× RTN) | down: có | không (trừ L20 down) |
+
+GPTQ‑CV cách oracle (lưới damping tốt nhất trên chính tập held‑out) trong khoảng 0–5%. Damping tối ưu theo **tỉ lệ tương đối** giảm từ 0.3–1 ở $n/d=0.5$ xuống 0.01–0.03 ở $n/d=32$. Mặc định 1% đúng là "chọn cho $n$ lớn".
+
+Hiện tượng "GPTQ thua RTN ở expert hiếm" đã được quan sát thực nghiệm ([AVELIN], [ChenYeh]). Định lý 2(a) cho lời giải thích: khi $n\le d$, *không* quy tắc nào không có prior có rủi ro xấu nhất hữu hạn.
+
+### E3 — Định luật damping (kiểm H3)
+
+Đại lượng đo là $\delta^\star$ thực nghiệm: argmin của rủi ro held‑out (Bổ đề 1) trên lưới 36 điểm. Giá trị được tinh chỉnh bằng nội suy parabol theo $\log\delta$, và lấy trung bình 3 lần rút các cửa sổ 512 token độc lập.
+
+| Ma trận | $\delta^\star$ tại n/d = 2 → 32 | $\delta^\star/(\theta^\star/n)$ | Độ dốc $\log\delta^\star$ theo $\log n$ ($n\ge2d$) |
+|---|---|---|---|
+| L4 q_proj | 0.22 → 0.0245 | 1.75 → 3.13 | **−0.79** |
+| L12 q_proj | 0.151 → 0.0141 | 2.53 → 3.78 | **−0.86** |
+| L20 q_proj | 0.40 → 0.0354 | 2.93 → 4.15 | **−0.87** |
+| Dự báo Định lý 4(d) | | → 1 | −1 |
+| Quy tắc $(d/n)^{1/3}$ [GeorgeSaab] | | | −0.33 |
+
+Giá trị của damping, đo bằng sai số tại $\delta^\star$ chia sai số tại 1%, giảm như sau:
+- 0.64–0.77 ở $n/d\le1$;
+- 0.80–0.87 ở $n/d=2$;
+- 0.90–0.98 ở $n/d=4$–$8$;
+- 0.997–1.000 ở $n/d=32$.
+
+Như vậy lợi ích tắt nhanh hơn $1/n$, phù hợp định tính với $\Theta(n^{-2})$.
+
+**Kết luận H3.**
+- **Bậc co giãn được xác nhận:** trên khoảng $n$ rộng 16 lần, $\delta^\star$ giảm 9–11 lần. Quy tắc $(d/n)^{1/3}$ chỉ dự báo giảm 2.5 lần, nên bị bác bỏ rõ.
+- **Hằng số $\theta^\star$ chưa được xác nhận:** $\delta^\star$ thực lớn hơn $\theta^\star/n$ 2–4 lần, và tỉ số này còn tăng chậm theo $n$.
+
+Có ba giải thích khả dĩ, chưa tách riêng được:
+1. Token trong một cửa sổ phụ thuộc nhau, nên $n_{\rm eff}<n$. Điều này đẩy $\delta^\star$ lên theo một hằng số.
+2. Dịch phân phối train/test tạo một số hạng sai lệch không tiêu biến. Dưới covariate shift, ridge tối ưu có giới hạn khác 0, làm độ dốc thoải dần.
+3. Ngay cả với Gaussian (S6), tiệm cận của Định lý 4(d) cần $n/d$ vài chục.
+
+### E4 — Stein‑GPTQ trên lớp thật (kiểm H4)
+
+Sai số held‑out ở 4 bit, trung bình 3 lần rút. Các cột: RTN | không damping | 1% | CV | Stein (không damping) | Stein + CV.
+
+| Trường hợp | RTN | 0 | 1% | CV | Stein | Stein+CV |
+|---|---|---|---|---|---|---|
+| L4 q, n/d=1.25 | 0.0079 | 0.0062 | 0.0046 | **0.0035** | 0.0051 | 0.0036 |
+| L12 q, n/d=1.25 | 0.0133 | 0.0094 | 0.0068 | 0.0056 | 0.0079 | **0.0055** |
+| L20 q, n/d=1.25 | 0.0174 | 0.0200 | 0.0149 | 0.0117 | 0.0166 | **0.0110** |
+| L20 q, n/d=8 | 0.0174 | 0.0094 | 0.0092 | 0.0091 | 0.0092 | **0.0089** |
+| L4 e30 down, n/d=1.25 | 0.0258 | 0.0737 | 0.0515 | 0.0255 | 0.0497 | **0.0251** |
+| L12 e19 down, n/d=1.25 | 0.0297 | 0.0633 | 0.0474 | 0.0288 | 0.0430 | **0.0285** |
+| L20 e8 down, n/d=1.25 | 0.0228 | 0.1479 | 0.0660 | 0.0259 | 0.1072 | **0.0241** |
+| L20 e8 down, n/d=8 | 0.0228 | 0.0295 | 0.0288 | 0.0238 | 0.0281 | **0.0232** |
+
+Đủ 24 ô ở `summary.md`.
+
+**Kết luận H4.**
+- **Đạt.** Stein ≤ không damping ở **24/24** ô. Mức giảm là 16–18% ở q_proj và 27–33% ở down khi $n/d=1.25$, và 2–5% khi $n/d=8$. Lợi ích tập trung ở $n/d$ nhỏ, đúng như dự báo.
+- **Stein bổ sung cho damping chứ không thay thế được.** Stein+CV tốt nhất ở 23/24 ô; ngoại lệ là L4 q, $n/d=1.25$, với 0.0036 so với 0.0035. Mức giảm so với CV đạt tới 7% (L20 e8 down: 0.0259 → 0.0241).
+- **Stein một mình không đủ cho down_proj** khi $n/d$ nhỏ: vẫn tệ hơn RTN 1.4–4.7 lần. Lý do: Mệnh đề 5 chỉ hứa trội so với GPTQ không damping, và rủi ro của chính GPTQ không damping ở đây đã rất lớn (đuôi nặng, dịch phân phối).
+
+### E5a — MoE theo từng expert (kiểm H5, mức lớp)
+
+Ba lớp × 32 expert × (gate_up, down), 4 bit. Ngân sách calibration là tổng số token; mỗi expert nhận khoảng ngân sách × 8/32 token. Bảng nhóm theo $n_e/d$:
+
+| Ngân sách | Ma trận | Nhóm $n_e/d$ | GPTQ‑1% / RTN | GPTQ‑CV / RTN | CV tốt hơn 1% |
+|---|---|---|---|---|---|
+| 2048 | down | 0.25–1 | 2.17–2.39 | 0.97–1.03 | 100% expert |
+| 2048 | down | 1–4 | 1.49–1.86 | 0.94–0.98 | 100% |
+| 2048 | gate_up | 0.25–1 | 1.12–1.37 | 0.66–0.79 | 100% |
+| 2048 | gate_up | < 0.25 | 0.65–1.26 | 0.50–0.85 | 100% |
+| 8192 | down | ≥ 4 | 0.99–1.05 | 0.88–0.91 | 100% |
+| 32768 | down | ≥ 4 | 0.84–0.88 | 0.82–0.86 | 97–100% |
+| 32768 | gate_up | ≥ 4 | 0.53–0.60 | 0.51–0.59 | 100% |
+
+(Khoảng giá trị là trên 3 lớp.)
+
+**Kết luận H5 (mức lớp): đạt.**
+- Ở ngân sách nhỏ, GPTQ‑1% tệ hơn RTN ở *hầu hết* expert, tới 2.4 lần với down. CV đưa về mức ngang hoặc tốt hơn RTN.
+- Ở ngân sách lớn ($n_e/d\ge4$), khác biệt giữa CV và 1% chỉ còn 2–3%.
+- Một chi tiết khớp lý thuyết: **nhóm tệ nhất là $n_e/d\in[0.25,1]$, không phải nhóm đói nhất** ($<0.25$). Theo Định lý 4(e), rủi ro với damping cố định nhỏ có đỉnh kiểu double descent quanh $c=d/n\approx1$ (hiện tượng đã biết của ridge gần như không điều chuẩn [HMRT22]). Khi $n\ll d$, damping 1% chiếm ưu thế trên không gian null của $\hat H$, nên GPTQ suy biến gần thành RTN.
+
+### E5b — End‑to‑end perplexity
+
+<!-- E2E_TABLE -->
+*Đang chạy trên CPU; bảng sẽ được cập nhật trong commit kế tiếp. Baseline FP16: perplexity 9.180 (WikiText‑2 test, 40×512 token).*
+
+### Thực nghiệm chưa làm (khai báo trung thực)
+- Không có mô hình dense lớn (Llama, Qwen 7B+), act‑order, group‑wise scale, hay phép quay Hadamard thật (Định lý 3 mới chỉ kiểm với Haar mô phỏng).
+- Chỉ dùng một bộ dữ liệu (WikiText‑2) và một mô hình MoE nhỏ, chạy trên CPU.
+- Mục tiêu của phần này là kiểm giả thuyết, không phải benchmark.
 
 ---
 
 # Part VIII — Scientific Assessment
 
-ASSESSMENT_PLACEHOLDER
+## VIII.1 Tóm tắt trung thực: cái gì đứng vững, cái gì chưa
+
+| Kết quả | Toán học | Kiểm số (Gaussian) | Kiểm trên mô hình thật |
+|---|---|---|---|
+| Bổ đề 1 (đồng nhất thức; của [ChenYeh]) | đúng | S1 | **E1: ±3% ở 4 bit**, lệch ~5% ở 3 bit |
+| Định lý 1 (luật hữu hạn mẫu chính xác) | chứng minh đầy đủ | S2 (≤ 0.02%) | E2: khớp ở q_proj, gate_up; **không khớp ở down_proj** (có sàn) |
+| Định lý 2 (minimax, equalizer, damping nổ) | chứng minh đầy đủ | S7 | gián tiếp: E2b, E5a (GPTQ‑1% thua RTN khi $n\lesssim d$) |
+| Định lý 3 + Hệ quả 3.2 (S‑transform, trần lạc quan) | chứng minh (dưới Haar) | S3 | E2: q_proj nằm trong trần ±6%; down vượt trần |
+| Định lý 4(d) (luật $1/n$) | **phác thảo** | S6 | E3: độ dốc −0.79 đến −0.87 (bác bỏ $-1/3$); **hằng số lệch 2–4 lần** |
+| Mệnh đề 5 (Stein‑GPTQ trội có điều kiện) | chứng minh đầy đủ | S8 (20/20) | E4: **24/24**; Stein+CV tốt nhất ở 23/24 |
+| Conjecture 1 (trội vô điều kiện) | **chưa chứng minh** | S8 | – |
+| Hệ quả 6 (MoE) | chứng minh | – | E5a: đạt mức lớp; E5b: xem VII.2 |
+
+## VIII.2 Đánh giá theo các tiêu chí của hội nghị
+
+**Tính mới: trung bình khá. Không còn "đột phá" như ý định ban đầu.**
+- Ba preprint năm 2026 ([ChenYeh], [GeorgeSaab], [Keung]) đã đi trước ở phần dễ thấy nhất: đồng nhất thức ridge, quy tắc CV và các cận tổng quát hoá. Reviewer sẽ xem *phương pháp thực hành chính* (CV damping) là của [ChenYeh].
+- Phần mới thật sự là phần *chính xác*:
+  - luật hữu hạn mẫu;
+  - minimax/equalizer và kết luận "damping là cược Bayes";
+  - profile S‑transform và trần phổ quát;
+  - định luật bậc $1/n$;
+  - Stein‑GPTQ.
+- Theo các lượt tìm trong phiên này, tôi không thấy những kết quả trên ở đâu. Tuy vậy, lĩnh vực đang chuyển động theo tuần.
+
+**Độ sâu và độ chặt toán học: tốt.**
+- Định lý 1–2 và Mệnh đề 5 là đẳng thức hoặc tối ưu chính xác, với chứng minh ngắn và kiểm được.
+- Định lý 3 nối GPTQ với xác suất tự do một cách gọn gàng, và cho một hằng số phổ quát dễ nhớ ($\ln2/0.375\approx1.85$ tại $n=2d$).
+- Điểm yếu: Định lý 4(d) mới là phác thảo, và Conjecture 1 là câu hỏi thống kê thật sự mở.
+
+**Phản biện dễ đoán.**
+1. *"Định lý 1 chỉ là mô men inverse‑Wishart của OLS."* Đáp: phần không tầm thường là cấu trúc $d$ hồi quy lồng nhau dùng chung một thiết kế. Phép phân tích Cholesky cải biên làm các bước độc lập, nhờ đó cả kỳ vọng lẫn minimax đều tách được. Phải viết rõ điều này hơn.
+2. *"Giả thiết Gaussian i.i.d. không thực tế."* E2 và E3 xác nhận lo ngại này cho down_proj và cho hằng số $\theta^\star$. Một bài nộp phải có mở rộng sang thiết kế elliptic và mẫu phụ thuộc, hoặc ít nhất một định lý bền vững (robustness).
+3. *"Thực nghiệm nhỏ."* Một mô hình MoE 1B, chạy CPU, một bộ dữ liệu. Không đủ cho NeurIPS/ICLR nếu bài định vị là phương pháp.
+4. *"Cải thiện thực hành so với [ChenYeh] là bao nhiêu?"* Đó là Stein+CV, với 0–7% sai số lớp trên CV. Mức này có thật nhưng khiêm tốn.
+
+## VIII.3 Xác suất được nhận: ước lượng trung thực
+
+Tôi **không thể** hứa "90% accept". Không nghiên cứu trung thực nào có thể hứa điều đó, và với các preprint đi trước thì càng không. Theo đánh giá chủ quan của tôi:
+
+| Phiên bản | NeurIPS/ICML/ICLR (main track) |
+|---|---|
+| Như hiện tại (lý thuyết + kiểm tối thiểu) | khoảng 20–30%: borderline, phụ thuộc mạnh vào reviewer |
+| + chứng minh Conjecture 1 + viết đầy đủ chứng minh Định lý 4(d) | khoảng 35–45% |
+| + mở rộng Định lý 1 sang thiết kế elliptic/phụ thuộc (giải thích E2 và E3) + thực nghiệm lớn (xem dưới) | khoảng 50–60% |
+
+Các mức này là phán đoán, không phải thống kê.
+
+## VIII.4 Việc cần làm để nâng chất lượng (theo thứ tự lợi ích/chi phí)
+
+1. **Chứng minh Conjecture 1** (Stein‑GPTQ trội vô điều kiện). Đây là kết quả thống kê mới tự thân. Hướng tiếp cận: Baranchik với thiết kế ngẫu nhiên, cộng tính độc lập giữa các bước nhờ Bổ đề 2.
+2. **Định lý bền vững:** thay (G) bằng thiết kế elliptic có phân phối bán kính tổng quát. Khi đó hệ số $\frac{n-1}{n-1-p}$ trở thành $\mathbb E\operatorname{tr}(\Sigma\hat H^{-1})$, tính được qua phép biến đổi tự do của phân phối bán kính. Bước này có khả năng giải thích sàn của down_proj ở E2.
+3. **Luật damping có hiệu chỉnh** $\delta^\star\approx\theta^\star/n_{\rm eff}+\delta_{\rm shift}$, với $n_{\rm eff}$ ước lượng từ tự tương quan token. Sau đó kiểm lại E3.
+4. **Thực nghiệm lớn trên GPU** (Kaggle T4/P100 là đủ cho 7–8B ở chế độ layer‑wise):
+   - Llama‑3‑8B, Qwen2.5‑7B, cộng một MoE lớn (Qwen‑MoE, Mixtral);
+   - 2/3/4 bit, có và không có Hadamard;
+   - so GPTQ‑1%, GPTQ‑CV [ChenYeh], Stein+CV;
+   - ngân sách calibration 32–1024 chuỗi.
+   - Code trong `experiments/` đã sẵn cho việc này.
+5. **Định vị bài:** "lý thuyết thống kê của calibration trong PTQ", không phải "phương pháp mới". Nếu không làm được (1)–(2), một venue chuyên lý thuyết hoặc tạp chí (TMLR, JMLR) phù hợp hơn và có xác suất cao hơn.
 
 ---
 
