@@ -624,9 +624,9 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 | Định lý 2 (minimax, equalizer, damping nổ) | chứng minh đầy đủ | S7 | gián tiếp: E2b, E5a (GPTQ‑1% thua RTN khi $n\lesssim d$) |
 | Định lý 3 + Hệ quả 3.2 (S‑transform, trần lạc quan) | chứng minh (dưới Haar) | S3 | E2: q_proj nằm trong trần ±6%; down vượt trần |
 | Định lý 4(d) (luật $1/n$) | **phác thảo** | S6 | E3: độ dốc −0.79 đến −0.87 (bác bỏ $-1/3$); **hằng số lệch 2–4 lần** |
-| Mệnh đề 5 (Stein‑GPTQ trội có điều kiện) | chứng minh đầy đủ | S8 (20/20) | E4: **24/24**; Stein+CV tốt nhất ở 23/24; E6: tốt nhất 4/4 (WikiText‑2) |
+| Mệnh đề 5 (Stein‑GPTQ trội có điều kiện) | chứng minh đầy đủ | S8 (20/20) | E4: **24/24**; Stein+CV tốt nhất ở 23/24; E6 (3 seed): Stein+CV ≤ CV ở 11/12 cặp trên WikiText‑2 nhưng chỉ 8/12 trên C4 |
 | Conjecture 1 (trội vô điều kiện) | **chưa chứng minh** | S8 | – |
-| Hệ quả 6 (MoE) | chứng minh | – | E5a: đạt mức lớp; **E6 (OLMoE): đạt**, lợi ích lớn khi ít dữ liệu; E5b CPU: một kết quả âm (fold theo token) |
+| Hệ quả 6 (MoE) | chứng minh | – | E5a: đạt mức lớp; **E6 (OLMoE, 3 seed): đạt** ở 16 chuỗi (3/3 seed); nhỏ ở 128 chuỗi 3 bit; không có ở 128 chuỗi 4 bit; E5b CPU: một kết quả âm (fold theo token) |
 
 ## VIII.2 Đánh giá theo các tiêu chí của hội nghị
 
