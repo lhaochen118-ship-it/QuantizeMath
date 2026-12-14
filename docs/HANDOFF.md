@@ -1,0 +1,248 @@
+# HANDOFF — Toàn bộ trạng thái nghiên cứu để một phiên khác tiếp tục
+
+Tài liệu này gom **mọi** thông tin hữu ích từ phiên làm việc đã tạo ra branch
+`claude/gptq-calibration-minimax-free-probability`: yêu cầu ban đầu, các quyết định và lý do, giả thuyết, suy luận,
+kết quả (cả tích cực lẫn tiêu cực), lỗi đã gặp và cách sửa, kinh nghiệm hạ tầng (Kaggle, CPU), các lượt chạy còn dở,
+và danh sách việc tiếp theo được xếp hạng.
+
+- Tài liệu khoa học chính (định lý, chứng minh, thực nghiệm, đánh giá): `docs/RESEARCH.md` (tiếng Việt, Part I–IX).
+- Bảng số sinh tự động: `experiments/results/summary.md` (chạy `python experiments/summarize_results.py > experiments/results/summary.md`).
+- Tài liệu này **không** lặp lại chứng minh. Nó ghi lại *ngữ cảnh*, *lý do* và *những gì chưa được viết ở nơi khác*.
+
+---
+
+## 0. Cách đọc nhanh (10 phút)
+
+1. Mục 1 dưới đây: yêu cầu của người dùng và ràng buộc.
+2. Mục 2: bảng trạng thái từng kết quả.
+3. Mục 5: kết quả end‑to‑end (phần mạnh nhất *và* kết quả âm).
+4. Mục 8: các hướng tiếp theo, đã xếp hạng.
+5. Sau đó đọc `docs/RESEARCH.md` TL;DR, Part IV (định lý) và Part VIII (đánh giá).
+
+---
+
+## 1. Yêu cầu và ràng buộc của người dùng
+
+**Yêu cầu gốc (prompt tiếng Việt "MASTER RESEARCH PROMPT").**
+- Đóng vai principal AI researcher trên repo `lhaochen118-ship-it/QuantizeMath`.
+- Khảo sát Quantization / Efficient AI 2023–2026; tìm khoảng trống lý thuyết *thật*; xây dựng cơ chế toán học mới với định lý và chứng minh chặt chẽ.
+- Nêu giả thiết trung thực, phản ví dụ, conjecture; kiểm prior art **không bịa trích dẫn**.
+- Thực nghiệm tối thiểu; đánh giá trung thực khả năng được nhận ở NeurIPS/ICML/ICLR (người dùng muốn ý tưởng "90% accept"; câu trả lời trung thực là *không thể hứa*, xem `RESEARCH.md` VIII.3).
+- Báo cáo theo Part I–IX. Tạo branch mới đặt tên theo hướng nghiên cứu và đẩy mọi thứ lên.
+
+**Các yêu cầu sau đó (theo thứ tự).**
+1. "Hãy chạy thực nghiệm lớn hơn trên Kaggle GPU."
+2. Hạn chế in log; chỉ báo khi có tiến độ, kết quả (tích cực hoặc tiêu cực), hoặc cần người dùng giúp (thêm tài khoản, môi trường, chấp nhận luật thi, không có GPU, CPU kẹt). **Nếu kernel đợi trong hàng đợi quá 10 phút thì huỷ và đẩy lại.**
+3. Nếu kẹt GPU thì dùng một tài khoản Kaggle khác (người dùng chỉ định).
+4. Chạy song song Qwen2.5‑7B trên một tài khoản khác.
+5. Đưa mọi kết quả lên repo; chạy xong thì cập nhật và báo.
+6. (Yêu cầu dẫn tới tài liệu này) Đưa **tất cả** hypothesis, suy luận, hướng phát triển, công việc tiếp theo, findings, experiments lên repo để một phiên khác đọc, đánh giá và đề xuất hướng tiếp theo.
+
+**Bảo mật (bắt buộc giữ nguyên).**
+- Người dùng đã dán vào chat một HF token và 4 cặp (tài khoản Kaggle, API token). Chúng **chưa bao giờ** được ghi vào repo.
+- Token Kaggle chỉ nằm trong container, mỗi tài khoản một file `chmod 600` (`~/.kaggle/access_token` và `/root/.kaggle_<tên>/access_token`). Container là tạm thời: một phiên mới **sẽ không có** các file này; người dùng phải cung cấp lại (khuyến nghị qua kênh an toàn, không dán vào chat).
+- HF token không được dùng (các mô hình tải ẩn danh).
+- Trước mỗi commit chạy: `grep -rIl -E "KGAT_|hf_[A-Za-z0-9]{20,}" . --exclude-dir=.git` (phải rỗng). Tên tài khoản Kaggle cũng không được ghi vào repo.
+- Đã khuyên người dùng xoay vòng (rotate) các token và không dán secret vào chat.
+
+**Git.** Làm việc trên `claude/gptq-calibration-minimax-free-probability`. Không tạo PR trừ khi được yêu cầu. Commit kết thúc bằng các dòng attribution theo hướng dẫn của phiên.
+
+---
+
+## 2. Bảng trạng thái (tóm tắt một trang)
+
+| Kết quả | Toán học | Kiểm tổng hợp | Kiểm trên mô hình thật | Ghi chú |
+|---|---|---|---|---|
+| Bổ đề 1: sai số = $\frac{\Delta^2}{12}\sum_t c_t^\top B c_t$ | đúng, **của [ChenYeh]** | S1 | E1: 4 bit trung vị 0.992 (±3% ở 90% ô); 3 bit 0.953, đuôi 20% | không phải đóng góp mới |
+| Định lý 1: luật hữu hạn mẫu chính xác dưới Gaussian | chứng minh đầy đủ | S2 (≤0.02%) | E2: khớp q_proj, gate_up; **down_proj có sàn** | mới |
+| Định lý 2: minimax/equalizer, rủi ro ∞ khi $n\le d$ | chứng minh đầy đủ | S7 | gián tiếp: E2b, E5a, E6 | mới; thông điệp "damping là cược Bayes" |
+| Định lý 3 + Hệ quả 3.2: profile S‑transform, trần $\ln(1/(1-c))/(c(1-c/2))$ | chứng minh dưới Haar | S3 | E2: q_proj 1.83–1.94 so với trần 1.85 tại $n=2d$; down vượt trần | mới trong ứng dụng; Hadamard thật chưa kiểm |
+| Định lý 4: damping tối ưu $\delta^\star\approx\theta^\star/n$ | (a)–(c) chứng minh; **(d) phác thảo** | S6: tỉ số 1.29→1.05→1.01 | E3: độ dốc −0.79…−0.87 (bác bỏ −1/3); **hằng số lệch 2–4×** | cần chứng minh đầy đủ (d) |
+| Mệnh đề 5: Stein‑GPTQ trội có điều kiện | chứng minh đầy đủ | S8: 20/20 | E4: 24/24 ô; Stein+CV tốt nhất 23/24; E6: tốt nhất 4/4 (WikiText‑2) | mới |
+| Conjecture 1: Stein trội vô điều kiện | **mở** | S8 | – | đóng góp thống kê tiềm năng lớn nhất |
+| Hệ quả 6: MoE starvation, luật căn bậc hai $n_e\propto\sqrt{\pi_eK_e}$ | chứng minh từ Đl 1–2 | – | E5a mức lớp: đạt; **luật căn bậc hai chưa kiểm end‑to‑end** | |
+| End‑to‑end OLMoE‑1B‑7B (GPU) | – | – | **tích cực** ở 16 chuỗi, nhỏ ở 128 chuỗi | 1 seed; seed 1–2 đang chạy |
+| End‑to‑end Granite (CPU) | – | – | tích cực ở 8 chuỗi; **âm ở 64 chuỗi, 3 bit** | xem mục 5 |
+| End‑to‑end Qwen2.5‑7B (GPU) | – | – | lượt đầu xong; phần còn lại đang chạy | xem mục 6 |
+
+---
+
+## 3. Quá trình nghiên cứu, quyết định và lý do
+
+### 3.1 Chọn bài toán
+- Đã xét 6 ứng viên (P1–P6, bảng ở `RESEARCH.md` II.1): lý thuyết thống kê của calibration (P1), giới hạn phép quay cho absmax (P2), FP4/MX (P3), lan truyền sai số theo độ sâu (P4), hình học KV cache (P5), precision scaling law (P6).
+- Chọn P1 vì: (i) gần với thực hành (damping 1%/5%/10% là hằng số không có lý thuyết), (ii) có chiều sâu toán (minimax, Stein, xác suất tự do), (iii) kiểm được rẻ ở mức một lớp trên CPU.
+
+### 3.2 Cú pivot do prior art (quan trọng cho đánh giá tính mới)
+- Ý tưởng ban đầu: "GPTQ = chuỗi hồi quy ridge" + chọn damping bằng cross‑validation.
+- Lượt kiểm prior art tìm thấy cả hai trong **[ChenYeh]** (Zenodo, doi:10.5281/zenodo.24281200, v9, 16/11/2026). Ngoài ra **[GeorgeSaab]** (arXiv:2609.31560) đưa ra cận tổng quát hoá và khuyến nghị damping $(d/n)^{1/3}$; **[Keung]** (arXiv:2610.18139) cực tiểu $d\det(H)^{1/d}$ theo cặp (phép quay, feedback); **[AVELIN]** đo held‑out/in‑sample ≈ 2.6× ở $n/d\approx0.1$–$0.4$.
+- Quyết định: dùng đồng nhất thức như bổ đề đã biết và dời đóng góp sang các **kết quả chính xác** (Định lý 1–4, Mệnh đề 5, Hệ quả 6). CV damping của chúng ta là *phương pháp của [ChenYeh]*; reviewer sẽ thấy điều đó.
+- Rủi ro còn lại: lĩnh vực chuyển động theo tuần; phiên sau nên tìm lại prior art (từ khoá gợi ý ở mục 9).
+
+### 3.3 Định vị bài viết
+- Định vị trung thực: "lý thuyết thống kê của calibration trong PTQ bậc hai", **không** phải "phương pháp mới".
+- Ước lượng chủ quan (`RESEARCH.md` VIII.3): khoảng 20–30% ở main track như hiện tại; 35–45% nếu chứng minh Conjecture 1 và viết đầy đủ Định lý 4(d); 50–60% nếu thêm mở rộng elliptic/phụ thuộc và thực nghiệm lớn. Không thể hứa 90%.
+
+---
+
+## 4. Giả thuyết đã kiểm trên lớp thật (Granite‑3.0‑1B‑A400M, CPU)
+
+Thiết lập, tiêu chí bác bỏ và bảng đầy đủ ở `RESEARCH.md` VII.2. Tóm tắt:
+
+| Giả thuyết | Kết luận | Bằng chứng chính |
+|---|---|---|
+| H1: Bổ đề 1 dự báo đúng GPTQ tất định (±15% ở 4 bit) | **Đạt ở 4 bit**, đạt một phần ở 3 bit | trung vị 0.992 (4 bit), 0.953 (3 bit); lệch lớn nhất 10.5% / 19.6% |
+| H2: lạc quan in‑sample tăng khi $n/d$ giảm; không vượt trần Hệ quả 3.2 quá 20% khi $n/d\ge2$ | **Đạt ở q_proj, gate_up; không đạt ở down_proj** | down: vượt trần 14–164% ở $n/d=2$, sàn 1.09–1.58 ở $n/d=16$ |
+| H3: $\delta^\star$ giảm với độ dốc ≈ −1 | **Bậc đạt, hằng số không** | độ dốc −0.79, −0.86, −0.87; $\delta^\star/(\theta^\star/n)$ = 1.75–4.15 |
+| H4: Stein ≤ GPTQ không damping mọi nơi | **Đạt** | 24/24; Stein+CV tốt nhất 23/24 |
+| H5: lợi ích CV tập trung ở expert đói dữ liệu | **Đạt ở mức lớp** | GPTQ‑1% tới 2.4× RTN ở expert hiếm; CV đưa về ≈1×; nhóm tệ nhất $n_e/d\in[0.25,1]$ (double descent) |
+
+**Suy luận rút ra (chưa kiểm tách riêng).**
+- Sàn của down_proj (E2) và hằng số lệch 2–4× (E3) có cùng các nghi phạm: (1) token trong một cửa sổ phụ thuộc nhau ⇒ $n_{\rm eff}<n$; (2) dịch phân phối train→test ⇒ ridge tối ưu có giới hạn khác 0; (3) đầu vào $\mathrm{silu}(g)\odot u$ đuôi nặng, ngoài giả thiết Gaussian; (4) tiệm cận của Định lý 4(d) cần $n/d$ vài chục.
+- Nhóm expert tệ nhất là $n_e/d\in[0.25,1]$ chứ không phải nhóm đói nhất: khớp double descent của ridge gần như không điều chuẩn quanh $c\approx1$; khi $n\ll d$ damping 1% chiếm ưu thế trên không gian null nên GPTQ suy biến về gần RTN.
+- Stein bổ sung chứ không thay damping: Mệnh đề 5 chỉ hứa trội so với GPTQ *không damping*, mà chính baseline này đã rất tệ ở down_proj.
+
+---
+
+## 5. Kết quả end‑to‑end (perplexity)
+
+### 5.1 Granite‑3.0‑1B‑A400M trên CPU (WikiText‑2 test 40×512 token; calibration WikiText‑2 train; per‑channel đối xứng). FP16 = 9.180
+
+| bit | chuỗi calib | RTN | GPTQ 1% | CV fold theo token | CV fold theo chuỗi |
+|---|---|---|---|---|---|
+| 3 | 8 | 2094.7 | 848.7 | 208.9 | **105.1** |
+| 3 | 64 | – | **61.6** | 71.6 | 67.7 |
+| 4 | 8 | 14.17 | 12.49 | **11.25** | (chưa chạy) |
+
+- **Tích cực:** ở 8 chuỗi (37% ma trận có $n<d$), CV giảm perplexity 4× (token‑fold) đến 8× (sequence‑fold) so với 1%.
+- **Tiêu cực, vẫn đứng:** ở 64 chuỗi, 3 bit, CV *thua* 1% (67.7–71.6 so với 61.6).
+  - Giả thuyết A (đã kiểm, giải thích **một phần**): fold theo token để các token tương quan cùng chuỗi nằm ở cả train và val ⇒ CV lạc quan ⇒ damping quá nhỏ. Chuyển sang fold theo chuỗi: damping trung bình tăng 0.235 → 0.333, perplexity 71.6 → 67.7, nhưng vẫn kém 61.6.
+  - Giả thuyết B (**chưa kiểm**): tiêu chí CV là sai số tái tạo *từng lớp* với đầu vào FP; ở 3 bit trên mô hình 1B, sai số tích luỹ giữa các lớp chiếm ưu thế; damping lớn làm GPTQ gần RTN hơn, có lợi theo lớp nhưng có thể có hại toàn mô hình. Thí nghiệm kiểm: xem mục 8, mục A3.
+  - Giả thuyết C (**chưa kiểm**): ở 3 bit per‑channel, clipping làm Bổ đề 1 lệch tới 20% (E1), nên tiêu chí CV (dựa trên Bổ đề 1) chọn sai khi khác biệt thật giữa các mức damping nhỏ.
+  - Lưu ý: GPU pipeline (OLMoE) **không** thấy hiện tượng này ở 128 chuỗi (CV ≤ 1% ở cả 2 cấu hình), nhưng nó dùng group‑128 / 4‑bit và mô hình khác.
+- Dữ liệu: `experiments/results/e2e.jsonl`, log damping từng ma trận `experiments/results/e2e_*_dampinglog.json`.
+
+### 5.2 OLMoE‑1B‑7B trên Kaggle (1×T4; calibration C4 train theo giao thức GPTQ, chuỗi 2048, seed 0, 16 lồng trong 128; đánh giá WikiText‑2 test / C4 val 256×2048). FP16 = 7.488 / 11.808
+
+| bit | group | chuỗi | RTN | GPTQ 1% | GPTQ‑CV | Stein+CV |
+|---|---|---|---|---|---|---|
+| 3 | 128 | 16 | 9.883 / 13.963 | 10.303 / 13.894 | 9.433 / 13.362 | **9.372 / 13.325** |
+| 3 | 128 | 128 | 9.883 / 13.963 | 9.239 / 13.256 | 9.205 / 13.208 | **9.137 / 13.203** |
+| 4 | per‑channel | 16 | 8.426 / 12.718 | 8.542 / 12.612 | 8.306 / 12.509 | **8.296 / 12.499** |
+| 4 | per‑channel | 128 | 8.426 / 12.718 | 8.278 / 12.478 | 8.235 / 12.454 | **8.235** / 12.466 |
+
+- **Tích cực (khớp Định lý 2, Hệ quả 6):** ở 16 chuỗi, GPTQ‑1% **tệ hơn RTN** trên WikiText‑2 (3 bit 10.30 > 9.88; 4 bit 8.54 > 8.43). CV đảo ngược điều đó; Stein+CV thu hẹp khoảng cách tới FP16 thêm 33% (3 bit) và 23% (4 bit).
+- **Nhỏ:** ở 128 chuỗi chỉ còn 5–6% khoảng cách. Một seed ⇒ chưa biết có ý nghĩa thống kê không (seed 1–2 đang chạy).
+- **Giới hạn:** Stein+CV@16 (9.37) vẫn kém GPTQ‑1%@128 (9.24): sửa được cách dùng ngân sách nhỏ, không bù được thiếu dữ liệu.
+- Damping CV chọn: trung bình $\log_{10}$rel = −0.15 (rel ≈ 0.7) ở 16 chuỗi, −0.46 (≈ 0.35) ở 128 chuỗi ⇒ 35–70× lớn hơn 1%, giảm theo $n$ đúng chiều Định lý 4.
+- `frac_n_lt_d` = 6.5% ma trận ở 16 chuỗi (expert hiếm), 0 ở 128 chuỗi.
+- Chi phí: CV thêm ≈ 11–12 phút / lượt trên OLMoE (quantize ≈ 3 phút với 1%, 14–18 phút với CV). Damping CV không phụ thuộc số bit nên được lưu đệm theo (seed, ncal) và dùng lại cho các lượt sau, kể cả Stein+CV — **thời gian của các lượt dùng lại không gồm phần CV**.
+- Dữ liệu: `experiments/results/kaggle/olmoe_results.jsonl`, log tiến độ `olmoe_progress.log`, damping từng ma trận `olmoe_damping/*.json` (mỗi bản ghi có `rel`, `n`, `d`, nguồn rel).
+
+### 5.3 Qwen2.5‑7B (dense) trên Kaggle (2×T4). FP16 = 6.833 / 11.881
+- Đã có: RTN 3 bit g128 = 11.971 / 18.343; GPTQ‑1% 3 bit g128 @16 chuỗi = 8.940 / 14.022 (`experiments/results/kaggle/qwen7b_run1.jsonl`).
+- Các cấu hình CV / Stein / 128 chuỗi / 4 bit đang chạy (mục 6). Dự đoán trước (để kiểm sau): với mô hình dense, $n/d$ lớn hơn nhiều so với expert ⇒ lợi ích của CV/Stein **nhỏ hơn** OLMoE; nếu thấy lợi ích lớn ở 16 chuỗi thì đó là do `down_proj` có $d=18944$ (16×2048 = 32768 token ⇒ $n/d\approx1.7$, gần vùng nguy hiểm).
+
+---
+
+## 6. Các lượt chạy còn dở (tại thời điểm viết)
+
+| Kernel | Nội dung | Nơi kết quả sẽ được lưu |
+|---|---|---|
+| `qcal-qwen7b` (v2) | 9 lượt: cv/stein_cv 3b g128 @16; cv/default/stein_cv 3b g128 @128; rtn 4b; cv/default/stein_cv 4b per‑channel @16 | `experiments/results/kaggle/qwen7b_results.jsonl` (+ damping, progress log) |
+| `qcal-olmoe-seeds` | seed calibration 1 và 2; {16,128} chuỗi × {3b g128, 4b per‑channel} × {cv, default, stein_cv} = 24 lượt | `experiments/results/kaggle/olmoe_seeds_results.jsonl` |
+
+- Lấy kết quả: `kaggle kernels output <tài khoản>/<kernel> -p DIR` (chỉ hoạt động sau khi kernel kết thúc; trong lúc chạy không lấy được log hay file).
+- `summarize_results.py` đã tự nhận `qwen7b_results.jsonl`. **Cần thêm** phần gộp seed (trung bình ± độ lệch chuẩn qua seed 0–2) khi có `olmoe_seeds_results.jsonl`.
+- Ngân sách thời gian trong code là 11.3 giờ; lượt nào không kịp sẽ được ghi `SKIP (time budget)` vào progress log.
+
+---
+
+## 7. Hạ tầng: kinh nghiệm và lỗi đã gặp
+
+### 7.1 Kaggle (CLI 2.2.5)
+- Chọn tài khoản bằng `export KAGGLE_API_TOKEN=$(cat <file token>)`. `KAGGLE_CONFIG_DIR` **bị bỏ qua** (đã đẩy nhầm sang tài khoản mặc định một lần vì điều này).
+- Lệnh: `kaggle kernels push -p DIR --accelerator NvidiaTeslaT4`, `status`, `output`, `logs`, `delete -y`. **Không có lệnh cancel**: huỷ = `delete` rồi `push` lại.
+- Log và output chỉ xuất hiện sau khi kernel dừng. Script tự ghi `/kaggle/working/progress.log` để xem lại sau.
+- Hàng đợi GPU có thể > 10 phút; quy tắc người dùng: huỷ và đẩy lại, hoặc đổi tài khoản. Đã xảy ra 5–6 lần.
+- Image: torch 2.11.0+cu130, transformers 5.20.2, Python 3.13, 2× Tesla T4 (≈14.56 GiB mỗi GPU).
+- Transformers 5.x, OLMoE: expert hợp nhất `OlmoeExperts` với `gate_up_proj` (E, 2I, H) dạng (out, in), tách theo chunk gate rồi up; `down_proj` (E, H, I); router `OlmoeTopKRouter` trả (router_logits, scores, indices).
+- Thời gian: đánh giá perplexity ≈ 5 phút (OLMoE) và ≈ 21 phút (Qwen‑7B) mỗi lượt; nạp lại mô hình mỗi lượt.
+- Công cụ: `experiments/kaggle/make_kernels.py OUTDIR KAGGLE_USER [job ...]` sinh thư mục kernel; `experiments/kaggle/tools/watch.sh` (đợi rời hàng đợi ≤10 phút) và `wait_done.sh` (đợi kernel dừng).
+
+### 7.2 Lỗi đã gặp và cách sửa (log gốc trong `experiments/results/kaggle/failed_runs/`)
+| Lỗi | Nguyên nhân | Sửa |
+|---|---|---|
+| `NameError: name 'null'` | JOB nhúng dạng JSON không phải Python | `JOB = json.loads(repr(json.dumps(job)))` |
+| CUDA illegal memory access khi chạy RTN trên 2 GPU | copy trực tiếp GPU↔GPU | `mv()` đi vòng qua CPU; OLMoE dùng `single_gpu` |
+| Illegal memory access trong `magma_spotrs_batched` | `cholesky_inverse` batched trên 16 expert × 2048² | `upper_chol_inv` lặp từng ma trận |
+| OOM "Tried to allocate 1.34 GiB" (Qwen CV) | thống kê K fold cho `down_proj` $d=18944$ tốn 5.7 GB | với $d>8192$ chỉ giữ fold hiện tại trên GPU, đẩy fold đã xong sang RAM |
+| `cholesky failed` (Qwen, 128 chuỗi) | nghi H có giá trị không hữu hạn do tràn fp16 | bỏ các hàng không hữu hạn, đếm vào log (`acc.bad`); **chờ xác nhận trên GPU** |
+| E3: các độ dốc giống hệt nhau | argmin bị lượng tử hoá theo lưới | nội suy parabol theo $\log\delta$ (`refined_argmin`) |
+
+### 7.3 CPU cục bộ
+- Lệnh nền mặc định bị dừng sau 30 phút; lượt e2e Granite cần 25–55 phút ⇒ phải đặt timeout dài (đã mất một lượt vì điều này).
+- Mô hình và dữ liệu lưu trong scratchpad của phiên (mất khi container bị thu hồi). Dữ liệu WikiText‑2 cần `wt2_train.parquet`, `wt2_test.parquet`.
+
+### 7.4 Kiểm thử
+- `experiments/tests/tiny_pipeline_test.py`: GPTQ batched khớp bản tham chiếu tới 2.7e‑7 (per‑channel) và 7.3e‑7 (g128); `lemma1_risk` khớp công thức tường minh (tỉ số 1.0); chạy toàn pipeline trên cấu hình Qwen2/OLMoE tí hon.
+- `experiments/explorations/t1.py`…`t8.py`: các script thăm dò ban đầu cho Bổ đề 1, Định lý 1–4, minimax, Stein (đã được hợp nhất vào `experiments/synthetic_checks.py`; giữ lại để truy vết).
+
+---
+
+## 8. Hướng tiếp theo (xếp theo lợi ích / chi phí)
+
+### A. Thực nghiệm (rẻ, làm ngay)
+1. **Gộp seed OLMoE** (khi kernel seed xong): báo trung bình ± độ lệch chuẩn; kiểm xem lợi ích ở 128 chuỗi (5–6%) có vượt nhiễu seed không. Nếu không, viết rõ "lợi ích chỉ có ý nghĩa ở chế độ ít dữ liệu".
+2. **Hoàn tất bảng Qwen2.5‑7B**, so dự đoán ở 5.3.
+3. **Kiểm giả thuyết B của kết quả âm Granite@64:** chọn damping theo *sai số đầu ra của khối* (block output) hoặc theo perplexity trên một tập calibration giữ lại, thay vì sai số tái tạo từng lớp; hoặc chạy GPTQ tuần tự với đầu vào đã lượng tử hoá (như pipeline GPU) cho CV. Nếu khác biệt biến mất ⇒ hạn chế là "CV theo lớp" chứ không phải lý thuyết.
+4. **Granite 4 bit, 8 chuỗi, fold theo chuỗi** (ô còn thiếu trong bảng 5.1).
+5. **Kiểm luật căn bậc hai (Hệ quả 6)** end‑to‑end: cùng tổng số token, so (a) calibration tự nhiên, (b) cân bằng expert, (c) $n_e\propto\sqrt{\pi_eK_e}$. Đây là dự đoán *mới* chưa được kiểm, có giá trị cho bài.
+6. **Ước lượng $n_{\rm eff}$** từ tự tương quan token rồi kiểm lại E3 với $\theta^\star/n_{\rm eff}$; nếu hằng số lệch 2–4× biến mất thì đó là bằng chứng mạnh cho Định lý 4.
+7. **Hadamard thật** (QuIP#/QuaRot) trước GPTQ: kiểm Định lý 3 và trần Hệ quả 3.2 với phép quay có cấu trúc thay vì Haar mô phỏng.
+8. Mở rộng: Llama‑3‑8B, một MoE lớn (Qwen‑MoE/Mixtral), 2 bit, act‑order, ngân sách 32–1024 chuỗi; so với AWQ/QuIP#/OmniQuant nếu muốn benchmark.
+
+### B. Lý thuyết (đắt nhưng quyết định tính mới)
+1. **Chứng minh Conjecture 1** (Stein‑GPTQ trội vô điều kiện). Hướng: Baranchik với thiết kế ngẫu nhiên, dùng tính độc lập giữa các bước (Bổ đề 2) để tách rủi ro theo bước.
+2. **Viết đầy đủ chứng minh Định lý 4(d)** (hiện là phác thảo).
+3. **Mở rộng elliptic/phụ thuộc** của Định lý 1: thay $\frac{n-1}{n-1-p}$ bằng $\mathbb E\operatorname{tr}(\Sigma\hat H^{-1})$ tính qua phân phối bán kính (biến đổi tự do); mục tiêu giải thích sàn down_proj (E2). Với phụ thuộc theo chuỗi: mô hình khối (block‑exchangeable) ⇒ $n_{\rm eff}$.
+4. **Định lý cho CV theo nhóm (sequence‑fold)**: tại sao fold theo token chọn damping quá nhỏ — có thể chứng minh độ chệch của CV token‑fold dưới mô hình phụ thuộc khối. Kết quả 5.1 (105 so với 209) là bằng chứng thực nghiệm mạnh cho điều này.
+5. Lý thuyết cho act‑order (thứ tự phụ thuộc dữ liệu) và lan truyền sai số giữa các lớp (giả thuyết B).
+
+### C. Viết bài
+- Định vị: lý thuyết thống kê chính xác của calibration; CV damping ghi công [ChenYeh]; đóng góp chính là Định lý 1–4, Mệnh đề 5, Hệ quả 6 và các kiểm chứng.
+- Nếu không làm được B1–B3: TMLR/JMLR hoặc workshop lý thuyết hợp hơn main track.
+- Phải báo cáo kết quả âm Granite@64 và giới hạn down_proj; reviewer sẽ hỏi.
+
+---
+
+## 9. Câu hỏi mở và điểm cần một phiên khác đánh giá
+1. Tính mới còn đứng không? Hãy tìm lại: "GPTQ damping minimax", "OBS calibration finite-sample", "Stein shrinkage quantization", "free probability GPTQ", "S-transform quantization", "MoE calibration allocation square root", và kiểm các bản cập nhật của [ChenYeh], [GeorgeSaab], [Keung].
+2. Kết quả âm Granite@64 có làm yếu câu chuyện không, hay chỉ là giới hạn của tiêu chí theo lớp?
+3. Ở 128 chuỗi, lợi ích có ý nghĩa thống kê không (chờ seed)?
+4. Hằng số $\theta^\star$ lệch 2–4×: lỗi của lý thuyết hay của giả thiết i.i.d.?
+5. Có nên đổi trọng tâm bài sang "khi nào GPTQ thua RTN" (Định lý 2 + E6) vì đây là thông điệp thực hành rõ nhất?
+
+---
+
+## 10. Bản đồ file
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `docs/RESEARCH.md` | Báo cáo đầy đủ Part I–IX |
+| `docs/HANDOFF.md` | Tài liệu này |
+| `qcalib/core.py`, `qcalib/torch_ops.py` | Thư viện: GPTQ, pivots, dự báo Bổ đề 1, profile S‑transform, CV damping (`cv_choose`, có `groups=` cho fold theo chuỗi), Stein |
+| `experiments/synthetic_checks.py` | S1–S8 (kết quả: `results/synthetic_checks_output.txt`) |
+| `experiments/theory_numbers.py` | Các hằng số lý thuyết (`results/theory_numbers.txt`) |
+| `experiments/collect_activations.py` | Thu activation Granite (lớp 4, 12, 20) |
+| `experiments/layerwise_validation.py` | E1, E2, E2b, E5a (`results/expA.json`, `expB.json`) |
+| `experiments/damping_scaling.py` | E3 (`results/damping_scaling.json`) |
+| `experiments/stein_real.py` | E4 (`results/stein_real.json`) |
+| `experiments/e2e_moe_ppl.py` | E5b CPU (`results/e2e.jsonl`; `--method cv_seq` = fold theo chuỗi) |
+| `experiments/kaggle/qcal_e2e_gpu.py` | Pipeline GPU tự chứa (OLMoE, Qwen); hỗ trợ `seed` theo từng lượt |
+| `experiments/kaggle/make_kernels.py` | Sinh kernel Kaggle cho các job |
+| `experiments/kaggle/tools/` | Script theo dõi hàng đợi / chờ kernel |
+| `experiments/results/kaggle/` | Kết quả GPU, log, damping; `failed_runs/` = log các lượt lỗi |
+| `experiments/summarize_results.py` | Sinh `results/summary.md` |
+| `experiments/tests/tiny_pipeline_test.py` | Kiểm thử đúng đắn cho pipeline GPU |
+| `experiments/explorations/` | Script thăm dò ban đầu |

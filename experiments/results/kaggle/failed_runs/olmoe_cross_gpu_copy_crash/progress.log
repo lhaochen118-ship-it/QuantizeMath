@@ -1,0 +1,3 @@
+[   0.2m] env 2.11.0+cu130 5.20.2 ['Tesla T4', 'Tesla T4']
+[   1.9m] data ready {'wikitext2': (140, 2048), 'c4': (256, 2048)} cal (128, 2048)
+[   6.9m] DONE fp_bNone_gNone_nNone {'wikitext2': 7.488, 'c4': 11.808} 5.1 min

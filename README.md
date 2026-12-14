@@ -6,6 +6,8 @@ GPTQ/OBS/LDLQ (equivalently Babai nearest plane) compensate rounding errors usin
 
 The full write‑up (Vietnamese, Parts I–IX, with theorems, proofs, assumptions, counterexamples, prior art and an honest assessment) is in [`docs/RESEARCH.md`](docs/RESEARCH.md).
 
+A complete hand‑off for a follow‑up session (hypotheses, reasoning, positive and negative findings, failed runs, infrastructure lessons, pending runs, ranked next steps) is in [`docs/HANDOFF.md`](docs/HANDOFF.md).
+
 ## Main results
 
 | # | Statement | Status |

@@ -1,0 +1,1 @@
+{"model": "allenai/OLMoE-1B-7B-0924", "method": "fp", "est_min": 10, "seqlen": 2048, "ppl_wikitext2": 7.487948072046045, "ppl_c4": 11.807655311647201, "quant_min": 0.6197933157285055, "total_min": 5.067438089847565, "n_mats": 0, "mean_log10_rel": null, "frac_n_lt_d": null, "peak_gb": [3.16, 0.0]}
