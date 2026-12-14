@@ -36,12 +36,18 @@ JOBS = {
         dict(method="cv", bits=4, group=None, ncal=16, est_min=40),
         dict(method="default", bits=4, group=None, ncal=16, est_min=40),
         dict(method="stein_cv", bits=4, group=None, ncal=16, est_min=40)]),
+    # extra calibration seeds for OLMoE (seed 0 is in results/kaggle/olmoe_results.jsonl)
+    "qcal-olmoe-seeds": dict(model="allenai/OLMoE-1B-7B-0924", seqlen=2048, budget_h=11.3, single_gpu=True, runs=[
+        dict(method=m, bits=b, group=g, ncal=n, seed=sd, est_min=40)
+        for sd in (1, 2) for n in (16, 128) for b, g in [(3, 128), (4, None)] for m in ("cv", "default", "stein_cv")]),
 }
 
 
-def main(out, user):
+def main(out, user, only=None):
     src = open(os.path.join(HERE, "qcal_e2e_gpu.py")).read()
     for name, job in JOBS.items():
+        if only and name not in only:
+            continue
         d = os.path.join(out, name)
         os.makedirs(d, exist_ok=True)
         code = src.replace("JOB = None  # replaced by make_kernels.py", "JOB = json.loads(" + repr(json.dumps(job)) + ")")
@@ -56,4 +62,4 @@ def main(out, user):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3:])

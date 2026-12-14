@@ -572,8 +572,10 @@ def main():
     seqlen = job.get("seqlen", 2048)
     evs = eval_sets(tok, seqlen)
     ncal_max = max([r.get("ncal", 0) for r in job["runs"]] + [K * BS])
-    cal_all = calib_c4(tok, ncal_max, seqlen)
-    log("data ready", {k: tuple(v.shape) for k, v in evs.items()}, "cal", tuple(cal_all.shape))
+    cal_sets = {}  # calibration seed -> sequences; each seed gives its own nested subsets
+    for sd in sorted({r.get("seed", 0) for r in job["runs"]}):
+        cal_sets[sd] = calib_c4(tok, ncal_max, seqlen, seed=sd)
+    log("data ready", {k: tuple(v.shape) for k, v in evs.items()}, "cal seeds", sorted(cal_sets))
     rel_caches = {}
     budget = job.get("budget_h", 11.0) * 3600
     for run in job["runs"]:
@@ -585,8 +587,8 @@ def main():
         model = load_model(path)
         recs = []
         if run["method"] != "fp":
-            cal = cal_all[: run["ncal"]] if run["method"] != "rtn" else None
-            rc = rel_caches.setdefault(run.get("ncal"), {})
+            cal = cal_sets[run.get("seed", 0)][: run["ncal"]] if run["method"] != "rtn" else None
+            rc = rel_caches.setdefault((run.get("seed", 0), run.get("ncal")), {})
             try:
                 recs = run_quant(model, cal, run, rc)
             except torch.cuda.OutOfMemoryError as e:  # noqa: PERF203
@@ -606,6 +608,8 @@ def main():
         with open(os.path.join(OUT, "results.jsonl"), "a") as f:
             f.write(json.dumps(row) + "\n")
         tag = f"{run['method']}_b{run.get('bits')}_g{run.get('group')}_n{run.get('ncal')}"
+        if run.get("seed", 0):
+            tag += f"_s{run['seed']}"
         with open(os.path.join(OUT, f"damping_{tag}.json"), "w") as f:
             json.dump(recs, f)
         log("DONE", tag, {k: round(v, 3) for k, v in res.items()}, f"{row['total_min']:.1f} min")
