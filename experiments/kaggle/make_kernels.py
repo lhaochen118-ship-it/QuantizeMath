@@ -36,7 +36,7 @@ def main(out, user):
     for name, job in JOBS.items():
         d = os.path.join(out, name)
         os.makedirs(d, exist_ok=True)
-        code = src.replace("JOB = None  # replaced by make_kernels.py", "JOB = " + json.dumps(job))
+        code = src.replace("JOB = None  # replaced by make_kernels.py", "JOB = json.loads(" + repr(json.dumps(job)) + ")")
         assert code != src
         fn = name.replace("-", "_") + ".py"
         open(os.path.join(d, fn), "w").write(code)
