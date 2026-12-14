@@ -40,13 +40,24 @@ NG = torch.cuda.device_count()
 DEV0 = "cuda:0" if NG else "cpu"
 DEV1 = "cuda:1" if NG > 1 else DEV0
 RELS = [1e-3, 1e-2, 3e-2, 1e-1, 3e-1, 1.0]
+
+
+def mv(t, dev, dtype=None):
+    """Move a tensor; GPU<->GPU copies are routed through host memory because direct peer
+    copies raised illegal-memory-access errors on Kaggle T4 x2 machines."""
+    dev = torch.device(dev)
+    if t.device != dev and t.device.type == "cuda" and dev.type == "cuda":
+        t = t.cpu()
+    return t.to(dev, dtype) if dtype is not None else t.to(dev)
 K = 4      # CV folds (by calibration sequence)
 BS = 4     # sequences per forward batch
 
 
 def log(*a):
+    msg = " ".join(str(x) for x in (f"[{(time.time() - T0) / 60:6.1f}m]",) + a)
+    print(msg, flush=True)  # visible through `kaggle kernels logs` while running
     with open(os.path.join(OUT, "progress.log"), "a") as f:
-        print(f"[{(time.time() - T0) / 60:6.1f}m]", *a, file=f, flush=True)
+        print(msg, file=f, flush=True)
 
 
 # ----------------------------------------------------------------------------- data
@@ -206,7 +217,7 @@ class Acc:
         self.H, self.n = {}, {}
 
     def add(self, key, X, fold, B=None, b=0):
-        X = X.reshape(-1, X.shape[-1]).to(DEV1, torch.float32)
+        X = mv(X.reshape(-1, X.shape[-1]), DEV1, torch.float32)
         d = X.shape[1]
         if key not in self.H:
             shape = (K, d, d) if B is None else (B, K, d, d)
@@ -433,7 +444,7 @@ def solve(Wb, Hf, nf, job, cache_key, rel_cache, recs, name):
 
 def quantize_layer(li, layer, acc, cfg, job, rel_cache, recs):
     for key, lins in dense_groups(layer):
-        W = torch.cat([l.weight for l in lins]).to(DEV1)[None]
+        W = mv(torch.cat([l.weight for l in lins]), DEV1)[None]
         if job["method"] == "rtn":
             Q = rtn(W, job["bits"], job.get("group"))
         else:
@@ -441,7 +452,7 @@ def quantize_layer(li, layer, acc, cfg, job, rel_cache, recs):
         r0 = 0
         for l in lins:
             r1 = r0 + l.weight.shape[0]
-            l.weight.data.copy_(Q[0, r0:r1].to(l.weight.device, torch.float16))
+            l.weight.data.copy_(mv(Q[0, r0:r1], l.weight.device, torch.float16))
             r0 = r1
         del W, Q
         if acc is not None:
@@ -450,7 +461,7 @@ def quantize_layer(li, layer, acc, cfg, job, rel_cache, recs):
     if is_moe(layer):
         ex = Experts(layer.mlp, cfg)
         for key, get, put in [("e_in", ex.gate_up, ex.set_gate_up), ("e_down", ex.down, ex.set_down)]:
-            W = get().to(DEV1)
+            W = mv(get(), DEV1)
             if job["method"] == "rtn":
                 Q = rtn(W, job["bits"], job.get("group"))
             else:
@@ -459,7 +470,7 @@ def quantize_layer(li, layer, acc, cfg, job, rel_cache, recs):
                     sl = slice(c0, c0 + 16)
                     Q[sl] = solve(W[sl], acc.H[key][sl], acc.n[key][sl], job, f"{li}:{key}:{c0}", rel_cache,
                                   recs, f"{li}:{key}:{c0}")
-            put(Q.to(DEV0))
+            put(mv(Q, DEV0))
             del W, Q
             if acc is not None:
                 acc.H.pop(key, None)
@@ -511,6 +522,9 @@ def ppl(model, ids, chunk=64):
 # ----------------------------------------------------------------------------- driver
 def main():
     job = JOB if JOB is not None else json.loads(sys.argv[sys.argv.index("--job") + 1])
+    global DEV1
+    if job.get("single_gpu"):
+        DEV1 = DEV0
     import transformers
     log("env", torch.__version__, transformers.__version__, [torch.cuda.get_device_name(i) for i in range(NG)])
     from huggingface_hub import snapshot_download

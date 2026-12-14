@@ -23,7 +23,7 @@ def runs(ncals, bits_list, est):
 
 
 JOBS = {
-    "qcal-olmoe": dict(model="allenai/OLMoE-1B-7B-0924", seqlen=2048, budget_h=11.3,
+    "qcal-olmoe": dict(model="allenai/OLMoE-1B-7B-0924", seqlen=2048, budget_h=11.3, single_gpu=True,
                        runs=runs([16, 128], [(3, 128), (4, None)], (10, 25, 40))),
     "qcal-qwen7b": dict(model="Qwen/Qwen2.5-7B", seqlen=2048, budget_h=11.3,
                         runs=runs([16, 128], [(3, 128)], (15, 60, 90)) + [
