@@ -25,3 +25,32 @@
 == S6  Theorem 4(d): delta* ~ theta*/n
    n=1000: delta*/(theta*/n) = 20.907; damping gain 11.4185; calibration cost 89.679
    n=4000: delta*/(theta*/n) = 1.291; damping gain 0.1380; calibration cost 19.326
+   n=16000: delta*/(theta*/n) = 1.052; damping gain 0.0073; calibration cost 4.673
+   n=64000: delta*/(theta*/n) = 1.012; damping gain 0.0004; calibration cost 1.159
+== S7  Theorem 2: undamped GPTQ is an equalizer at the minimax value; damping blows up
+   minimax value = 18.512
+   beta_3 x  1: undamped 18.515  rel 1% 18.283  rel 10% 17.452
+   beta_3 x 10: undamped 18.491  rel 1% 18.140  rel 10% 25.977
+   beta_3 x100: undamped 18.508  rel 1% 4457.724  rel 10% 9541.247
+== S8  Stein-GPTQ vs undamped GPTQ (population error, Monte Carlo)
+   n= 36 isotropic       GPTQ   65.577  Stein   37.026  (-161.6 s.e.)  oracle 30.000  RTN 30.000
+   n= 36 wishart-like    GPTQ   35.205  Stein   29.962  (-152.9 s.e.)  oracle 19.602  RTN 32.773
+   n= 36 low-rank+noise  GPTQ   22.431  Stein   22.175  (-79.1 s.e.)  oracle 17.718  RTN 85.015
+   n= 36 AR(0.9)         GPTQ   13.228  Stein   12.218  (-98.3 s.e.)  oracle 6.510  RTN 30.000
+   n= 36 weak corr       GPTQ   59.266  Stein   33.503  (-165.5 s.e.)  oracle 27.260  RTN 27.300
+   n= 45 isotropic       GPTQ   49.325  Stein   32.686  (-275.8 s.e.)  oracle 30.000  RTN 30.000
+   n= 45 wishart-like    GPTQ   28.596  Stein   25.928  (-203.5 s.e.)  oracle 19.602  RTN 32.773
+   n= 45 low-rank+noise  GPTQ   20.477  Stein   20.372  (-107.4 s.e.)  oracle 17.718  RTN 85.015
+   n= 45 AR(0.9)         GPTQ   10.183  Stein    9.751  (-154.3 s.e.)  oracle 6.510  RTN 30.000
+   n= 45 weak corr       GPTQ   44.896  Stein   29.755  (-281.1 s.e.)  oracle 27.260  RTN 27.300
+   n= 90 isotropic       GPTQ   36.337  Stein   30.639  (-487.1 s.e.)  oracle 30.000  RTN 30.000
+   n= 90 wishart-like    GPTQ   22.701  Stein   22.193  (-172.6 s.e.)  oracle 19.602  RTN 32.773
+   n= 90 low-rank+noise  GPTQ   18.719  Stein   18.705  (-69.5 s.e.)  oracle 17.718  RTN 85.015
+   n= 90 AR(0.9)         GPTQ    7.710  Stein    7.649  (-115.7 s.e.)  oracle 6.510  RTN 30.000
+   n= 90 weak corr       GPTQ   33.020  Stein   27.878  (-497.7 s.e.)  oracle 27.260  RTN 27.300
+   n=300 isotropic       GPTQ   31.555  Stein   30.136  (-649.9 s.e.)  oracle 30.000  RTN 30.000
+   n=300 wishart-like    GPTQ   20.382  Stein   20.342  (-84.9 s.e.)  oracle 19.602  RTN 32.773
+   n=300 low-rank+noise  GPTQ   17.978  Stein   17.977  (-29.4 s.e.)  oracle 17.718  RTN 85.015
+   n=300 AR(0.9)         GPTQ    6.806  Stein    6.802  (-48.3 s.e.)  oracle 6.510  RTN 30.000
+   n=300 weak corr       GPTQ   28.674  Stein   27.419  (-616.2 s.e.)  oracle 27.260  RTN 27.300
+   Stein better in 20/20 settings
