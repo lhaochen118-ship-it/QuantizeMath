@@ -78,7 +78,8 @@ docs/HANDOFF.md                      full hand-off for a follow-up session
 ## Reproduce
 
 ```bash
-pip install torch numpy scipy transformers pandas pyarrow
+pip install -r experiments/requirements.txt   # exact versions used
+bash experiments/download_data.sh WORKDIR       # WORKDIR/data = DATA_DIR
 python experiments/synthetic_checks.py            # S1–S8, a few minutes on CPU
 python experiments/theory_numbers.py
 python experiments/collect_activations.py --model granite --layers 4 12 20 --out ACT_DIR --data DATA_DIR

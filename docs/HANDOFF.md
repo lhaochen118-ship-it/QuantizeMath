@@ -246,5 +246,59 @@ Thiết lập, tiêu chí bác bỏ và bảng đầy đủ ở `RESEARCH.md` VI
 | `experiments/summarize_results.py` | Sinh `results/summary.md` |
 | `experiments/tests/tiny_pipeline_test.py` | Kiểm thử đúng đắn cho pipeline GPU |
 | `experiments/explorations/` | Script thăm dò ban đầu |
+| `experiments/download_data.sh`, `experiments/requirements.txt` | Tải dữ liệu/mô hình; phiên bản môi trường |
+| `experiments/kaggle/smoke_test.py` | Kernel thăm dò môi trường Kaggle |
+| `experiments/results/kaggle/olmoe_kernel_stdout.log`, `qwen7b_run1_*` | Log đầy đủ lượt OLMoE thành công; damping và tiến độ lượt Qwen đầu |
 | `experiments/cpu_queues/` | Thứ tự chạy CPU thực tế (đường dẫn thay bằng `$REPO`, `$SCRATCH`) |
 | `experiments/results/logs/` | Log các lượt chạy CPU (thu activation, E1–E4, e2e) |
+
+---
+
+## 11. Nhật ký tìm prior art (đầy đủ, theo thứ tự)
+
+**11 truy vấn web:**
+1. GPTQ calibration overfitting theory sample size random matrix damping optimal
+2. Mixture-of-Experts post-training quantization calibration tokens per expert GPTQ imbalance 2025
+3. Cholesky decomposition diagonal profile unitarily invariant random matrix S-transform free compression Schur complement
+4. "Calibration Leakage" layer-wise quantization benchmark fewer calibration rows than input channels GPTQ
+5. out-of-sample variance global minimum variance portfolio sample covariance exact (n-1)/(n-p-1) Kan Zhou ridge shrinkage
+6. GPTQ OBS layer-wise reconstruction generalization error calibration samples theoretical analysis Hessian estimation arXiv 2025 2026
+7. "GPTQ" ridge regression out-of-sample risk calibration "degrees of freedom" OR "leave-one-out" quantization Hessian damping theory
+8. Gorin Sun "Gaussian fluctuations for products of random matrices" journal Cholesky S-transform
+9. Bridging the Gap Between Promise and Performance for Microscaling FP4 Quantization MR-GPTQ arXiv
+10. GPTAQ asymmetric calibration finetuning-free quantization ICML 2025 arXiv 2504.02692
+11. Baranchik 1973 inadmissibility of maximum likelihood estimators in some multiple regression problems with three or more independent variables random design R^2 shrinkage
+
+**Tài liệu đã đọc toàn văn hoặc phần chính** (bản PDF không đưa vào repo vì bản quyền; chỉ trích dẫn):
+- [ChenYeh] Zenodo record 24281200 (PDF, toàn văn, qua subagent + pdftotext).
+- [GeorgeSaab] arXiv:2609.31560 (định lý chính).
+- [Keung] arXiv:2610.18139 (abstract, mở đầu).
+- [Bar73] Baranchik, Ann. Statist. 1(2), 1973, doi:10.1214/aos/1176342368.
+- [AVELIN] báo cáo kỹ thuật (trang web), đọc qua subagent "Fetch closest prior-art pages".
+
+**Mối liên hệ cần lưu ý cho phiên sau:** hệ số $\frac{n-1}{n-1-p}$ của Định lý 1 cùng họ với công thức phương sai ngoài mẫu của danh mục minimum‑variance (Kan–Zhou) — truy vấn 5 được dùng để kiểm điều này; reviewer có thể chỉ ra mối liên hệ, nên trích dẫn khi viết bài.
+
+---
+
+## 12. Môi trường, dữ liệu và những gì *cố ý* không đưa vào repo
+
+- Phiên bản: `experiments/requirements.txt` (CPU cục bộ: Python 3.13.18, torch 2.15.0+cpu, transformers 5.27.1, 4 vCPU, 15 GB RAM). Kaggle: torch 2.11.0+cu130, transformers 5.20.2.
+- Tải dữ liệu/mô hình: `experiments/download_data.sh WORKDIR` (đúng lệnh đã dùng). Pipeline GPU tự tải C4 và WikiText‑2 trên Kaggle.
+- **Không đưa vào repo (có lý do):**
+  - activation thu được (≈ 579 MB) và cache mô hình (≈ 6.1 GB): tái tạo bằng `collect_activations.py` / `download_data.sh`;
+  - PDF của các preprint: bản quyền;
+  - token Kaggle/HF và tên tài khoản: bảo mật;
+  - thư mục kernel sinh ra cho từng tài khoản: tái tạo bằng `make_kernels.py`.
+- **Đã chuẩn bị nhưng chưa dùng:** Qwen2.5‑0.5B (dense) được tải cho một kiểm tra theo lớp trên mô hình dense; `collect_activations.py --model qwen` hỗ trợ nhưng chưa chạy. Việc này nằm trong danh sách tiếp theo (dense nhỏ, rẻ, chạy CPU được).
+- **Kernel tham khảo trong tài khoản Kaggle của người dùng** (đọc để học cách dùng, không phải của phiên này): có mẫu "asset kernel" chạy CPU có internet để tải sẵn trọng số thành file, rồi các kernel GPU offline (GPU RTX PRO 6000 theo grant cuộc thi, không có internet) gắn nó qua `kernel_sources`. Phiên này không dùng cách đó vì T4 thường có internet; nếu cần GPU mạnh hơn, đây là đường đi.
+- Kernel thăm dò môi trường: `experiments/kaggle/smoke_test.py` (bị xoá khi kẹt hàng đợi, không có output).
+
+## 13. Kiểm toán tính đầy đủ (đã làm khi viết tài liệu này)
+
+- Liệt kê mọi lệnh và file của phiên từ lịch sử công cụ (235 lệnh shell, 15 lần ghi file, 11 truy vấn web, 2 subagent), đối chiếu với repo; mọi mục còn lại đã được đưa vào hoặc ghi lý do ở mục 12.
+- Mọi cặp perplexity OLMoE trong `RESEARCH.md`, `HANDOFF.md`, `README.md` khớp `olmoe_results.jsonl`; mọi số Granite khớp `e2e.jsonl`.
+- `summary.md` khớp đầu ra hiện tại của `summarize_results.py`.
+- Chạy lại `synthetic_checks.py`: đầu ra **giống hệt** `results/synthetic_checks_output.txt`.
+- `tests/tiny_pipeline_test.py`: đạt (GPTQ khớp tham chiếu 2.7e‑7 / 7.3e‑7; Bổ đề 1 tỉ số 1.0; pipeline chạy đủ phương pháp).
+- Mọi file Python biên dịch được; mọi script shell qua `bash -n`; `make_kernels.py` sinh đủ 3 job (15, 9, 24 lượt).
+- Các chỗ còn ghi "đang chạy" là thật sự đang chạy (Qwen2.5‑7B, OLMoE seed 1–2) và sẽ được cập nhật khi có kết quả.
