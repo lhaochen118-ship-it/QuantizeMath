@@ -1,0 +1,162 @@
+"""Turn the JSON outputs of the real-model experiments into markdown tables.
+
+    python experiments/summarize_results.py > experiments/results/summary.md
+
+Missing result files are skipped. Every number printed here is read from
+experiments/results/*.json[l]; nothing is typed in by hand.
+"""
+import json
+import math
+import os
+from collections import defaultdict
+
+import numpy as np
+
+R = os.path.join(os.path.dirname(__file__), "results")
+
+
+def jload(name):
+    p = os.path.join(R, name)
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+def ceiling(c):
+    """Corollary 3.2: sup over spectra of E[test]/E[in-sample] (undamped, Haar), c = d/n < 1."""
+    return math.log(1 / (1 - c)) / (c * (1 - c / 2))
+
+
+def exp_a():
+    d = jload("expA.json")
+    if d is None:
+        return
+    print("## E1 — Lemma 1 on real layers (deterministic GPTQ vs dither prediction)\n")
+    print("| subset | quantity | #configs | median actual/predicted | 5%–95% | max abs deviation |")
+    print("|---|---|---|---|---|---|")
+    subsets = [("4-bit", lambda r, rel: r["bits"] == 4), ("3-bit", lambda r, rel: r["bits"] == 3),
+               ("4-bit, rel damping ≥ 1e-2", lambda r, rel: r["bits"] == 4 and float(rel) >= 1e-2),
+               ("4-bit, rel damping < 1e-2, n/d ≤ 1", lambda r, rel: r["bits"] == 4 and float(rel) < 1e-2 and r["n"] <= r["d"])]
+    for snm, f in subsets:
+        rv, ri = [], []
+        for recs in d.values():
+            for r in recs:
+                for rel, v in r["by_rel"].items():
+                    if f(r, rel):
+                        rv.append(v["act_val"] / v["pred_val"])
+                        ri.append(v["act_in"] / v["pred_in"])
+        for nm, x in [("held-out", np.array(rv)), ("in-sample", np.array(ri))]:
+            print(f"| {snm} | {nm} | {len(x)} | {np.median(x):.3f} | {np.quantile(x, .05):.3f}–{np.quantile(x, .95):.3f} "
+                  f"| {np.max(np.abs(x - 1)) * 100:.1f}% |")
+    print()
+
+    print("## E2 — In-sample optimism (held-out / in-sample, nearly undamped rel=1e-4, 4-bit)\n")
+    print("| matrix | " + " | ".join(f"n/d={x}" for x in ["0.5", "1", "2", "4", "8", "16", "32"]) + " |")
+    print("|---|" + "---|" * 7)
+    for k, recs in d.items():
+        row = {}
+        for r in recs:
+            if r["bits"] != 4:
+                continue
+            v = r["by_rel"]["0.0001"]
+            row[r["n"] / r["d"]] = v["act_val"] / v["act_in"]
+        cells = [f"{row[x]:.2f}" if x in row else "–" for x in [0.5, 1, 2, 4, 8, 16, 32]]
+        print(f"| {k} | " + " | ".join(cells) + " |")
+    print("| Cor. 3.2 ceiling (Haar) | ∞ | ∞ | " + " | ".join(f"{ceiling(1 / x):.2f}" for x in [2, 4, 8, 16, 32]) + " |")
+    print()
+
+    print("## E2b — Held-out error relative to RTN (lower is better): default 1% damping vs CV vs oracle grid\n")
+    print("| matrix | bits | n/d | RTN | GPTQ 1% | GPTQ‑CV (rel) | oracle grid (rel) | CV gain vs 1% |")
+    print("|---|---|---|---|---|---|---|---|")
+    for k, recs in d.items():
+        for r in sorted(recs, key=lambda r: (r["bits"], r["n"])):
+            byr = r["by_rel"]
+            dflt = byr["0.01"]["act_val"]
+            cv = byr[f"{r['cv_rel']:.3g}"]["act_val"]
+            ok, ov = min(((kk, vv["act_val"]) for kk, vv in byr.items()), key=lambda t: t[1])
+            print(f"| {k} | {r['bits']} | {r['n'] / r['d']:.2g} | {r['rtn_val']:.4f} | {dflt:.4f} | "
+                  f"{cv:.4f} ({r['cv_rel']:.2g}) | {ov:.4f} ({ok}) | {(1 - cv / dflt) * 100:+.1f}% |")
+    print()
+
+
+def exp_b():
+    b = jload("expB.json")
+    if b is None:
+        return
+    print("## E5a — MoE per-expert (WikiText-2, granite), mean held-out error / RTN\n")
+    print("Buckets by n_e/d (calibration tokens routed to the expert / input dim).\n")
+    print("| layer | budget (tokens) | matrix | n_e/d bucket | #experts | GPTQ 1% / RTN | GPTQ‑CV / RTN | CV better than 1% |")
+    print("|---|---|---|---|---|---|---|---|")
+    groups = defaultdict(list)
+    for r in b:
+        c = r["n"] / r["d"]
+        bucket = "<0.25" if c < .25 else "0.25–1" if c < 1 else "1–4" if c < 4 else "≥4"
+        groups[(r["layer"], r["budget"], r["mat"], r["bits"], bucket)].append(r)
+    order = ["<0.25", "0.25–1", "1–4", "≥4"]
+    for key in sorted(groups, key=lambda k: (k[0], k[1], k[2], k[3], order.index(k[4]))):
+        L, B, m, bits, bk = key
+        if bits != 4:
+            continue
+        rs = groups[key]
+        dr = np.mean([r["gptq_default"] / r["rtn"] for r in rs])
+        cr = np.mean([r["gptq_cv"] / r["rtn"] for r in rs])
+        win = np.mean([r["gptq_cv"] < r["gptq_default"] for r in rs])
+        print(f"| {L} | {B} | {m} | {bk} | {len(rs)} | {dr:.3f} | {cr:.3f} | {win * 100:.0f}% |")
+    print()
+
+
+def scaling():
+    s = jload("damping_scaling.json")
+    if s is None:
+        return
+    print("## E3 — Damping law: empirically best relative damping vs n (q_proj, held-out Lemma‑1 risk)\n")
+    print("| matrix | n/d | best rel damping | θ*/n (rel) | err(best)/err(1%) |")
+    print("|---|---|---|---|---|")
+    for k, v in s.items():
+        for p in v["points"]:
+            print(f"| {k} | {p['n'] / v['d']:.3g} | {p['best_rel']:.2e} | {p['theta_rel_over_n']:.2e} | "
+                  f"{min(p['curve']) / np.interp(np.log(1e-2), np.log(np.logspace(-6, 1, len(p['curve']))), p['curve']):.3f} |")
+    print()
+    print("| matrix | fitted slope d log δ* / d log n (n ≥ 2d) |")
+    print("|---|---|")
+    for k, v in s.items():
+        print(f"| {k} | {v['slope_n_ge_2d']:.2f} |" if v["slope_n_ge_2d"] is not None else f"| {k} | – |")
+    print()
+
+
+def stein():
+    s = jload("stein_real.json")
+    if s is None:
+        return
+    keys = ["undamped", "default_1e-2", "cv", "stein_undamped", "stein_cv"]
+    print("## E4 — Stein‑GPTQ on real layers (4-bit, held-out error, mean of 3 draws)\n")
+    print("| case | RTN | " + " | ".join(keys) + " |")
+    print("|---|---|" + "---|" * len(keys))
+    for k, v in s.items():
+        best = min(v[x]["act_val"] for x in keys)
+        cells = [(f"**{v[x]['act_val']:.4f}**" if v[x]["act_val"] == best else f"{v[x]['act_val']:.4f}") for x in keys]
+        print(f"| {k} (n/d={v['n'] / v['d']:.3g}) | {v['rtn_act_val']:.4f} | " + " | ".join(cells) + " |")
+    su = sum(v["stein_undamped"]["act_val"] <= v["undamped"]["act_val"] for v in s.values())
+    sc = sum(v["stein_cv"]["act_val"] <= v["cv"]["act_val"] * 1.005 for v in s.values())
+    print(f"\nStein ≤ undamped in {su}/{len(s)} cases; Stein+CV within 0.5% of or better than CV in {sc}/{len(s)} cases.\n")
+
+
+def e2e():
+    p = os.path.join(R, "e2e.jsonl")
+    if not os.path.exists(p):
+        return
+    rows = [json.loads(line) for line in open(p) if line.strip()]
+    print("## E5b — End-to-end perplexity (granite MoE, WikiText-2 test, 40×512 tokens)\n")
+    print("| method | bits | calibration seqs × 512 | ppl | mean chosen rel damping | frac. matrices with n<d | minutes |")
+    print("|---|---|---|---|---|---|---|")
+    for r in rows:
+        mr = f"{r['mean_rel']:.3g}" if r.get("mean_rel") is not None else "–"
+        fr = f"{r['frac_n_lt_d']:.2f}" if r.get("frac_n_lt_d") is not None else "–"
+        print(f"| {r['method']} | {r['bits'] if r['method'] != 'fp' else '16'} | {r['ncal']} | {r['ppl']:.3f} | {mr} | {fr} | {r['secs'] / 60:.0f} |")
+    print()
+
+
+if __name__ == "__main__":
+    exp_a()
+    scaling()
+    stein()
+    exp_b()
+    e2e()
