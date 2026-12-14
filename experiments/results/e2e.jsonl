@@ -3,3 +3,6 @@
 {"method": "default", "bits": 3, "ncal": 8, "seqlen": 512, "neval": 40, "ppl": 848.6735996904104, "secs": 535.8935153484344, "mean_rel": 0.009999999999999998, "frac_n_lt_d": 0.3700980392156863}
 {"method": "cv", "bits": 3, "ncal": 8, "seqlen": 512, "neval": 40, "ppl": 208.87875408984564, "secs": 1521.602089881897, "mean_rel": 0.5250326797385622, "frac_n_lt_d": 0.36642156862745096}
 {"method": "default", "bits": 3, "ncal": 64, "seqlen": 512, "neval": 40, "ppl": 61.631665564560805, "secs": 1688.1795587539673, "mean_rel": 0.009999999999999998, "frac_n_lt_d": 0.010416666666666666}
+{"method": "cv", "bits": 3, "ncal": 64, "seqlen": 512, "neval": 40, "ppl": 71.57738730830152, "secs": 3282.0706536769867, "mean_rel": 0.23470547385620918, "frac_n_lt_d": 0.00857843137254902}
+{"method": "rtn", "bits": 4, "ncal": 8, "seqlen": 512, "neval": 40, "ppl": 14.168425737351852, "secs": 99.68819236755371, "mean_rel": null, "frac_n_lt_d": null}
+{"method": "default", "bits": 4, "ncal": 8, "seqlen": 512, "neval": 40, "ppl": 12.487202120005495, "secs": 590.6378552913666, "mean_rel": 0.009999999999999998, "frac_n_lt_d": 0.35110294117647056}
