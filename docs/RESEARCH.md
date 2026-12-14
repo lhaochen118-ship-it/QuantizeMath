@@ -656,7 +656,8 @@ Các mức này là phán đoán, không phải thống kê.
    - 2/3/4 bit, có và không có Hadamard;
    - so GPTQ‑1%, GPTQ‑CV [ChenYeh], Stein+CV;
    - ngân sách calibration 32–1024 chuỗi.
-   - Code trong `experiments/` đã sẵn cho việc này.
+   - **Đã làm một phần:** OLMoE‑1B‑7B (đủ, seed 0; seed 1–2 đang chạy) và Qwen2.5‑7B (đang chạy) trên Kaggle T4, xem E6. Còn thiếu: Llama‑3‑8B, MoE lớn, Hadamard, 2 bit, nhiều seed cho Qwen.
+   - Kiểm giả thuyết B cho kết quả âm Granite@64 (tiêu chí CV theo lớp so với theo khối) và luật căn bậc hai của Hệ quả 6 end‑to‑end: xem `docs/HANDOFF.md` mục 8.
 5. **Định vị bài:** "lý thuyết thống kê của calibration trong PTQ", không phải "phương pháp mới". Nếu không làm được (1)–(2), một venue chuyên lý thuyết hoặc tạp chí (TMLR, JMLR) phù hợp hơn và có xác suất cao hơn.
 
 ---

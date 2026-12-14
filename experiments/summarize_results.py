@@ -221,6 +221,37 @@ def kaggle():
         print()
 
 
+def kaggle_seeds():
+    """E6 across calibration seeds: seed 0 from olmoe_results.jsonl, others from olmoe_seeds_results.jsonl."""
+    K = os.path.join(R, "kaggle")
+    p0, p1 = os.path.join(K, "olmoe_results.jsonl"), os.path.join(K, "olmoe_seeds_results.jsonl")
+    if not (os.path.exists(p0) and os.path.exists(p1)):
+        return
+    rows = [json.loads(line) for p in (p0, p1) for line in open(p) if line.strip()]
+    rows = [r for r in rows if r.get("ncal") and r.get("ppl_wikitext2") is not None]
+    by = defaultdict(list)
+    for r in rows:
+        by[(r["bits"], r.get("group") or 0, r["ncal"], r["method"])].append(r)
+    print("## E6 — OLMoE-1B-7B across calibration seeds: mean ± sd (number of seeds)\n")
+    print("| bits | group | calib seqs | GPTQ rel=1% | GPTQ-CV | Stein-GPTQ-CV | paired diff 1% − Stein (WikiText-2) |")
+    print("|---|---|---|---|---|---|---|")
+    for b, g, n in sorted({k[:3] for k in by}):
+        def cell(m):
+            rs = by.get((b, g, n, m), [])
+            if not rs:
+                return "–"
+            w = np.array([r["ppl_wikitext2"] for r in rs]); c = np.array([r["ppl_c4"] for r in rs])
+            sd = lambda x: x.std(ddof=1) if len(x) > 1 else float("nan")
+            return f"{w.mean():.3f}±{sd(w):.3f} / {c.mean():.3f}±{sd(c):.3f} ({len(rs)})"
+        d0 = {r.get("seed", 0): r["ppl_wikitext2"] for r in by.get((b, g, n, "default"), [])}
+        d1 = {r.get("seed", 0): r["ppl_wikitext2"] for r in by.get((b, g, n, "stein_cv"), [])}
+        diffs = np.array([d0[k] - d1[k] for k in d0 if k in d1])
+        ds = (f"{diffs.mean():.3f}, min {diffs.min():.3f}, max {diffs.max():.3f} ({len(diffs)} seeds)"
+              if len(diffs) else "–")
+        print(f"| {b} | {g or 'per-channel'} | {n} | {cell('default')} | {cell('cv')} | {cell('stein_cv')} | {ds} |")
+    print()
+
+
 if __name__ == "__main__":
     exp_a()
     scaling()
@@ -228,3 +259,4 @@ if __name__ == "__main__":
     exp_b()
     e2e()
     kaggle()
+    kaggle_seeds()

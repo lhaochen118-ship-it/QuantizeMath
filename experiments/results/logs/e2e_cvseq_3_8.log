@@ -1,0 +1,26 @@
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 2368.50it/s]
+layer 0 done (53s)
+layer 1 done (107s)
+layer 2 done (160s)
+layer 3 done (215s)
+layer 4 done (271s)
+layer 5 done (326s)
+layer 6 done (384s)
+layer 7 done (442s)
+layer 8 done (502s)
+layer 9 done (562s)
+layer 10 done (621s)
+layer 11 done (682s)
+layer 12 done (745s)
+layer 13 done (807s)
+layer 14 done (869s)
+layer 15 done (930s)
+layer 16 done (994s)
+layer 17 done (1053s)
+layer 18 done (1118s)
+layer 19 done (1173s)
+layer 20 done (1229s)
+layer 21 done (1287s)
+layer 22 done (1342s)
+layer 23 done (1398s)
+{'method': 'cv_seq', 'bits': 3, 'ncal': 8, 'seqlen': 512, 'neval': 40, 'ppl': 105.08468111350864, 'secs': 1459.8478004932404, 'mean_rel': 0.6151021241830066, 'frac_n_lt_d': 0.3713235294117647}
