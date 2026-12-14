@@ -266,6 +266,7 @@ Buckets by n_e/d (calibration tokens routed to the expert / input dim).
 | default | 4 | 8 | 12.487 | 0.01 | 0.35 | 10 |
 | cv | 4 | 8 | 11.246 | 0.465 | 0.35 | 27 |
 | cv_seq | 3 | 64 | 67.717 | 0.333 | 0.01 | 51 |
+| cv_seq | 3 | 8 | 105.085 | 0.615 | 0.37 | 24 |
 
 ## E6 — OLMoE-1B-7B (64 experts, top-8): perplexity WikiText-2 / C4 (2048-token windows)
 
