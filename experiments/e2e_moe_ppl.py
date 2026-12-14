@@ -82,14 +82,16 @@ def capture_layer(model, l, cal, bs=4):
     return {k: torch.cat(v) for k, v in st.items()}
 
 
-def quant_matrix(W, X, method, bits, log):
+def quant_matrix(W, X, method, bits, log, groups=None):
     if method == "rtn":
         return rtn(W, bits).to(W.dtype)
     X = X.to(DT)
     H = X.T @ X / X.shape[0]
     rel = 1e-2
-    if method == "cv":
-        rel = cv_choose(X, RELS, folds=3)[0] if X.shape[0] >= 24 else 1.0
+    if method in ("cv", "cv_seq"):
+        # cv: rows split into folds at random (token level); cv_seq: whole calibration sequences per fold
+        g = groups if method == "cv_seq" else None
+        rel = cv_choose(X, RELS, folds=3, groups=g)[0] if X.shape[0] >= 24 else 1.0
     log.append(dict(n=X.shape[0], d=W.shape[1], rel=rel))
     return gptq(W, damped(H, rel), bits).to(W.dtype)
 
@@ -102,7 +104,7 @@ def main():
     ap.add_argument("--ncal", type=int, default=8)
     ap.add_argument("--seqlen", type=int, default=512)
     ap.add_argument("--neval", type=int, default=40)
-    ap.add_argument("--method", choices=["fp", "rtn", "default", "cv"], required=True)
+    ap.add_argument("--method", choices=["fp", "rtn", "default", "cv", "cv_seq"], required=True)
     ap.add_argument("--out", default="experiments/results/e2e.jsonl")
     a = ap.parse_args()
     tok = AutoTokenizer.from_pretrained(NAME, cache_dir=a.cache)
@@ -115,24 +117,28 @@ def main():
         for l in range(len(model.model.layers)):
             lay = model.model.layers[l]
             S = capture_layer(model, l, cal) if a.method != "rtn" else {}
+            seq = torch.arange(len(cal) * a.seqlen) // a.seqlen  # calibration sequence of each token row
             att = lay.self_attn
             for nm in ["q_proj", "k_proj", "v_proj", "o_proj"]:
                 lin = getattr(att, nm)
                 X = S.get("o" if nm == "o_proj" else "qkv")
-                lin.weight.data = quant_matrix(lin.weight.data, X, a.method, a.bits, log)
+                lin.weight.data = quant_matrix(lin.weight.data, X, a.method, a.bits, log, seq)
             ex = lay.block_sparse_moe.experts
             for e in range(ex.gate_up_proj.shape[0]):
                 if a.method == "rtn":
-                    Xe = De = None
+                    Xe = De = ge = None
                 else:
-                    Xe = S["moe"][(S["topk"] == e).any(1)]
+                    sel = (S["topk"] == e).any(1)
+                    Xe, ge = S["moe"][sel], seq[sel]
                     g, u = (Xe @ ex.gate_up_proj[e].T).chunk(2, dim=-1)
                     De = torch.nn.functional.silu(g) * u
                     if Xe.shape[0] == 0:
                         Xe = De = None
                 m_e = a.method if Xe is not None else "rtn"
-                ex.down_proj.data[e] = quant_matrix(ex.down_proj[e], De, m_e, a.bits, log)
-                ex.gate_up_proj.data[e] = quant_matrix(ex.gate_up_proj[e], Xe, m_e, a.bits, log)
+                if Xe is None:
+                    ge = None
+                ex.down_proj.data[e] = quant_matrix(ex.down_proj[e], De, m_e, a.bits, log, ge)
+                ex.gate_up_proj.data[e] = quant_matrix(ex.gate_up_proj[e], Xe, m_e, a.bits, log, ge)
             print(f"layer {l} done ({time.time() - t0:.0f}s)", flush=True)
     p = ppl(model, ev)
     rec = dict(method=a.method, bits=a.bits, ncal=a.ncal, seqlen=a.seqlen, neval=a.neval, ppl=p,

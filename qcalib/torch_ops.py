@@ -74,15 +74,26 @@ def predicted_rel_err(W, A, B, bits):
     return (num / torch.einsum("ri,ij,rj->", W.to(DT), B, W.to(DT))).item()
 
 
-def cv_choose(X, rels, folds=4, seed=0, rescale=True):
+def cv_choose(X, rels, folds=4, seed=0, rescale=True, groups=None):
     """Calibration-only damping choice: K-fold estimate of held-out sum_t c_t^T H_val c_t
     (Theorem 1). Weight-independent. The fold fits use n(K-1)/K rows; with rescale=True the
     selected damping is multiplied by (K-1)/K, following the large-n law delta* ~ theta/n
     (Proposition 4.3). Returns (best_rel, curve)."""
     n = X.shape[0]
     g = torch.Generator().manual_seed(seed)
-    perm = torch.randperm(n, generator=g)
-    parts = torch.tensor_split(perm, folds)
+    if groups is None:  # rows are exchangeable: split rows at random
+        perm = torch.randperm(n, generator=g)
+        parts = torch.tensor_split(perm, folds)
+    else:  # whole groups (e.g. calibration sequences) go to one fold, so correlated rows never straddle
+        ug, inv = torch.unique(torch.as_tensor(groups), return_inverse=True)
+        gp = torch.tensor_split(torch.randperm(len(ug), generator=g), folds)
+        fold_of = torch.empty(len(ug), dtype=torch.long)
+        for k, idx in enumerate(gp):
+            fold_of[idx] = k
+        rf = fold_of[inv]
+        parts = [torch.nonzero(rf == k).flatten() for k in range(folds)]
+        if min(len(p) for p in parts) == 0:
+            return 1.0, torch.full((len(rels),), float("nan"), dtype=DT)
     curve = torch.zeros(len(rels), dtype=DT)
     for k in range(folds):
         fit = torch.cat([parts[j] for j in range(folds) if j != k])
