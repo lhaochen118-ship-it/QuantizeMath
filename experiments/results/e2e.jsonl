@@ -1,2 +1,3 @@
 {"method": "fp", "bits": 3, "ncal": 8, "seqlen": 512, "neval": 40, "ppl": 9.179928599984283, "secs": 252.30980730056763, "mean_rel": null, "frac_n_lt_d": null}
 {"method": "rtn", "bits": 3, "ncal": 8, "seqlen": 512, "neval": 40, "ppl": 2094.6587659463826, "secs": 86.17978119850159, "mean_rel": null, "frac_n_lt_d": null}
+{"method": "default", "bits": 3, "ncal": 8, "seqlen": 512, "neval": 40, "ppl": 848.6735996904104, "secs": 535.8935153484344, "mean_rel": 0.009999999999999998, "frac_n_lt_d": 0.3700980392156863}
