@@ -103,22 +103,43 @@ def exp_b():
     print()
 
 
+def refined_argmin(grid, curve):
+    """Parabolic interpolation of the curve in log(delta) around its grid minimum."""
+    lg, c = np.log(grid), np.asarray(curve)
+    k = int(np.argmin(c))
+    if k == 0 or k == len(c) - 1:
+        return float(grid[k])
+    y0, y1, y2 = c[k - 1], c[k], c[k + 1]
+    h = lg[k + 1] - lg[k]
+    off = 0.5 * h * (y0 - y2) / (y0 - 2 * y1 + y2)
+    return float(np.exp(lg[k] + off))
+
+
 def scaling():
     s = jload("damping_scaling.json")
     if s is None:
         return
-    print("## E3 — Damping law: empirically best relative damping vs n (q_proj, held-out Lemma‑1 risk)\n")
-    print("| matrix | n/d | best rel damping | θ*/n (rel) | err(best)/err(1%) |")
-    print("|---|---|---|---|---|")
+    print("## E3 — Damping law: best relative damping vs n (q_proj; held-out Lemma-1 risk; mean of 3 draws of whole 512-token windows)\n")
+    print("| matrix | n/d | δ* (grid) | δ* (refined) | θ*/n | δ*/(θ*/n) | err(δ*)/err(1%) |")
+    print("|---|---|---|---|---|---|---|")
+    fits = {}
     for k, v in s.items():
+        nn, rr = [], []
         for p in v["points"]:
-            print(f"| {k} | {p['n'] / v['d']:.3g} | {p['best_rel']:.2e} | {p['theta_rel_over_n']:.2e} | "
-                  f"{min(p['curve']) / np.interp(np.log(1e-2), np.log(np.logspace(-6, 1, len(p['curve']))), p['curve']):.3f} |")
+            grid = np.logspace(-6, 1, len(p["curve"]))
+            ref = refined_argmin(grid, p["curve"])
+            e1 = np.interp(np.log(1e-2), np.log(grid), p["curve"])
+            print(f"| {k} | {p['n'] / v['d']:.3g} | {p['best_rel']:.3g} | {ref:.3g} | {p['theta_rel_over_n']:.3g} | "
+                  f"{ref / p['theta_rel_over_n']:.2f} | {min(p['curve']) / e1:.3f} |")
+            nn.append(p["n"]); rr.append(ref)
+        nn, rr = np.array(nn), np.array(rr)
+        sel = nn >= 2 * v["d"]
+        fits[k] = (np.polyfit(np.log(nn[sel]), np.log(rr[sel]), 1)[0], v["slope_n_ge_2d"])
     print()
-    print("| matrix | fitted slope d log δ* / d log n (n ≥ 2d) |")
-    print("|---|---|")
-    for k, v in s.items():
-        print(f"| {k} | {v['slope_n_ge_2d']:.2f} |" if v["slope_n_ge_2d"] is not None else f"| {k} | – |")
+    print("| matrix | slope of log δ* vs log n, n ≥ 2d (refined) | same, raw grid argmin | theory (Thm 4d) | (d/n)^{1/3} rule |")
+    print("|---|---|---|---|---|")
+    for k, (a, b) in fits.items():
+        print(f"| {k} | {a:.2f} | {b:.2f} | −1 | −0.33 |")
     print()
 
 
