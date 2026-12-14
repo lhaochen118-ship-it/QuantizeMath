@@ -6,3 +6,4 @@
 {"method": "cv", "bits": 3, "ncal": 64, "seqlen": 512, "neval": 40, "ppl": 71.57738730830152, "secs": 3282.0706536769867, "mean_rel": 0.23470547385620918, "frac_n_lt_d": 0.00857843137254902}
 {"method": "rtn", "bits": 4, "ncal": 8, "seqlen": 512, "neval": 40, "ppl": 14.168425737351852, "secs": 99.68819236755371, "mean_rel": null, "frac_n_lt_d": null}
 {"method": "default", "bits": 4, "ncal": 8, "seqlen": 512, "neval": 40, "ppl": 12.487202120005495, "secs": 590.6378552913666, "mean_rel": 0.009999999999999998, "frac_n_lt_d": 0.35110294117647056}
+{"method": "cv", "bits": 4, "ncal": 8, "seqlen": 512, "neval": 40, "ppl": 11.24613687838771, "secs": 1633.1376812458038, "mean_rel": 0.4650816993464053, "frac_n_lt_d": 0.3486519607843137}

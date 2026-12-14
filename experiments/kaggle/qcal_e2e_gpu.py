@@ -210,15 +210,37 @@ def dense_groups(layer):
 
 
 # ----------------------------------------------------------------------------- statistics
+BIG_D = 8192  # fold statistics of wider inputs are kept in host RAM
+
+
 class Acc:
-    """Per-fold second moments sum_x x x^T (fp32, on DEV1) and token counts."""
+    """Per-fold second moments sum_x x x^T (fp32) and token counts. Dense keys with d > BIG_D
+    keep only the current fold on DEV1 and flush finished folds to host memory (batches are
+    ordered by fold), so that K full d x d matrices never sit on one 15 GB GPU."""
 
     def __init__(self):
-        self.H, self.n = {}, {}
+        self.H, self.n, self.cur, self.bad = {}, {}, {}, 0
 
     def add(self, key, X, fold, B=None, b=0):
         X = mv(X.reshape(-1, X.shape[-1]), DEV1, torch.float32)
+        fin = torch.isfinite(X).all(1)
+        if not bool(fin.all()):  # fp16 overflow in a few tokens: drop them from the statistics
+            self.bad += int((~fin).sum())
+            X = X[fin]
         d = X.shape[1]
+        if B is None and d > BIG_D:
+            if key not in self.H:
+                self.H[key] = torch.zeros(K, d, d)
+                self.n[key] = torch.zeros(K)
+            c = self.cur.get(key)
+            if c is not None and c[0] != fold:
+                self.flush(key)
+                c = None
+            if c is None:
+                c = self.cur[key] = [fold, torch.zeros(d, d, device=DEV1)]
+            c[1].addmm_(X.T, X)
+            self.n[key][fold] += X.shape[0]
+            return
         if key not in self.H:
             shape = (K, d, d) if B is None else (B, K, d, d)
             self.H[key] = torch.zeros(shape, device=DEV1)
@@ -229,6 +251,13 @@ class Acc:
         else:
             self.H[key][b, fold].addmm_(X.T, X)
             self.n[key][b, fold] += X.shape[0]
+
+    def flush(self, key=None):
+        for k in ([key] if key else list(self.cur)):
+            c = self.cur.pop(k, None)
+            if c is not None:
+                self.H[k][c[0]] += c[1].cpu()
+        torch.cuda.empty_cache()
 
 
 def collect(layer, hs, kw, cfg):
@@ -274,6 +303,7 @@ def collect(layer, hs, kw, cfg):
         layer(hs[bi * BS:(bi + 1) * BS], **kw)
     for h in hooks:
         h.remove()
+    acc.flush()
     return acc
 
 
@@ -328,24 +358,25 @@ def lemma1_risk(U, Hv):
 def cv_rel(Hf, nf, chunk=16):
     """Hf (B, K, d, d) fold sums, nf (B, K) fold counts -> chosen relative damping (B,)."""
     B = Hf.shape[0]
-    out = torch.ones(B, device=Hf.device)
+    out = torch.ones(B, device=DEV1)
     for c0 in range(0, B, chunk):
-        Hc, nc = Hf[c0:c0 + chunk], nf[c0:c0 + chunk]
+        Hc, nc = Hf[c0:c0 + chunk], nf[c0:c0 + chunk].to(DEV1)
         N = nc.sum(1)
-        curve = torch.zeros(Hc.shape[0], len(RELS), device=Hf.device)
-        cnt = torch.zeros(Hc.shape[0], device=Hf.device)
+        curve = torch.zeros(Hc.shape[0], len(RELS), device=DEV1)
+        cnt = torch.zeros(Hc.shape[0], device=DEV1)
         Hs = Hc.sum(1)
         for k in range(K):
             ntr, nv = N - nc[:, k], nc[:, k]
             ok = (nv > 0) & (ntr > 0)
-            Htr = (Hs - Hc[:, k]).div_(ntr.clamp_min(1)[:, None, None])
+            Htr = (Hs - Hc[:, k]).to(DEV1).div_(ntr.clamp_min(1)[:, None, None])
+            Hv = Hc[:, k].to(DEV1)
             for i, r in enumerate(RELS):
-                risk = lemma1_risk(upper_chol_inv(damped(Htr, r)), Hc[:, k]) / nv.clamp_min(1)
+                risk = lemma1_risk(upper_chol_inv(damped(Htr, r)), Hv) / nv.clamp_min(1)
                 curve[:, i] += torch.where(ok, risk, torch.zeros_like(risk))
             cnt += ok.float()
-            del Htr
+            del Htr, Hv
         del Hs
-        best = torch.tensor(RELS, device=Hf.device)[curve.argmin(1)] * (K - 1) / K
+        best = torch.tensor(RELS, device=DEV1)[curve.argmin(1)] * (K - 1) / K
         out[c0:c0 + chunk] = torch.where((cnt == K) & (N >= 24), best, torch.ones_like(best))
     return out
 
@@ -424,8 +455,8 @@ def gptq(W, U, bits, group, s=None):
 def solve(Wb, Hf, nf, job, cache_key, rel_cache, recs, name):
     """Quantize a batch of matrices Wb (B, m, d) that share per-item statistics Hf (B,K,d,d)."""
     meth, bits, group = job["method"], job["bits"], job.get("group")
-    N = nf.sum(1)
-    H = Hf.sum(1) / N.clamp_min(1)[:, None, None]
+    N = nf.sum(1).to(DEV1)
+    H = (Hf.sum(1) / N.to(Hf.device).clamp_min(1)[:, None, None]).to(DEV1)
     if meth == "default":
         rel, src = torch.full_like(N, 1e-2), "fixed"
     elif cache_key in rel_cache:
@@ -435,10 +466,10 @@ def solve(Wb, Hf, nf, job, cache_key, rel_cache, recs, name):
         rel_cache[cache_key] = rel.cpu()
     U = upper_chol_inv(damped(H, rel))
     s = stein_factors(U, H, N) if meth == "stein_cv" else None
-    Q = gptq(Wb.to(H.device), U, bits, group, s)
+    Q = gptq(mv(Wb, DEV1), U, bits, group, s)
     empty = N == 0  # never-routed expert: no data, fall back to RTN
     if empty.any():
-        Q[empty] = rtn(Wb[empty].to(H.device), bits, group)
+        Q[empty] = rtn(mv(Wb[empty], DEV1), bits, group)
     d = Wb.shape[-1]
     for b in range(Wb.shape[0]):
         recs.append(dict(m=name, b=b, n=int(N[b]), d=d, rel=float(rel[b]), src=src,
@@ -495,6 +526,8 @@ def run_quant(model, cal, job, rel_cache):
     for li, layer in enumerate(layers):
         layer.to(DEV0)
         acc = collect(layer, hs, kw, cfg)
+        if acc.bad:
+            log(f"layer {li}: dropped {acc.bad} non-finite activation rows from statistics")
         quantize_layer(li, layer, acc, cfg, job, rel_cache, recs)
         del acc
         torch.cuda.empty_cache()

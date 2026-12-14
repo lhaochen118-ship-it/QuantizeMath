@@ -25,9 +25,17 @@ def runs(ncals, bits_list, est):
 JOBS = {
     "qcal-olmoe": dict(model="allenai/OLMoE-1B-7B-0924", seqlen=2048, budget_h=11.3, single_gpu=True,
                        runs=runs([16, 128], [(3, 128), (4, None)], (10, 25, 40))),
-    "qcal-qwen7b": dict(model="Qwen/Qwen2.5-7B", seqlen=2048, budget_h=11.3,
-                        runs=runs([16, 128], [(3, 128)], (15, 60, 90)) + [
-                            dict(method=m, bits=4, group=None, ncal=16, est_min=60) for m in ["cv", "default", "stein_cv"]]),
+    # fp, rtn(3, g128) and default(3, g128, 16 seqs) finished in the first run (results/kaggle/qwen7b_run1.jsonl)
+    "qcal-qwen7b": dict(model="Qwen/Qwen2.5-7B", seqlen=2048, budget_h=11.3, runs=[
+        dict(method="cv", bits=3, group=128, ncal=16, est_min=50),
+        dict(method="stein_cv", bits=3, group=128, ncal=16, est_min=40),
+        dict(method="cv", bits=3, group=128, ncal=128, est_min=90),
+        dict(method="default", bits=3, group=128, ncal=128, est_min=60),
+        dict(method="stein_cv", bits=3, group=128, ncal=128, est_min=60),
+        dict(method="rtn", bits=4, group=None, est_min=25),
+        dict(method="cv", bits=4, group=None, ncal=16, est_min=40),
+        dict(method="default", bits=4, group=None, ncal=16, est_min=40),
+        dict(method="stein_cv", bits=4, group=None, ncal=16, est_min=40)]),
 }
 
 
