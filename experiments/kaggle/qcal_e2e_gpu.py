@@ -4,6 +4,7 @@ quantization of every decoder linear of a dense LLM (Qwen2/Llama-style) or an Mo
 
   rtn       : round-to-nearest
   default   : GPTQ with the standard 1% damping
+  fixed     : GPTQ with a fixed relative damping run["rel"] for every matrix (baseline for cv)
   cv        : GPTQ with damping chosen per matrix by K-fold CV over calibration *sequences*
               (held-out Lemma-1 risk, weight-independent; [ChenYeh]-style unit CV)
   stein_cv  : cv damping + Stein-GPTQ shrinkage of each step's compensation (Prop. 5)
@@ -472,6 +473,8 @@ def solve(Wb, Hf, nf, job, cache_key, rel_cache, recs, name):
     H = (Hf.sum(1) / N.to(Hf.device).clamp_min(1)[:, None, None]).to(DEV1)
     if meth == "default":
         rel, src = torch.full_like(N, 1e-2), "fixed"
+    elif meth == "fixed":
+        rel, src = torch.full_like(N, float(job["rel"])), "fixed"
     elif cache_key in rel_cache:
         rel, src = rel_cache[cache_key].to(N.device), "cache"
     else:
@@ -658,7 +661,7 @@ def main():
                    peak_gb=[round(torch.cuda.max_memory_allocated(i) / 2 ** 30, 2) for i in range(NG)])
         with open(os.path.join(OUT, "results.jsonl"), "a") as f:
             f.write(json.dumps(row) + "\n")
-        tag = f"{run['method']}_b{run.get('bits')}_g{run.get('group')}_n{run.get('ncal')}"
+        tag = f"{run['method']}{run.get('rel', '')}_b{run.get('bits')}_g{run.get('group')}_n{run.get('ncal')}"
         if run.get("seed", 0):
             tag += f"_s{run['seed']}"
         if fp32:

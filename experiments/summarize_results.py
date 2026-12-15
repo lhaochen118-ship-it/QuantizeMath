@@ -256,6 +256,44 @@ def kaggle_seeds():
     print()
 
 
+def kaggle_fixed():
+    """Fixed-damping baseline vs default / CV / Stein+CV, per model, seed and configuration."""
+    K = os.path.join(R, "kaggle")
+    sets = [("OLMoE-1B-7B", ["olmoe_results.jsonl", "olmoe_seeds_results.jsonl", "olmoe_fixed_results.jsonl",
+                             "olmoe_fixed_seeds_results.jsonl"]),
+            ("Qwen2.5-7B", ["qwen7b_run1.jsonl", "qwen7b_results.jsonl", "qwen7b_4bit_results.jsonl",
+                            "qwen7b_fixed_results.jsonl"])]
+    for label, files in sets:
+        rows = [json.loads(line) for f in files if os.path.exists(os.path.join(K, f))
+                for line in open(os.path.join(K, f)) if line.strip()]
+        rows = [r for r in rows if r.get("ncal") and r.get("prec") != "fp32"]
+        if not any(r["method"] == "fixed" for r in rows):
+            continue
+        rels = sorted({r["rel"] for r in rows if r["method"] == "fixed"})
+        cols = ["default"] + [f"fixed{x:g}" for x in rels] + ["cv", "stein_cv"]
+        print(f"## E6 — {label}: fixed-damping baseline, perplexity WikiText-2 / C4 (best fixed in bold)\n")
+        print("| bits | group | seqs | seed | " + " | ".join(cols) + " | best fixed vs CV (WT2) |")
+        print("|" + "---|" * (len(cols) + 5))
+        keys = sorted({(r["bits"], r.get("group") or 0, r["ncal"], r.get("seed", 0)) for r in rows})
+        for b, g, n, sd in keys:
+            sel = {(r["method"] + (f"{r['rel']:g}" if r["method"] == "fixed" else "")): r for r in rows
+                   if (r["bits"], r.get("group") or 0, r["ncal"], r.get("seed", 0)) == (b, g, n, sd)}
+            fx = {c: sel[c]["ppl_wikitext2"] for c in cols if c.startswith("fixed") and c in sel
+                  and math.isfinite(sel[c]["ppl_wikitext2"])}
+            if not fx:
+                continue
+            best = min(fx, key=fx.get)
+            cells = []
+            for c in cols:
+                r = sel.get(c)
+                t = "–" if r is None else f"{r['ppl_wikitext2']:.3f} / {r['ppl_c4']:.3f}"
+                cells.append(f"**{t}**" if c == best else t)
+            cv = sel.get("cv")
+            dv = f"{fx[best] - cv['ppl_wikitext2']:+.3f}" if cv else "–"
+            print(f"| {b} | {g or 'per-channel'} | {n} | {sd} | " + " | ".join(cells) + f" | {dv} |")
+        print()
+
+
 if __name__ == "__main__":
     exp_a()
     scaling()
@@ -264,3 +302,4 @@ if __name__ == "__main__":
     e2e()
     kaggle()
     kaggle_seeds()
+    kaggle_fixed()

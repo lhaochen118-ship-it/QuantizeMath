@@ -4,7 +4,8 @@ max=$1; shift; t0=$(date +%s)
 while [ $(( $(date +%s)-t0 )) -lt $(( max*60 )) ]; do
   for ak in "$@"; do
     acc=${ak%%/*}
-    s=$(KAGGLE_API_TOKEN=$(cat /root/.kaggle_$acc/access_token) kaggle kernels status $ak 2>&1 | grep -o 'KernelWorkerStatus\.[A-Z_]*')
+    f=/root/.kaggle_$acc/access_token; [ -f $f ] || f=/root/.kaggle/access_token
+    s=$(KAGGLE_API_TOKEN=$(cat $f) kaggle kernels status $ak 2>&1 | grep -o 'KernelWorkerStatus\.[A-Z_]*')
     case "$s" in *RUNNING|*QUEUED) ;; *) echo "$ak $s"; exit 0;; esac
   done
   sleep 60

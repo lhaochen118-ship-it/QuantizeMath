@@ -625,7 +625,7 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 **Đang chạy (15/12/2026).** (i) GPTQ‑1% của Qwen @128 chuỗi chạy lại với tính toán fp32 theo từng lớp (fp32 toàn mô hình ~30 GB không vừa 2×T4) kèm ghi chẩn đoán từng lớp, cộng đối chứng fp16 và mốc fp32; (ii) 2 lượt 4 bit bị bỏ — **đã xong**, xem bảng trên. Thiết kế và dự đoán viết trước: `docs/HANDOFF.md` mục 5.4.
 
 ### Thực nghiệm chưa làm (khai báo trung thực)
-- Chưa có baseline damping cố định lớn (rel ∈ {0.1, 0.3, 1}) và chưa mở rộng lưới CV quá 1.0.
+- Baseline damping cố định lớn (rel ∈ {0.1, 0.3, 1, 3}) **đang chạy** (41 test case; `docs/HANDOFF.md` mục 5.6); chưa mở rộng lưới CV quá 1.0.
 - OLMoE có 3 seed calibration (chưa đủ cho khoảng tin cậy chặt); Granite CPU và Qwen chỉ có 1 seed.
 - Chưa có Llama‑3‑8B, MoE lớn (Mixtral, Qwen‑MoE), act‑order, hay phép quay Hadamard thật (Định lý 3 mới chỉ kiểm với Haar mô phỏng).
 - Chưa chạy 2 bit, và chưa so với các phương pháp ngoài họ GPTQ (AWQ, QuIP#, OmniQuant).

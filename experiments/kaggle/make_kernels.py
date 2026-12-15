@@ -53,6 +53,17 @@ JOBS = {
         dict(method="default", bits=4, group=None, ncal=16, diag=True, est_min=40),
         dict(method="stein_cv", bits=4, group=None, ncal=16, est_min=45)],
         rel_init_from={"0_16": "qwen7b_damping/damping_cv_b4_gNone_n16.json"}),
+    # baseline: fixed large damping for every matrix (does a constant match CV? see docs/HANDOFF.md 5.5).
+    # The CV grid tops out at rel 0.75, so 3.0 probes beyond it.
+    "qcal-olmoe-fixed": dict(model="allenai/OLMoE-1B-7B-0924", seqlen=2048, budget_h=11.3, single_gpu=True, runs=[
+        dict(method="fixed", rel=r, bits=b, group=g, ncal=n, est_min=12)
+        for n in (16, 128) for b, g in [(3, 128), (4, None)] for r in (0.1, 0.3, 1.0, 3.0)]),
+    "qcal-olmoe-fixed-seeds": dict(model="allenai/OLMoE-1B-7B-0924", seqlen=2048, budget_h=11.3, single_gpu=True,
+                                   runs=[dict(method="fixed", rel=r, bits=b, group=g, ncal=16, seed=sd, est_min=12)
+                                         for sd in (1, 2) for b, g in [(3, 128), (4, None)] for r in (0.1, 0.3, 1.0, 3.0)]),
+    "qcal-qwen7b-fixed": dict(model="Qwen/Qwen2.5-7B", seqlen=2048, budget_h=11.3, runs=[
+        dict(method="fixed", rel=r, bits=b, group=g, ncal=n, diag=(n == 128), est_min=45 if n == 16 else 70)
+        for b, g, n in [(3, 128, 16), (4, None, 16), (3, 128, 128)] for r in (0.1, 0.3, 1.0)]),
 }
 
 

@@ -40,11 +40,13 @@ và danh sách việc tiếp theo được xếp hạng.
 7. "Kiểm tra xem còn thiếu gì nữa ko" — lặp lại nhiều lần, kèm phàn nàn rằng mỗi lần kiểm lại đều lộ ra chỗ thiếu. Vì vậy mục 13 mô tả quy trình kiểm **cơ học** (đối chiếu số tự động, đối chiếu file, đối chiếu scratchpad) thay vì kiểm theo trí nhớ.
 8. "Chạy lại GPTQ‑1% Qwen bằng fp32 và 2 lượt 4 bit" (15/12/2026) — 4 bit đã xong; fp32 đang chạy (mục 5.4 và 6).
 
+9. (15/12/2026) "Chạy baseline damping cố định lớn trên OLMoE và Qwen" — kết quả nào đã có thì không chạy lại; kèm **bộ quy tắc làm việc mới**, ghi ở `docs/RULES.md` (hạn chế in, chỉ hiện % tiến độ, báo tích cực/tiêu cực trên bao nhiêu test case, ghi hướng mới vào repo để chạy đồng loạt, không dừng hỏi, không cảnh báo token, chỉ hỏi khi vướng môi trường hoặc cần thêm tài khoản). **Phiên sau phải đọc `docs/RULES.md` trước.**
+
 **Bảo mật (bắt buộc giữ nguyên).**
 - Người dùng đã dán vào chat một HF token và 4 cặp (tài khoản Kaggle, API token). Chúng **chưa bao giờ** được ghi vào repo.
 - Token Kaggle chỉ nằm trong container, mỗi tài khoản một file `chmod 600` (`~/.kaggle/access_token` và `/root/.kaggle_<tên>/access_token`). Container là tạm thời: một phiên mới **sẽ không có** các file này; người dùng phải cung cấp lại (khuyến nghị qua kênh an toàn, không dán vào chat).
 - HF token không được dùng (các mô hình tải ẩn danh).
-- Trước mỗi commit chạy: `grep -rIl -E "KGAT_|hf_[A-Za-z0-9]{20,}" . --exclude-dir=.git` — kết quả duy nhất được phép là chính `docs/HANDOFF.md` (vì nó chứa mẫu grep này, không chứa secret). Tên tài khoản Kaggle cũng không được ghi vào repo: kiểm bằng grep các tên đó (danh sách chỉ có trong chat, không ghi ở đây); kết quả phải rỗng.
+- Trước mỗi commit chạy: `grep -rIl -E "KGAT_|hf_[A-Za-z0-9]{20,}" . --exclude-dir=.git` — kết quả duy nhất được phép là `docs/HANDOFF.md` và `docs/RULES.md` (vì chúng chứa mẫu grep này, không chứa secret). Tên tài khoản Kaggle cũng không được ghi vào repo: kiểm bằng grep các tên đó (danh sách chỉ có trong chat, không ghi ở đây); kết quả phải rỗng.
 - Đã khuyên người dùng xoay vòng (rotate) các token và không dán secret vào chat.
 
 **Git.** Làm việc trên `claude/gptq-calibration-minimax-free-probability`. Không tạo PR trừ khi được yêu cầu. Commit kết thúc bằng các dòng attribution theo hướng dẫn của phiên.
@@ -214,6 +216,21 @@ Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_
 3. **Tỉ lệ theo $d/n$:** trung vị của rel/($d/n$) nằm trong 0.7–17 tuỳ loại ma trận và mô hình — **không có hằng số chung**, nên một quy tắc đơn giản rel = c·d/n chưa thay được CV. Với Qwen, `down_proj` (d = 18944) có rel/(d/n) ≈ 1.3–3.1, gần với các ma trận hẹp; tức `down_proj` cần damping lớn chủ yếu vì $d/n$ lớn, khớp Định lý 2/4.
 4. Ghi chú: rel của expert OLMoE tính với $n$ = số token được định tuyến tới expert đó.
 
+### 5.6 Baseline damping cố định lớn (đang chạy) — thiết kế và dự đoán viết trước
+
+Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ cần damping lớn cố định? Đã kiểm: repo chưa có lượt end‑to‑end nào với damping cố định khác 1% (E3/E4 chỉ ở mức lớp), nên phải chạy.
+- Phương pháp mới `fixed`: GPTQ với cùng một rel cho mọi ma trận (`run["rel"]`). Giá trị rel ∈ {0.1, 0.3, 1.0, 3.0} cho OLMoE (3.0 vượt trần lưới CV 0.75) và {0.1, 0.3, 1.0} cho Qwen.
+- Kernel `qcal-olmoe-fixed`: seed 0, {3 bit g128, 4 bit per‑channel} × {16, 128 chuỗi} × 4 rel = 16 lượt. So với bảng 5.2 (cùng seed, cùng tập calibration).
+- Kernel `qcal-olmoe-fixed-seeds`: seed 1, 2, 16 chuỗi, 2 mức bit × 4 rel = 16 lượt. So với bảng 5.2b.
+- Kernel `qcal-qwen7b-fixed`: {3 bit g128 @16, 4 bit per‑channel @16, 3 bit g128 @128} × 3 rel = 9 lượt; lượt @128 bật chẩn đoán (xem damping lớn có tránh được phân kỳ không).
+- Tổng: **41 test case** (cấu hình × seed × rel).
+
+**Dự đoán (viết trước):**
+1. OLMoE @16 chuỗi: fixed 1.0 ≈ CV (chênh < 1%), vì CV đã chọn trần 0.75 cho 97–98% ma trận; fixed 3.0 có thể **tốt hơn** CV (nếu tối ưu thật vượt trần) — nếu đúng thì lợi ích CV đã bị đánh giá thấp. Fixed 0.1 kém CV.
+2. OLMoE @128 chuỗi và Qwen: không có hằng số nào thắng CV ở mọi cấu hình, vì damping CV chọn khác nhau theo loại ma trận (Qwen: `down_proj` 0.75 so với q/k/v 0.0225–0.225). Hằng số tốt nhất ở mỗi cấu hình có thể gần CV (trong 1–2%).
+3. Qwen 3 bit @128: fixed ≥ 0.1 không phân kỳ (khác GPTQ‑1%).
+4. Hệ quả cho bài báo: nếu (1) và (2) đúng, thông điệp là "damping phải lớn hơn nhiều so với 1% khi n/d nhỏ (Định lý 2), và CV là cách chọn không cần dò tay; một hằng số chỉ tốt khi biết trước chế độ n/d".
+
 ## 6. Các lượt chạy còn dở (tại thời điểm viết)
 
 | Kernel | Nội dung | Nơi kết quả sẽ được lưu |
@@ -221,6 +238,9 @@ Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_
 | `qcal-qwen7b` (v2) | **ĐÃ XONG** sau 10.8 giờ: 7/9 lượt; `default` và `stein_cv` 4b per‑channel @16 bị bỏ (hết ngân sách giờ) | `experiments/results/kaggle/qwen7b_results.jsonl` (+ damping, progress log, stdout) |
 | `qcal-olmoe-seeds` | **ĐÃ XONG** (24/24 lượt, không lỗi) | `experiments/results/kaggle/olmoe_seeds_results.jsonl` |
 | `qcal-qwen7b-fp32` | **ĐANG CHẠY** (đẩy 15/12/2026): 4 lượt ở mục 5.4 | `experiments/results/kaggle/qwen7b_fp32_results.jsonl`, `qwen7b_fp32_diag/`, `qwen7b_fp32_damping/`, progress/stdout log |
+| `qcal-olmoe-fixed` | **ĐANG CHẠY** (15/12/2026): 16 lượt, mục 5.6 | `experiments/results/kaggle/olmoe_fixed_results.jsonl` (+ damping, progress, stdout) |
+| `qcal-olmoe-fixed-seeds` | **ĐANG CHẠY** (15/12/2026): 16 lượt, mục 5.6 | `experiments/results/kaggle/olmoe_fixed_seeds_results.jsonl` (+ …) |
+| `qcal-qwen7b-fixed` | **ĐANG CHẠY** (15/12/2026): 9 lượt, mục 5.6 | `experiments/results/kaggle/qwen7b_fixed_results.jsonl` (+ damping, diag, progress, stdout) |
 | `qcal-qwen7b-4bit` | **ĐÃ XONG** (15/12/2026, 2/2 lượt, không lỗi; kết quả ở mục 5.4) | `experiments/results/kaggle/qwen7b_4bit_results.jsonl`, `qwen7b_4bit_diag/`, `qwen7b_4bit_damping/`, progress/stdout log |
 
 - **Nếu phiên này kết thúc trước khi kernel xong:** kernel vẫn chạy trên Kaggle và output được giữ lại. Phiên mới cần người dùng cung cấp lại token của tài khoản đã chạy kernel đó (container mới không có token), rồi `export KAGGLE_API_TOKEN=...`, `kaggle kernels status <tài khoản>/qcal-qwen7b-fp32` (và `qcal-qwen7b-4bit`), tải output, chép vào `experiments/results/kaggle/` theo tên ở bảng trên (`results.jsonl` → `qwen7b_fp32_results.jsonl` / `qwen7b_4bit_results.jsonl`; `damping_*` → `qwen7b_fp32_damping/` …; `diag_*` → `qwen7b_fp32_diag/` …; `progress.log`, `<kernel>.log` → `*_progress.log`, `*_kernel_stdout.log`), chạy `summarize_results.py`, rồi so với dự đoán ở mục 5.4. Người dùng biết tài khoản nào chạy kernel nào.
@@ -267,6 +287,18 @@ Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_
 ---
 
 ## 8. Hướng tiếp theo (xếp theo lợi ích / chi phí)
+
+### Hàng đợi chạy đồng loạt (lần chạy tiếp theo chạy tất cả cùng lúc, không cần hỏi; theo `docs/RULES.md`)
+Thứ tự ưu tiên; mỗi mục ghi job cần thêm vào `make_kernels.py`. Bỏ mục nào đã có kết quả trong repo.
+1. **CV với lưới mở rộng** rel ∈ {…, 1, 3, 10} (thêm tham số `rels` cho job; hiện `RELS` cố định trong `qcal_e2e_gpu.py`) trên OLMoE @16 (3 seed) và Qwen @16. Lý do: 5.5 (kẹt trần).
+2. **Stein + damping cố định tốt nhất** của 5.6 (method mới `stein_fixed`) — tách phần lợi của Stein khỏi phần lợi của damping lớn.
+3. **Ablation `down_proj` của Qwen**: damping 1% cho mọi ma trận trừ `down_proj` dùng damping CV (hoặc ngược lại).
+4. **Damping theo công thức** rel = c·d/n (c ∈ {1, 3}) và rel = θ*/n (Định lý 4, θ* ước lượng từ dữ liệu): một quy tắc đóng không cần CV.
+5. **Ngân sách trung gian** 32, 64 chuỗi trên OLMoE (3 seed): vẽ lợi ích theo n.
+6. **Seed 1–2 cho Qwen @16** (CV, Stein+CV, GPTQ‑1%).
+7. **Luật căn bậc hai MoE** (Hệ quả 6) end‑to‑end: calibration cân bằng expert so với n_e ∝ √(π_e K_e).
+8. Nếu chẩn đoán fp32 xác nhận tràn fp16: thêm một lượt bf16 (chuẩn thực tế của nhiều pipeline) để biết vấn đề có xuất hiện ngoài fp16 không.
+9. Mô hình khác: Llama‑3‑8B (cần chấp nhận license trên HF — hỏi người dùng), Qwen1.5‑MoE / Mixtral (cần GPU lớn hơn; xem mục 12 về RTX PRO 6000).
 
 ### A. Thực nghiệm (rẻ, làm ngay)
 1. ~~Gộp seed OLMoE~~ **đã xong** (mục 5.2b). Việc tiếp: thêm seed (≥5) và một ngân sách trung gian (32, 64 chuỗi) để vẽ đường lợi ích theo $n$ và so với dự báo $\Theta(n^{-2})$ của Định lý 4.
@@ -326,6 +358,8 @@ Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_
 | `experiments/summarize_results.py` | Sinh `results/summary.md` |
 | `experiments/tests/tiny_pipeline_test.py` | Kiểm thử đúng đắn cho pipeline GPU |
 | `experiments/analyze_cv_damping.py`, `experiments/results/cv_damping_analysis.txt` | Phân tích damping CV đã chọn: tỉ lệ ở trần lưới, rel/(d/n), số mũ theo n (mục 5.5) |
+| `docs/RULES.md` | Quy tắc làm việc do người dùng đặt (đọc trước tiên) |
+| `experiments/kaggle/tools/progress.sh` | Một dòng thanh tiến độ % (ước lượng theo thời gian) cho các kernel đang chạy |
 | `experiments/tests/tiny_prec_test.py` | Kiểm thử chế độ fp32 / chẩn đoán / nạp damping của pipeline GPU |
 | `experiments/explorations/` | Script thăm dò ban đầu |
 | `experiments/download_data.sh`, `experiments/requirements.txt` | Tải dữ liệu/mô hình; phiên bản môi trường |
