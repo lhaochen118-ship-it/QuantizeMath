@@ -270,30 +270,24 @@ Buckets by n_e/d (calibration tokens routed to the expert / input dim).
 
 ## E6 — OLMoE-1B-7B (64 experts, top-8): perplexity WikiText-2 / C4 (2048-token windows)
 
-FP16: 7.488 / 11.808
+Unquantized: 7.488 / 11.808
 
 | bits | group | calib seqs | RTN | GPTQ rel=1% | GPTQ-CV | Stein-GPTQ-CV | mean log10 rel (CV) | frac n<d |
 |---|---|---|---|---|---|---|---|---|
-| 3 | 128 | 16 | 9.883 / 13.963 | 10.303 / 13.894 | 9.433 / 13.362 | **9.372 / 13.325** | -0.15 | 0.064 |
+| 3 | 128 | 16 | 9.883 / 13.963 | 10.303 / 13.894 | 9.433 / 13.362 | **9.372 / 13.325** | -0.15 | 0.066 |
 | 3 | 128 | 128 | 9.883 / 13.963 | 9.239 / 13.256 | 9.205 / 13.208 | **9.137 / 13.203** | -0.46 | 0.000 |
 | 4 | per-channel | 16 | 8.426 / 12.718 | 8.542 / 12.612 | 8.306 / 12.509 | **8.296 / 12.499** | -0.15 | 0.066 |
 | 4 | per-channel | 128 | 8.426 / 12.718 | 8.278 / 12.478 | 8.235 / 12.454 | **8.235 / 12.466** | -0.46 | 0.000 |
 
-## E6 — Qwen2.5-7B (dense): perplexity WikiText-2 / C4 (2048-token windows)
+## E6 — Qwen2.5-7B (dense), fp16 compute, seed 0, all kernels merged: perplexity WikiText-2 / C4 (2048-token windows)
+
+Unquantized: 6.833 / 11.881
 
 | bits | group | calib seqs | RTN | GPTQ rel=1% | GPTQ-CV | Stein-GPTQ-CV | mean log10 rel (CV) | frac n<d |
 |---|---|---|---|---|---|---|---|---|
-| 3 | 128 | 16 | – | – | 8.314 / 13.381 | **8.189 / 13.327** | -0.74 | 0.000 |
-| 3 | 128 | 128 | – | **nan / nan** | 8.052 / 13.183 | 8.071 / 13.194 | -1.26 | 0.857 |
+| 3 | 128 | 16 | 11.971 / 18.343 | 8.940 / 14.022 | 8.314 / 13.381 | **8.189 / 13.327** | -0.74 | 0.000 |
+| 3 | 128 | 128 | 11.971 / 18.343 | nan / nan | **8.052 / 13.183** | 8.071 / 13.194 | -1.26 | 0.000 |
 | 4 | per-channel | 16 | 9.122 / 15.294 | – | **7.718 / 12.844** | – | -0.74 | 0.000 |
-
-## E6 — Qwen2.5-7B (dense), first partial run: perplexity WikiText-2 / C4 (2048-token windows)
-
-FP16: 6.833 / 11.881
-
-| bits | group | calib seqs | RTN | GPTQ rel=1% | GPTQ-CV | Stein-GPTQ-CV | mean log10 rel (CV) | frac n<d |
-|---|---|---|---|---|---|---|---|---|
-| 3 | 128 | 16 | 11.971 / 18.343 | **8.940 / 14.022** | – | – | – | 0.000 |
 
 ## E6 — OLMoE-1B-7B across calibration seeds: mean ± sd (number of seeds)
 

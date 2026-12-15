@@ -40,7 +40,31 @@ JOBS = {
     "qcal-olmoe-seeds": dict(model="allenai/OLMoE-1B-7B-0924", seqlen=2048, budget_h=11.3, single_gpu=True, runs=[
         dict(method=m, bits=b, group=g, ncal=n, seed=sd, est_min=40)
         for sd in (1, 2) for n in (16, 128) for b, g in [(3, 128), (4, None)] for m in ("cv", "default", "stein_cv")]),
+    # follow-ups to qcal-qwen7b (results/kaggle/qwen7b_results.jsonl):
+    # (1) GPTQ-1% at 128 sequences diverged (NaN) in fp16: rerun with fp32 compute + diagnostics,
+    #     the same run in fp16 with diagnostics (where does the overflow start?), and the fp32 FP baseline.
+    "qcal-qwen7b-fp32": dict(model="Qwen/Qwen2.5-7B", seqlen=2048, budget_h=11.3, runs=[
+        dict(method="default", bits=3, group=128, ncal=128, prec="fp32", diag=True, est_min=90),
+        dict(method="default", bits=3, group=128, ncal=128, diag=True, est_min=60),
+        dict(method="fp", prec="fp32", est_min=40),
+        dict(method="default", bits=3, group=128, ncal=16, prec="fp32", diag=True, est_min=60)]),
+    # (2) the two 4-bit runs skipped for lack of time; stein_cv reuses the CV damping of the first kernel.
+    "qcal-qwen7b-4bit": dict(model="Qwen/Qwen2.5-7B", seqlen=2048, budget_h=11.3, runs=[
+        dict(method="default", bits=4, group=None, ncal=16, diag=True, est_min=40),
+        dict(method="stein_cv", bits=4, group=None, ncal=16, est_min=45)],
+        rel_init_from={"0_16": "qwen7b_damping/damping_cv_b4_gNone_n16.json"}),
 }
+
+
+def resolve(job):
+    """Turn rel_init_from (paths under experiments/results/kaggle) into an inline rel_init dict."""
+    job = dict(job)
+    src = job.pop("rel_init_from", None)
+    if src:
+        base = os.path.join(HERE, "..", "results", "kaggle")
+        job["rel_init"] = {k: {r["m"]: r["rel"] for r in json.load(open(os.path.join(base, f)))}
+                           for k, f in src.items()}
+    return job
 
 
 def main(out, user, only=None):
@@ -48,6 +72,7 @@ def main(out, user, only=None):
     for name, job in JOBS.items():
         if only and name not in only:
             continue
+        job = resolve(job)
         d = os.path.join(out, name)
         os.makedirs(d, exist_ok=True)
         code = src.replace("JOB = None  # replaced by make_kernels.py", "JOB = json.loads(" + repr(json.dumps(job)) + ")")

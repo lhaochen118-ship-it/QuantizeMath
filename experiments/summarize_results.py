@@ -175,25 +175,27 @@ def e2e():
     print()
 
 
-KAGGLE_MODELS = [("olmoe_results.jsonl", "OLMoE-1B-7B (64 experts, top-8)"),
-                 ("qwen7b_results.jsonl", "Qwen2.5-7B (dense)"),
-                 ("qwen7b_run1.jsonl", "Qwen2.5-7B (dense), first partial run")]
+QWEN_FILES = ["qwen7b_run1.jsonl", "qwen7b_results.jsonl", "qwen7b_4bit_results.jsonl", "qwen7b_fp32_results.jsonl"]
+# (files, label, keep(row)); Qwen runs from all kernels are merged, fp32-compute reruns shown separately
+KAGGLE_MODELS = [(["olmoe_results.jsonl"], "OLMoE-1B-7B (64 experts, top-8)", lambda r: True),
+                 (QWEN_FILES, "Qwen2.5-7B (dense), fp16 compute, seed 0, all kernels merged",
+                  lambda r: r.get("prec") != "fp32"),
+                 (QWEN_FILES, "Qwen2.5-7B (dense), fp32 compute (diagnostic reruns)",
+                  lambda r: r.get("prec") == "fp32")]
 
 
 def kaggle():
     """E6: GPU end-to-end runs (Kaggle T4). Calibration = C4 train, 2048-token sequences."""
-    for fname, label in KAGGLE_MODELS:
-        p = os.path.join(R, "kaggle", fname)
-        if not os.path.exists(p):
-            continue
-        rows = [json.loads(line) for line in open(p) if line.strip()]
-        rows = [r for r in rows if r.get("ppl_wikitext2") is not None]
+    for fnames, label, keep in KAGGLE_MODELS:
+        ps = [os.path.join(R, "kaggle", f) for f in fnames]
+        rows = [json.loads(line) for p in ps if os.path.exists(p) for line in open(p) if line.strip()]
+        rows = [r for r in rows if r.get("ppl_wikitext2") is not None and keep(r)]
         if not rows:
             continue
         fp = next((r for r in rows if r["method"] == "fp"), None)
         print(f"## E6 — {label}: perplexity WikiText-2 / C4 (2048-token windows)\n")
         if fp:
-            print(f"FP16: {fp['ppl_wikitext2']:.3f} / {fp['ppl_c4']:.3f}\n")
+            print(f"Unquantized: {fp['ppl_wikitext2']:.3f} / {fp['ppl_c4']:.3f}\n")
         print("| bits | group | calib seqs | RTN | GPTQ rel=1% | GPTQ-CV | Stein-GPTQ-CV | mean log10 rel (CV) | frac n<d |")
         print("|---|---|---|---|---|---|---|---|---|")
         cfgs = sorted({(r["bits"], r.get("group") or 0) for r in rows if r["method"] != "fp"})
@@ -206,17 +208,19 @@ def kaggle():
                 for m in ("default", "cv", "stein_cv"):
                     r = next((r for r in sel if r["method"] == m and r.get("ncal") == n), None)
                     cell[m] = r
-                vals = {m: (r["ppl_wikitext2"] if r else math.inf) for m, r in cell.items()}
+                vals = {m: (r["ppl_wikitext2"] if r and math.isfinite(r["ppl_wikitext2"]) else math.inf)
+                        for m, r in cell.items()}
                 best = min(vals, key=vals.get)
                 def f(m):
                     r = cell[m]
                     if r is None:
                         return "–"
                     t = f"{r['ppl_wikitext2']:.3f} / {r['ppl_c4']:.3f}"
-                    return f"**{t}**" if m == best else t
+                    return f"**{t}**" if m == best and math.isfinite(vals[m]) else t
                 cv = cell["cv"] or cell["stein_cv"]
                 lr = f"{cv['mean_log10_rel']:.2f}" if cv and cv.get("mean_log10_rel") is not None else "–"
-                fr = next((f"{r['frac_n_lt_d']:.3f}" for r in cell.values() if r and r.get("frac_n_lt_d") is not None), "–")
+                fr = next((f"{r['frac_n_lt_d']:.3f}" for r in (cell["cv"], cell["stein_cv"], cell["default"])
+                           if r and r.get("frac_n_lt_d") is not None), "–")
                 print(f"| {b} | {g or 'per-channel'} | {n} | {rts} | {f('default')} | {f('cv')} | {f('stein_cv')} | {lr} | {fr} |")
         print()
 

@@ -172,9 +172,24 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 - **Kết quả bất ngờ: GPTQ‑1% với 128 chuỗi phân kỳ.** Sau khi lượng tử hoá lớp 0–3, mọi activation vào lớp 4 không hữu hạn (log: `layer 4..27: dropped 1048576 non-finite activation rows`), perplexity NaN. Với 16 chuỗi thì không. CV/Stein+CV cùng 128 chuỗi ổn. Đây gần như chắc là nguyên nhân của lỗi `cholesky failed` ở lượt Qwen đầu tiên; bản sửa "bỏ hàng không hữu hạn" chỉ tránh crash. **Giả thuyết (chưa kiểm):** tràn fp16 ở các kênh activation cực lớn của Qwen2.5 khi trọng số lượng tử hoá với damping nhỏ. Việc cần làm: chạy lại lượt này với forward fp32 hoặc bf16, ghi $\max|W_q|$ và $\max|$activation$|$ từng lớp; nếu phân kỳ do fp16 thì đây là lập luận *thực tiễn* cho damping lớn (ổn định số), khác với lập luận thống kê của Định lý 2. Không được viết là "GPTQ‑1% luôn phân kỳ".
 - Stein so với CV: thắng ở 16 chuỗi, thua nhẹ ở 128 chuỗi (8.071 so với 8.052) — cùng mẫu hình với OLMoE.
 - Thời gian lượng tử hoá: CV lần đầu 165 phút (16 chuỗi) và 203 phút (128 chuỗi), so với 13 phút cho GPTQ‑1%; Stein+CV dùng damping lưu đệm: 21 và 61 phút. Đây là điểm yếu thực tế cần nêu trong bài (hoặc thay CV bằng công thức $\delta^\star\approx\theta^\star/n$ của Định lý 4).
-- Dữ liệu: `experiments/results/kaggle/qwen7b_results.jsonl` (lượt 2), `qwen7b_run1.jsonl` (FP16, RTN 3 bit, GPTQ‑1% 16 chuỗi), `qwen7b_damping/`, `qwen7b_progress.log`, `qwen7b_kernel_stdout.log`. Cột "frac n<d" = 0.857 trong `summary.md` cho lượt phân kỳ là do $n=0$ sau khi bỏ hàng.
+- Dữ liệu: `experiments/results/kaggle/qwen7b_results.jsonl` (lượt 2), `qwen7b_run1.jsonl` (FP16, RTN 3 bit, GPTQ‑1% 16 chuỗi), `qwen7b_damping/`, `qwen7b_progress.log`, `qwen7b_kernel_stdout.log`. `frac_n_lt_d` = 0.857 của lượt phân kỳ trong JSON là do $n=0$ sau khi bỏ hàng (`summary.md` nay lấy cột này từ lượt CV).
 
 ---
+
+### 5.4 Lượt chạy tiếp theo cho Qwen: chẩn đoán phân kỳ (fp32) và 2 lượt 4 bit — dự đoán ghi **trước** khi có kết quả
+
+Người dùng yêu cầu chạy lại GPTQ‑1% của Qwen bằng fp32 và chạy 2 lượt 4 bit bị bỏ. Thiết kế:
+- **fp32 toàn mô hình không khả thi**: Qwen2.5‑7B ở fp32 ≈ 30 GB, lớn hơn 2×T4 (2×14.6 GB) và gần bằng RAM máy chủ Kaggle. Vì vậy chế độ `prec="fp32"` giữ trọng số trên RAM ở 16 bit nhưng **mọi phép tính trên GPU ở fp32**: từng lớp, embedding, norm cuối và `lm_head` được ép kiểu sang fp32 khi đưa lên GPU (cả lúc thu thống kê lẫn lúc đo perplexity). Ép fp16→fp32 không mất thông tin.
+- Lớp **đã lượng tử hoá** được lưu trên RAM ở **bf16** (cùng dải số với fp32, nên trọng số lớn không thể thành inf). Sai số làm tròn bf16 (~0.2% tương đối) nhỏ hơn nhiều so với bước lượng tử 3 bit, nhưng đây vẫn là một khác biệt cần ghi nhận khi so với lượt fp16.
+- `diag=true` ghi `diag_<tag>.json`: với từng ma trận, max|W|, max|Q|, số phần tử Q không hữu hạn và số phần tử vượt dải fp16 (65504); với từng lớp, max|activation| (trên phần tử hữu hạn) và số hàng activation không hữu hạn sau lớp đó. Progress log in một dòng `diag layer i` cho mỗi lớp.
+- Kernel `qcal-qwen7b-fp32`, theo thứ tự: (1) GPTQ‑1%, 3 bit g128, 128 chuỗi, **fp32** + chẩn đoán; (2) cùng lượt đó ở **fp16** + chẩn đoán (để biết tràn bắt đầu ở đâu); (3) mô hình gốc đo bằng fp32 (mốc so sánh); (4) GPTQ‑1%, 3 bit g128, 16 chuỗi, fp32 + chẩn đoán (đối chứng với 8.940 ở fp16).
+- Kernel `qcal-qwen7b-4bit`: GPTQ‑1% 4 bit per‑channel @16 (có chẩn đoán) và Stein+CV 4 bit @16. Stein+CV dùng lại **đúng** damping CV của kernel trước (`rel_init` nạp từ `qwen7b_damping/damping_cv_b4_gNone_n16.json`) để khỏi tính lại CV (~150 phút) và để so sánh nhất quán với ô CV 7.718.
+
+**Dự đoán (viết trước khi có kết quả, để kiểm trung thực):**
+1. Nếu nguyên nhân là tràn số fp16 (giả thuyết chính), lượt (1) fp32 cho perplexity **hữu hạn**, có lẽ trong khoảng 8.0–8.6 trên WikiText‑2 (gần CV 8.052, có thể kém hơn một chút), và lượt (2) fp16 cho thấy max|activation| hoặc max|Q| vượt 65504 ở khoảng lớp 3.
+2. Nếu lượt (1) fp32 **cũng** phân kỳ hoặc cho perplexity rất lớn (> 20), thì nguyên nhân là thuật toán: GPTQ với damping 1% làm trọng số bùng nổ (max|Q| ≫ max|W|), không phải do định dạng số. Khi đó đây là bằng chứng thực nghiệm trực tiếp cho Định lý 2 (damping nhỏ = rủi ro lớn) chứ không chỉ là vấn đề ổn định số.
+3. Lượt (4) fp32 @16 chuỗi cho kết quả gần 8.940 (sai khác < 1%); nếu lệch nhiều, mọi so sánh fp16 trước đây cần xem lại.
+4. 4 bit @16: GPTQ‑1% nằm giữa RTN 9.122 và CV 7.718, khoảng 7.9–8.2; Stein+CV ≤ CV (khoảng 7.65–7.72).
 
 ## 6. Các lượt chạy còn dở (tại thời điểm viết)
 
@@ -182,9 +197,11 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 |---|---|---|
 | `qcal-qwen7b` (v2) | **ĐÃ XONG** sau 10.8 giờ: 7/9 lượt; `default` và `stein_cv` 4b per‑channel @16 bị bỏ (hết ngân sách giờ) | `experiments/results/kaggle/qwen7b_results.jsonl` (+ damping, progress log, stdout) |
 | `qcal-olmoe-seeds` | **ĐÃ XONG** (24/24 lượt, không lỗi) | `experiments/results/kaggle/olmoe_seeds_results.jsonl` |
+| `qcal-qwen7b-fp32` | **ĐANG CHẠY** (đẩy 15/12/2026): 4 lượt ở mục 5.4 | `experiments/results/kaggle/qwen7b_fp32_results.jsonl`, `qwen7b_fp32_diag/`, `qwen7b_fp32_damping/`, progress/stdout log |
+| `qcal-qwen7b-4bit` | **ĐANG CHẠY** (đẩy 15/12/2026): 2 lượt 4 bit ở mục 5.4 | `experiments/results/kaggle/qwen7b_4bit_results.jsonl`, `qwen7b_4bit_diag/`, `qwen7b_4bit_damping/`, progress/stdout log |
 
 - Lấy kết quả: `kaggle kernels output <tài khoản>/<kernel> -p DIR` (chỉ hoạt động sau khi kernel kết thúc; trong lúc chạy không lấy được log hay file).
-- `summarize_results.py` tự nhận `qwen7b_results.jsonl` và `olmoe_seeds_results.jsonl`; hàm `kaggle_seeds()` in trung bình ± độ lệch chuẩn qua seed 0–2 và hiệu ghép cặp (1% − Stein+CV) theo từng seed (đã thử với dữ liệu giả).
+- `summarize_results.py` gộp mọi file Qwen (`qwen7b_run1`, `qwen7b_results`, `qwen7b_4bit_results`, `qwen7b_fp32_results`) thành một bảng fp16 và một bảng fp32 riêng; NaN không bao giờ được in đậm là "tốt nhất". Nó cũng tự nhận `olmoe_seeds_results.jsonl`; hàm `kaggle_seeds()` in trung bình ± độ lệch chuẩn qua seed 0–2 và hiệu ghép cặp (1% − Stein+CV) theo từng seed (đã thử với dữ liệu giả).
 - Ngân sách thời gian trong code là 11.3 giờ; lượt nào không kịp sẽ được ghi `SKIP (time budget)` vào progress log.
 
 ---
@@ -217,6 +234,7 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 
 ### 7.4 Kiểm thử
 - `experiments/tests/tiny_pipeline_test.py`: GPTQ batched khớp bản tham chiếu tới 2.7e‑7 (per‑channel) và 7.3e‑7 (g128); `lemma1_risk` khớp công thức tường minh (tỉ số 1.0); chạy toàn pipeline trên cấu hình Qwen2/OLMoE tí hon.
+- `experiments/tests/tiny_prec_test.py`: kiểm chế độ `prec="fp32"`, `diag` và `rel_init` trên Qwen2 tí hon (CPU): lớp đã lượng tử hoá được lưu bf16, mô hình gốc giữ fp16; perplexity fp16 và fp32 lệch < 2% (514.27/514.27 và 512.17/512.11); damping nạp sẵn được dùng (`src="cache"`) và cho perplexity trùng hệt lượt CV. Đạt. `tiny_pipeline_test.py` vẫn đạt sau thay đổi.
 - `experiments/explorations/t1.py`…`t8.py`: các script thăm dò ban đầu cho Bổ đề 1, Định lý 1–4, minimax, Stein (đã được hợp nhất vào `experiments/synthetic_checks.py`; giữ lại để truy vết).
 
 ---
@@ -253,6 +271,8 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 3. Ở 128 chuỗi, lợi ích có ý nghĩa thống kê không (chờ seed)?
 4. Hằng số $\theta^\star$ lệch 2–4×: lỗi của lý thuyết hay của giả thiết i.i.d.?
 5. Có nên đổi trọng tâm bài sang "khi nào GPTQ thua RTN" (Định lý 2 + E6) vì đây là thông điệp thực hành rõ nhất?
+6. Lượt GPTQ‑1% phân kỳ của Qwen (128 chuỗi) là vấn đề số học (fp16) hay thuật toán? Câu trả lời quyết định có được dùng nó làm luận cứ cho damping lớn hay không (mục 5.4).
+7. Lợi ích trên Qwen lớn hơn OLMoE mặc dù dense có $n/d$ lớn hơn: có phải vì `down_proj` rộng ($d=18944$) hay vì kênh activation cực lớn của Qwen2.5? Cần ablation.
 
 ---
 
@@ -276,6 +296,7 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 | `experiments/results/kaggle/` | Kết quả GPU, log, damping; `failed_runs/` = log các lượt lỗi |
 | `experiments/summarize_results.py` | Sinh `results/summary.md` |
 | `experiments/tests/tiny_pipeline_test.py` | Kiểm thử đúng đắn cho pipeline GPU |
+| `experiments/tests/tiny_prec_test.py` | Kiểm thử chế độ fp32 / chẩn đoán / nạp damping của pipeline GPU |
 | `experiments/explorations/` | Script thăm dò ban đầu |
 | `experiments/download_data.sh`, `experiments/requirements.txt` | Tải dữ liệu/mô hình; phiên bản môi trường |
 | `experiments/kaggle/smoke_test.py` | Kernel thăm dò môi trường Kaggle |

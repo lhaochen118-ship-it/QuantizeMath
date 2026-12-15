@@ -16,6 +16,16 @@ The damping chosen by CV depends only on the calibration activations, not on the
 the bit width, so it is computed in the first cv job for a given calibration budget and reused
 by later jobs with the same budget (logged as rel_source="cache").
 
+Precision: by default the model is stored and run in fp16. A run with prec="fp32" keeps the
+model on the host in 16 bits but casts each decoder layer (and embeddings, final norm, lm_head)
+to fp32 on the GPU for every forward pass; quantized layers are then stored on the host in bf16
+(fp32 range, so large quantized weights cannot overflow to inf). A full fp32 copy of a 7B model
+(~30 GB) does not fit on 2x T4 or in the Kaggle host RAM, hence this layer-wise scheme.
+A run with diag=true writes diag_<tag>.json: per matrix max|W|, max|Q| and the number of
+quantized entries that are non-finite or exceed the fp16 range; per layer the max |activation|
+over finite entries and the number of non-finite activation rows after the layer.
+job["rel_init"] = {"seed_ncal": {matrix: rel}} preloads CV damping from an earlier kernel.
+
 Configuration: the JOB dict below (filled in by make_kernels.py), or --job JSON on the CLI.
 """
 import gc
@@ -49,6 +59,9 @@ def mv(t, dev, dtype=None):
     if t.device != dev and t.device.type == "cuda" and dev.type == "cuda":
         t = t.cpu()
     return t.to(dev, dtype) if dtype is not None else t.to(dev)
+DT = None   # compute dtype on GPU: None = keep fp16 storage dtype, torch.float32 for prec="fp32"
+QSTORE = torch.float16  # host storage dtype of quantized layers
+FP16_MAX = 65504.0
 K = 4      # CV folds (by calibration sequence)
 BS = 4     # sequences per forward batch
 
@@ -103,11 +116,11 @@ def load_model(path):
                                              attn_implementation="sdpa")
     m.config.use_cache = False
     m.eval()
-    m.model.embed_tokens.to(DEV0)
+    m.model.embed_tokens.to(DEV0) if DT is None else m.model.embed_tokens.to(DEV0, DT)
     if getattr(m.model, "rotary_emb", None) is not None:
         m.model.rotary_emb.to(DEV0)
-    m.model.norm.to(DEV0)
-    m.lm_head.to(DEV0)
+    m.model.norm.to(DEV0) if DT is None else m.model.norm.to(DEV0, DT)
+    m.lm_head.to(DEV0) if DT is None else m.lm_head.to(DEV0, DT)
     return m
 
 
@@ -181,7 +194,7 @@ class Experts:
         return w if w.shape[1] == self.H else w.transpose(1, 2)
 
     def set_gate_up(self, W):
-        W = W.to(torch.float16)
+        W = W.to(QSTORE if DT is None else DT)
         if self.list:
             for e, m in enumerate(self.ex):
                 m.gate_proj.weight.data.copy_(W[e, : self.I])
@@ -191,7 +204,7 @@ class Experts:
             w.data.copy_(W if w.shape[1] == 2 * self.I else W.transpose(1, 2))
 
     def set_down(self, W):
-        W = W.to(torch.float16)
+        W = W.to(QSTORE if DT is None else DT)
         if self.list:
             for e, m in enumerate(self.ex):
                 m.down_proj.weight.data.copy_(W[e])
@@ -477,17 +490,39 @@ def solve(Wb, Hf, nf, job, cache_key, rel_cache, recs, name):
     return Q
 
 
-def quantize_layer(li, layer, acc, cfg, job, rel_cache, recs):
+def gpu(layer):
+    """Move a decoder layer to DEV0 in the compute dtype; returns its host dtype."""
+    d0 = next(layer.parameters()).dtype
+    layer.to(DEV0) if DT is None else layer.to(DEV0, DT)
+    return d0
+
+
+def act_stats(hs):
+    """(max |x| over finite entries, number of rows with a non-finite entry), batch by batch."""
+    amax, bad = 0.0, 0
+    for i in range(0, hs.shape[0], BS):
+        x = hs[i:i + BS].float()
+        fin = torch.isfinite(x)
+        bad += int((~fin.all(-1)).sum())
+        if fin.any():
+            amax = max(amax, float(x[fin].abs().max()))
+    return amax, bad
+
+
+def quantize_layer(li, layer, acc, cfg, job, rel_cache, recs, diag=None):
     for key, lins in dense_groups(layer):
         W = mv(torch.cat([l.weight for l in lins]), DEV1)[None]
         if job["method"] == "rtn":
             Q = rtn(W, job["bits"], job.get("group"))
         else:
             Q = solve(W, acc.H[key][None], acc.n[key][None], job, f"{li}:{key}", rel_cache, recs, f"{li}:{key}")
+        if diag is not None:
+            diag.append(dict(m=f"{li}:{key}", wmax=float(W.abs().max()), qmax=float(Q.nan_to_num(0, 0, 0).abs().max()),
+                             q_nonfinite=int((~torch.isfinite(Q)).sum()), q_over_fp16=int((Q.abs() > FP16_MAX).sum())))
         r0 = 0
         for l in lins:
             r1 = r0 + l.weight.shape[0]
-            l.weight.data.copy_(mv(Q[0, r0:r1], l.weight.device, torch.float16))
+            l.weight.data.copy_(mv(Q[0, r0:r1], l.weight.device, l.weight.dtype))
             r0 = r1
         del W, Q
         if acc is not None:
@@ -512,27 +547,36 @@ def quantize_layer(li, layer, acc, cfg, job, rel_cache, recs):
     torch.cuda.empty_cache()
 
 
-def run_quant(model, cal, job, rel_cache):
+def run_quant(model, cal, job, rel_cache, diag=None):
     cfg, recs = model.config, []
     layers = model.model.layers
     if job["method"] == "rtn":
         for li, layer in enumerate(layers):
-            layer.to(DEV0)
-            quantize_layer(li, layer, None, cfg, job, rel_cache, recs)
-            layer.to("cpu")
+            gpu(layer)
+            quantize_layer(li, layer, None, cfg, job, rel_cache, recs, diag)
+            layer.to("cpu", QSTORE)
         return recs
     # order sequences so that consecutive blocks of len/K form the K folds
     hs, kw = embed(model, cal)
+    if diag is not None:
+        a, b = act_stats(hs)
+        diag.append(dict(m="embed:out", amax=a, nonfinite_rows=b))
     for li, layer in enumerate(layers):
-        layer.to(DEV0)
+        gpu(layer)
         acc = collect(layer, hs, kw, cfg)
         if acc.bad:
             log(f"layer {li}: dropped {acc.bad} non-finite activation rows from statistics")
-        quantize_layer(li, layer, acc, cfg, job, rel_cache, recs)
+        quantize_layer(li, layer, acc, cfg, job, rel_cache, recs, diag)
         del acc
         torch.cuda.empty_cache()
         hs = layer_fwd(layer, hs, kw)
-        layer.to("cpu")
+        if diag is not None:
+            a, b = act_stats(hs)
+            diag.append(dict(m=f"{li}:out", amax=a, nonfinite_rows=b))
+            q = [r for r in diag if r["m"].startswith(f"{li}:") and "qmax" in r]
+            log(f"diag layer {li}: act max {a:.4g}, non-finite rows {b}, max|Q| {max(r['qmax'] for r in q):.4g}, "
+                f"Q>fp16 {sum(r['q_over_fp16'] for r in q)}")
+        layer.to("cpu", QSTORE)
     del hs
     torch.cuda.empty_cache()
     return recs
@@ -544,9 +588,9 @@ def ppl(model, ids, chunk=64):
         x = ids[c0:c0 + chunk]
         hs, kw = embed(model, x)
         for layer in model.model.layers:
-            layer.to(DEV0)
+            d0 = gpu(layer)
             hs = layer_fwd(layer, hs, kw)
-            layer.to("cpu")
+            layer.to("cpu", d0)
         for i in range(hs.shape[0]):
             logits = model.lm_head(model.model.norm(hs[i:i + 1]))[0].float()
             nll += F.cross_entropy(logits[:-1], x[i, 1:].to(DEV0), reduction="sum").item()
@@ -577,6 +621,11 @@ def main():
         cal_sets[sd] = calib_c4(tok, ncal_max, seqlen, seed=sd)
     log("data ready", {k: tuple(v.shape) for k, v in evs.items()}, "cal seeds", sorted(cal_sets))
     rel_caches = {}
+    for k, v in job.get("rel_init", {}).items():  # damping chosen by CV in an earlier kernel
+        sd, n = (int(x) for x in k.split("_"))
+        rel_caches[(sd, n)] = {m: torch.tensor([r]) for m, r in v.items()}
+        log("preloaded CV damping", k, len(v), "matrices")
+    global DT, QSTORE
     budget = job.get("budget_h", 11.0) * 3600
     for run in job["runs"]:
         est = run.get("est_min", 30) * 60
@@ -584,13 +633,15 @@ def main():
             log("SKIP (time budget)", run)
             continue
         t = time.time()
+        fp32 = run.get("prec") == "fp32"
+        DT, QSTORE = (torch.float32, torch.bfloat16) if fp32 else (None, torch.float16)
         model = load_model(path)
-        recs = []
+        recs, diag = [], ([] if run.get("diag") else None)
         if run["method"] != "fp":
             cal = cal_sets[run.get("seed", 0)][: run["ncal"]] if run["method"] != "rtn" else None
             rc = rel_caches.setdefault((run.get("seed", 0), run.get("ncal")), {})
             try:
-                recs = run_quant(model, cal, run, rc)
+                recs = run_quant(model, cal, run, rc, diag)
             except torch.cuda.OutOfMemoryError as e:  # noqa: PERF203
                 log("OOM", run, repr(e)[:200])
                 del model
@@ -610,8 +661,13 @@ def main():
         tag = f"{run['method']}_b{run.get('bits')}_g{run.get('group')}_n{run.get('ncal')}"
         if run.get("seed", 0):
             tag += f"_s{run['seed']}"
+        if fp32:
+            tag += "_fp32"
         with open(os.path.join(OUT, f"damping_{tag}.json"), "w") as f:
             json.dump(recs, f)
+        if diag is not None:
+            with open(os.path.join(OUT, f"diag_{tag}.json"), "w") as f:
+                json.dump(diag, f)
         log("DONE", tag, {k: round(v, 3) for k, v in res.items()}, f"{row['total_min']:.1f} min")
         del model
         gc.collect()
