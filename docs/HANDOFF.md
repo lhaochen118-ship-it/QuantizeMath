@@ -38,7 +38,7 @@ và danh sách việc tiếp theo được xếp hạng.
 5. Đưa mọi kết quả lên repo; chạy xong thì cập nhật và báo.
 6. (Yêu cầu dẫn tới tài liệu này) Đưa **tất cả** hypothesis, suy luận, hướng phát triển, công việc tiếp theo, findings, experiments lên repo để một phiên khác đọc, đánh giá và đề xuất hướng tiếp theo.
 7. "Kiểm tra xem còn thiếu gì nữa ko" — lặp lại nhiều lần, kèm phàn nàn rằng mỗi lần kiểm lại đều lộ ra chỗ thiếu. Vì vậy mục 13 mô tả quy trình kiểm **cơ học** (đối chiếu số tự động, đối chiếu file, đối chiếu scratchpad) thay vì kiểm theo trí nhớ.
-8. "Chạy lại GPTQ‑1% Qwen bằng fp32 và 2 lượt 4 bit" (15/12/2026) — đang chạy, mục 5.4 và 6.
+8. "Chạy lại GPTQ‑1% Qwen bằng fp32 và 2 lượt 4 bit" (15/12/2026) — 4 bit đã xong; fp32 đang chạy (mục 5.4 và 6).
 
 **Bảo mật (bắt buộc giữ nguyên).**
 - Người dùng đã dán vào chat một HF token và 4 cặp (tài khoản Kaggle, API token). Chúng **chưa bao giờ** được ghi vào repo.
@@ -60,12 +60,12 @@ và danh sách việc tiếp theo được xếp hạng.
 | Định lý 2: minimax/equalizer, rủi ro ∞ khi $n\le d$ | chứng minh đầy đủ | S7 | gián tiếp: E2b, E5a, E6 | mới; thông điệp "damping là cược Bayes" |
 | Định lý 3 + Hệ quả 3.2: profile S‑transform, trần $\ln(1/(1-c))/(c(1-c/2))$ | chứng minh dưới Haar | S3 | E2: q_proj 1.83–1.94 so với trần 1.85 tại $n=2d$; down vượt trần | mới trong ứng dụng; Hadamard thật chưa kiểm |
 | Định lý 4: damping tối ưu $\delta^\star\approx\theta^\star/n$ | (a)–(c) chứng minh; **(d) phác thảo** | S6: tỉ số 1.29→1.05→1.01 | E3: độ dốc −0.79…−0.87 (bác bỏ −1/3); **hằng số lệch 2–4×** | cần chứng minh đầy đủ (d) |
-| Mệnh đề 5: Stein‑GPTQ trội có điều kiện | chứng minh đầy đủ | S8: 20/20 | E4: 24/24 ô; Stein+CV tốt nhất 23/24; E6 OLMoE: tốt nhất 4/4 ở seed 0 (WikiText‑2), Stein ≤ CV 11/12 (WT2) và 8/12 (C4) qua 3 seed; E6 Qwen: Stein < CV ở 16 chuỗi, > CV ở 128 chuỗi | mới; lợi ích so với CV nhỏ và không ổn định khi $n$ lớn |
+| Mệnh đề 5: Stein‑GPTQ trội có điều kiện | chứng minh đầy đủ | S8: 20/20 | E4: 24/24 ô; Stein+CV tốt nhất 23/24; E6 OLMoE: tốt nhất 4/4 ở seed 0 (WikiText‑2), Stein ≤ CV 11/12 (WT2) và 8/12 (C4) qua 3 seed; E6 Qwen: Stein < CV ở 3 bit/16 chuỗi (cả hai tập) và 4 bit/16 chuỗi (chỉ WikiText‑2), > CV ở 3 bit/128 chuỗi | mới; lợi ích so với CV nhỏ và không ổn định khi $n$ lớn |
 | Conjecture 1: Stein trội vô điều kiện | **mở** | S8 | – | đóng góp thống kê tiềm năng lớn nhất |
 | Hệ quả 6: MoE starvation, luật căn bậc hai $n_e\propto\sqrt{\pi_eK_e}$ | chứng minh từ Đl 1–2 | – | E5a mức lớp: đạt; **luật căn bậc hai chưa kiểm end‑to‑end** | |
 | End‑to‑end OLMoE‑1B‑7B (GPU) | – | – | **tích cực, vững qua 3 seed** ở 16 chuỗi; nhỏ ở 128 chuỗi 3 bit; **không có** ở 128 chuỗi 4 bit | 3 seed |
 | End‑to‑end Granite (CPU) | – | – | tích cực ở 8 chuỗi; **âm ở 64 chuỗi, 3 bit** | xem mục 5 |
-| End‑to‑end Qwen2.5‑7B (GPU) | – | – | **tích cực (1 seed)**: 16 chuỗi 3 bit, Stein+CV thu hẹp 36% khoảng cách; 128 chuỗi: **GPTQ‑1% phân kỳ (NaN)**, CV ổn; 2 lượt 4 bit bị bỏ | xem mục 5.3 |
+| End‑to‑end Qwen2.5‑7B (GPU) | – | – | **tích cực (1 seed)**: 16 chuỗi 3 bit, Stein+CV thu hẹp 36% khoảng cách; 4 bit 16 chuỗi: 27–29%; 128 chuỗi 3 bit: **GPTQ‑1% phân kỳ (NaN)**, CV ổn; chẩn đoán fp32 đang chạy | xem mục 5.3 |
 
 ---
 
@@ -167,7 +167,7 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 |---|---|---|---|---|---|---|
 | 3 | 128 | 16 | 11.971 / 18.343 | 8.940 / 14.022 | 8.314 / 13.381 | **8.189 / 13.327** |
 | 3 | 128 | 128 | 11.971 / 18.343 | **NaN** (phân kỳ) | **8.052 / 13.183** | 8.071 / 13.194 |
-| 4 | per‑channel | 16 | 9.122 / 15.294 | bỏ (hết giờ) | **7.718 / 12.844** | bỏ (hết giờ) |
+| 4 | per‑channel | 16 | 9.122 / 15.294 | 8.052 / 13.193 | 7.718 / **12.844** | **7.700** / 12.860 |
 
 - **Dự đoán viết trước (lợi ích nhỏ hơn OLMoE) đã sai:** ở 16 chuỗi 3 bit, Stein+CV thu hẹp 36% (WT2) / 32% (C4) khoảng cách tới FP16 so với GPTQ‑1%, lớn hơn OLMoE (28%). Chỉ 1 seed.
 - **Phần dự đoán về `down_proj` có bằng chứng gián tiếp:** CV chọn rel = 0.75 cho `down_proj` ở 25/28 lớp (16 chuỗi) và ≥ 0.225 ở 26/28 lớp ngay cả với 128 chuỗi; các ma trận khác (q/k/v, o, gate/up) phần lớn 0.075–0.225 (16 chuỗi) và 0.0225–0.075 (128 chuỗi). Chưa có ablation (chỉ đổi damping của `down_proj`) để khẳng định nguồn lợi ích.
@@ -193,6 +193,13 @@ Người dùng yêu cầu chạy lại GPTQ‑1% của Qwen bằng fp32 và ch�
 3. Lượt (4) fp32 @16 chuỗi cho kết quả gần 8.940 (sai khác < 1%); nếu lệch nhiều, mọi so sánh fp16 trước đây cần xem lại.
 4. 4 bit @16: GPTQ‑1% nằm giữa RTN 9.122 và CV 7.718, khoảng 7.9–8.2; Stein+CV ≤ CV (khoảng 7.65–7.72).
 
+**Kết quả kernel `qcal-qwen7b-4bit` (xong 15/12/2026, 81 phút, không lỗi) — so với dự đoán 4:**
+- GPTQ‑1% = 8.052 / 13.193 → **đúng dự đoán** (trong 7.9–8.2).
+- Stein+CV = 7.700 / 12.860 → **đúng trên WikiText‑2** (≤ CV 7.718, trong 7.65–7.72) nhưng **sai trên C4** (12.860 > CV 12.844). Lại cùng mẫu hình OLMoE: Stein thắng CV trên WikiText‑2, không ổn định trên C4.
+- Thu hẹp khoảng cách tới FP16 so với GPTQ‑1%: CV 27% / 27%; Stein+CV 29% / 25% (WT2 / C4). Nhỏ hơn 3 bit (30–36%) — khớp trực giác: 4 bit sai số lượng tử nhỏ hơn nên phần do ước lượng Hessian chiếm tỉ trọng nhỏ hơn.
+- Chẩn đoán lượt GPTQ‑1% 4 bit (fp16): max|Q|/max|W| = 0.86–1.07 ở mọi ma trận (không bùng nổ trọng số); activation lớn nhất ≈ 9 600 sau lớp 3 và ≈ 1.26·10⁴ ở lớp 4–25 (kênh activation cực lớn của Qwen2.5), giảm còn 2 752 và 5 636 ở hai lớp cuối; không có hàng không hữu hạn. Dải fp16 là 65 504, tức chỉ còn **biên ~5 lần**. Đây là bằng chứng gián tiếp ủng hộ giả thuyết tràn fp16 cho lượt 3 bit @128 phân kỳ: chỉ cần lượng tử hoá làm kênh lớn tăng ~5 lần là tràn. Lượt fp32/fp16 chẩn đoán của kernel còn lại sẽ trả lời trực tiếp.
+- Thời gian: GPTQ‑1% 19 phút lượng tử + 20 phút đánh giá; Stein+CV 21 + 20 phút (damping nạp sẵn).
+
 ### 5.5 Phân tích damping mà CV đã chọn (phát hiện mới, rút từ file damping, không cần chạy thêm)
 
 Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_damping_analysis.txt`. Lưới CV là rel ∈ {0.001, 0.01, 0.03, 0.1, 0.3, 1.0}, nhân với $(K-1)/K=0.75$ khi dùng trên toàn bộ dữ liệu, nên giá trị lớn nhất có thể chọn là **0.75** và nhỏ nhất là 0.00075.
@@ -214,7 +221,7 @@ Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_
 | `qcal-qwen7b` (v2) | **ĐÃ XONG** sau 10.8 giờ: 7/9 lượt; `default` và `stein_cv` 4b per‑channel @16 bị bỏ (hết ngân sách giờ) | `experiments/results/kaggle/qwen7b_results.jsonl` (+ damping, progress log, stdout) |
 | `qcal-olmoe-seeds` | **ĐÃ XONG** (24/24 lượt, không lỗi) | `experiments/results/kaggle/olmoe_seeds_results.jsonl` |
 | `qcal-qwen7b-fp32` | **ĐANG CHẠY** (đẩy 15/12/2026): 4 lượt ở mục 5.4 | `experiments/results/kaggle/qwen7b_fp32_results.jsonl`, `qwen7b_fp32_diag/`, `qwen7b_fp32_damping/`, progress/stdout log |
-| `qcal-qwen7b-4bit` | **ĐANG CHẠY** (đẩy 15/12/2026): 2 lượt 4 bit ở mục 5.4 | `experiments/results/kaggle/qwen7b_4bit_results.jsonl`, `qwen7b_4bit_diag/`, `qwen7b_4bit_damping/`, progress/stdout log |
+| `qcal-qwen7b-4bit` | **ĐÃ XONG** (15/12/2026, 2/2 lượt, không lỗi; kết quả ở mục 5.4) | `experiments/results/kaggle/qwen7b_4bit_results.jsonl`, `qwen7b_4bit_diag/`, `qwen7b_4bit_damping/`, progress/stdout log |
 
 - **Nếu phiên này kết thúc trước khi kernel xong:** kernel vẫn chạy trên Kaggle và output được giữ lại. Phiên mới cần người dùng cung cấp lại token của tài khoản đã chạy kernel đó (container mới không có token), rồi `export KAGGLE_API_TOKEN=...`, `kaggle kernels status <tài khoản>/qcal-qwen7b-fp32` (và `qcal-qwen7b-4bit`), tải output, chép vào `experiments/results/kaggle/` theo tên ở bảng trên (`results.jsonl` → `qwen7b_fp32_results.jsonl` / `qwen7b_4bit_results.jsonl`; `damping_*` → `qwen7b_fp32_damping/` …; `diag_*` → `qwen7b_fp32_diag/` …; `progress.log`, `<kernel>.log` → `*_progress.log`, `*_kernel_stdout.log`), chạy `summarize_results.py`, rồi so với dự đoán ở mục 5.4. Người dùng biết tài khoản nào chạy kernel nào.
 - Lấy kết quả: `kaggle kernels output <tài khoản>/<kernel> -p DIR` (chỉ hoạt động sau khi kernel kết thúc; trong lúc chạy không lấy được log hay file).
@@ -263,7 +270,7 @@ Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_
 
 ### A. Thực nghiệm (rẻ, làm ngay)
 1. ~~Gộp seed OLMoE~~ **đã xong** (mục 5.2b). Việc tiếp: thêm seed (≥5) và một ngân sách trung gian (32, 64 chuỗi) để vẽ đường lợi ích theo $n$ và so với dự báo $\Theta(n^{-2})$ của Định lý 4.
-2. **Qwen2.5‑7B:** (a) chẩn đoán lượt GPTQ‑1% phân kỳ ở 128 chuỗi — **đang chạy** (`qcal-qwen7b-fp32`, mục 5.4); (b) 2 lượt 4 bit bị bỏ — **đang chạy** (`qcal-qwen7b-4bit`); (c) ablation chỉ đổi damping của `down_proj`; (d) thêm seed 1–2 cho cấu hình 16 chuỗi.
+2. **Qwen2.5‑7B:** (a) chẩn đoán lượt GPTQ‑1% phân kỳ ở 128 chuỗi — **đang chạy** (`qcal-qwen7b-fp32`, mục 5.4); (b) 2 lượt 4 bit bị bỏ — **đã xong** (mục 5.4); (c) ablation chỉ đổi damping của `down_proj`; (d) thêm seed 1–2 cho cấu hình 16 chuỗi.
 2b. **Ưu tiên cao nhất cho bài báo (mới, mục 5.5):** baseline **damping cố định lớn** (rel ∈ {0.1, 0.3, 1.0} cho mọi ma trận) và **mở rộng lưới CV** lên 3, 10 trên OLMoE và Qwen @16 chuỗi. Rẻ (dùng lại `make_kernels.py`, mỗi lượt ~10 phút trên OLMoE). Đây là câu hỏi reviewer chắc chắn sẽ hỏi.
 3. **Kiểm giả thuyết B của kết quả âm Granite@64:** chọn damping theo *sai số đầu ra của khối* (block output) hoặc theo perplexity trên một tập calibration giữ lại, thay vì sai số tái tạo từng lớp; hoặc chạy GPTQ tuần tự với đầu vào đã lượng tử hoá (như pipeline GPU) cho CV. Nếu khác biệt biến mất ⇒ hạn chế là "CV theo lớp" chứ không phải lý thuyết.
 4. **Granite 4 bit, 8 chuỗi, fold theo chuỗi** (ô còn thiếu trong bảng 5.1).
@@ -380,7 +387,7 @@ Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_
 - Mọi file Python biên dịch được; mọi script shell qua `bash -n`; `make_kernels.py` sinh đủ 3 job (15, 9, 24 lượt).
 - OLMoE seed 1–2 và Qwen2.5‑7B (kernel 2) đã xong và đã cập nhật (Qwen: 2 lượt bị bỏ vì hết giờ, ghi ở mục 5.3 và 6).
 - **Lần kiểm 15/12/2026 (sau kết quả Qwen):** mọi số Qwen trong `RESEARCH.md`, `HANDOFF.md`, `README.md` khớp `qwen7b_results.jsonl`/`qwen7b_run1.jsonl`; các tỉ lệ 36%/32%/30% tính lại từ JSON; số lớp `down_proj` ở 0.75 (25/28) tính lại từ file damping. Phát hiện và sửa một mô tả sai ("các ma trận khác 0.0008–0.075"). Rà file damping phát hiện thêm **hiện tượng kẹt ở trần lưới** (mục 5.5), trước đó chưa được ghi ở đâu. `tiny_prec_test.py` và `tiny_pipeline_test.py` đạt; `make_kernels.py` sinh đúng 4 và 2 lượt cho hai kernel mới; quét token và tên tài khoản: sạch.
-- Còn đang chạy (sẽ cập nhật khi xong): `qcal-qwen7b-fp32`, `qcal-qwen7b-4bit` (mục 5.4, 6).
+- `qcal-qwen7b-4bit` đã xong và đã cập nhật (mục 5.4). Còn đang chạy: `qcal-qwen7b-fp32` (mục 5.4, 6).
 - **Quy trình kiểm cơ học (dùng lại được, lần chạy 15/12/2026):**
   1. Mọi số thập phân 3–4 chữ số trong `RESEARCH.md`, `HANDOFF.md`, `README.md` được đối chiếu tự động với mọi số trong `experiments/results/**` (làm tròn 1–4 chữ số): **không có số nào lệch** (chỉ còn hai DOI 10.5281, 10.1214).
   2. Mọi file trong git (trừ thư mục damping và failed_runs) được kiểm là có tên trong `HANDOFF.md`/`README.md`/`RESEARCH.md`: chỉ `.gitignore` không được nhắc (không cần).

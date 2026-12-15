@@ -48,7 +48,8 @@ per‑channel. A negative CPU result
 (Granite, 3 bit, 64 sequences: CV loses to 1%) is reported in `docs/RESEARCH.md` and `docs/HANDOFF.md`.
 Qwen2.5‑7B (dense, 1 seed): at 3 bit / 16 sequences Stein+CV closes 36% of the GPTQ‑1% gap to FP16 on WikiText‑2
 (8.940 → 8.189; FP16 6.833) and 32% on C4; CV picks damping 0.75 for `down_proj` (d = 18944). At 128 sequences
-GPTQ‑1% diverged (NaN, cause not yet diagnosed) while CV gave 8.052. Details in `docs/HANDOFF.md` §5.3; the
+GPTQ‑1% diverged (NaN, cause not yet diagnosed) while CV gave 8.052. At 4 bit per‑channel / 16 sequences:
+GPTQ‑1% 8.052, CV 7.718, Stein+CV 7.700 (WikiText‑2; on C4 Stein+CV 12.860 is slightly worse than CV 12.844). Details in `docs/HANDOFF.md` §5.3; the
 fp32 diagnostic rerun and the two missing 4‑bit runs (jobs `qcal-qwen7b-fp32`, `qcal-qwen7b-4bit`) are described in §5.4.
 
 Caveat found afterwards: the CV grid tops out at rel = 0.75 and 97–98% of OLMoE matrices at 16 sequences hit that
