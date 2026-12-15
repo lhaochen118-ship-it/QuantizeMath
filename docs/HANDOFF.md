@@ -15,7 +15,7 @@ và danh sách việc tiếp theo được xếp hạng.
 
 1. Mục 1 dưới đây: yêu cầu của người dùng và ràng buộc.
 2. Mục 2: bảng trạng thái từng kết quả.
-3. Mục 5: kết quả end‑to‑end (phần mạnh nhất *và* kết quả âm).
+3. Mục 5: kết quả end‑to‑end (phần mạnh nhất *và* kết quả âm). Đặc biệt mục 5.5 (CV bị kẹt ở trần lưới damping — điểm yếu thiết kế quan trọng) và 5.4 (các lượt Qwen đang chạy, dự đoán viết trước).
 4. Mục 8: các hướng tiếp theo, đã xếp hạng.
 5. Sau đó đọc `docs/RESEARCH.md` TL;DR, Part IV (định lý) và Part VIII (đánh giá).
 
@@ -37,12 +37,14 @@ và danh sách việc tiếp theo được xếp hạng.
 4. Chạy song song Qwen2.5‑7B trên một tài khoản khác.
 5. Đưa mọi kết quả lên repo; chạy xong thì cập nhật và báo.
 6. (Yêu cầu dẫn tới tài liệu này) Đưa **tất cả** hypothesis, suy luận, hướng phát triển, công việc tiếp theo, findings, experiments lên repo để một phiên khác đọc, đánh giá và đề xuất hướng tiếp theo.
+7. "Kiểm tra xem còn thiếu gì nữa ko" — lặp lại nhiều lần, kèm phàn nàn rằng mỗi lần kiểm lại đều lộ ra chỗ thiếu. Vì vậy mục 13 mô tả quy trình kiểm **cơ học** (đối chiếu số tự động, đối chiếu file, đối chiếu scratchpad) thay vì kiểm theo trí nhớ.
+8. "Chạy lại GPTQ‑1% Qwen bằng fp32 và 2 lượt 4 bit" (15/12/2026) — đang chạy, mục 5.4 và 6.
 
 **Bảo mật (bắt buộc giữ nguyên).**
 - Người dùng đã dán vào chat một HF token và 4 cặp (tài khoản Kaggle, API token). Chúng **chưa bao giờ** được ghi vào repo.
 - Token Kaggle chỉ nằm trong container, mỗi tài khoản một file `chmod 600` (`~/.kaggle/access_token` và `/root/.kaggle_<tên>/access_token`). Container là tạm thời: một phiên mới **sẽ không có** các file này; người dùng phải cung cấp lại (khuyến nghị qua kênh an toàn, không dán vào chat).
 - HF token không được dùng (các mô hình tải ẩn danh).
-- Trước mỗi commit chạy: `grep -rIl -E "KGAT_|hf_[A-Za-z0-9]{20,}" . --exclude-dir=.git` (phải rỗng). Tên tài khoản Kaggle cũng không được ghi vào repo.
+- Trước mỗi commit chạy: `grep -rIl -E "KGAT_|hf_[A-Za-z0-9]{20,}" . --exclude-dir=.git` — kết quả duy nhất được phép là chính `docs/HANDOFF.md` (vì nó chứa mẫu grep này, không chứa secret). Tên tài khoản Kaggle cũng không được ghi vào repo: kiểm bằng grep các tên đó (danh sách chỉ có trong chat, không ghi ở đây); kết quả phải rỗng.
 - Đã khuyên người dùng xoay vòng (rotate) các token và không dán secret vào chat.
 
 **Git.** Làm việc trên `claude/gptq-calibration-minimax-free-probability`. Không tạo PR trừ khi được yêu cầu. Commit kết thúc bằng các dòng attribution theo hướng dẫn của phiên.
@@ -214,6 +216,7 @@ Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_
 | `qcal-qwen7b-fp32` | **ĐANG CHẠY** (đẩy 15/12/2026): 4 lượt ở mục 5.4 | `experiments/results/kaggle/qwen7b_fp32_results.jsonl`, `qwen7b_fp32_diag/`, `qwen7b_fp32_damping/`, progress/stdout log |
 | `qcal-qwen7b-4bit` | **ĐANG CHẠY** (đẩy 15/12/2026): 2 lượt 4 bit ở mục 5.4 | `experiments/results/kaggle/qwen7b_4bit_results.jsonl`, `qwen7b_4bit_diag/`, `qwen7b_4bit_damping/`, progress/stdout log |
 
+- **Nếu phiên này kết thúc trước khi kernel xong:** kernel vẫn chạy trên Kaggle và output được giữ lại. Phiên mới cần người dùng cung cấp lại token của tài khoản đã chạy kernel đó (container mới không có token), rồi `export KAGGLE_API_TOKEN=...`, `kaggle kernels status <tài khoản>/qcal-qwen7b-fp32` (và `qcal-qwen7b-4bit`), tải output, chép vào `experiments/results/kaggle/` theo tên ở bảng trên (`results.jsonl` → `qwen7b_fp32_results.jsonl` / `qwen7b_4bit_results.jsonl`; `damping_*` → `qwen7b_fp32_damping/` …; `diag_*` → `qwen7b_fp32_diag/` …; `progress.log`, `<kernel>.log` → `*_progress.log`, `*_kernel_stdout.log`), chạy `summarize_results.py`, rồi so với dự đoán ở mục 5.4. Người dùng biết tài khoản nào chạy kernel nào.
 - Lấy kết quả: `kaggle kernels output <tài khoản>/<kernel> -p DIR` (chỉ hoạt động sau khi kernel kết thúc; trong lúc chạy không lấy được log hay file).
 - `summarize_results.py` gộp mọi file Qwen (`qwen7b_run1`, `qwen7b_results`, `qwen7b_4bit_results`, `qwen7b_fp32_results`) thành một bảng fp16 và một bảng fp32 riêng; NaN không bao giờ được in đậm là "tốt nhất". Nó cũng tự nhận `olmoe_seeds_results.jsonl`; hàm `kaggle_seeds()` in trung bình ± độ lệch chuẩn qua seed 0–2 và hiệu ghép cặp (1% − Stein+CV) theo từng seed (đã thử với dữ liệu giả).
 - Ngân sách thời gian trong code là 11.3 giờ; lượt nào không kịp sẽ được ghi `SKIP (time budget)` vào progress log.
@@ -362,6 +365,7 @@ Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_
   - PDF của các preprint: bản quyền;
   - token Kaggle/HF và tên tài khoản: bảo mật;
   - thư mục kernel sinh ra cho từng tài khoản: tái tạo bằng `make_kernels.py`.
+- **Kernel có sẵn trong một tài khoản Kaggle (dự án khác của người dùng)** đã được kéo về để học cách dùng hạ tầng: một "asset kernel" CPU có internet tải trọng số mô hình thành file thật, công khai để mọi tài khoản mount qua `kernel_sources`, phục vụ các kernel GPU **RTX PRO 6000 không có internet** (cấp qua competition grant). Không dùng trong dự án này và không đưa vào repo (là dự án khác, metadata chứa tên tài khoản). **Gợi ý cho phiên sau:** nếu tài khoản còn quyền RTX PRO 6000 (96 GB), có thể chạy Qwen‑7B fp32 toàn mô hình hoặc mô hình lớn hơn theo cách asset kernel đó; cần xác minh lại quyền truy cập.
 - **Đã chuẩn bị nhưng chưa dùng:** Qwen2.5‑0.5B (dense) được tải cho một kiểm tra theo lớp trên mô hình dense; `collect_activations.py --model qwen` hỗ trợ nhưng chưa chạy. Việc này nằm trong danh sách tiếp theo (dense nhỏ, rẻ, chạy CPU được).
 - **Kernel tham khảo trong tài khoản Kaggle của người dùng** (đọc để học cách dùng, không phải của phiên này): có mẫu "asset kernel" chạy CPU có internet để tải sẵn trọng số thành file, rồi các kernel GPU offline (GPU RTX PRO 6000 theo grant cuộc thi, không có internet) gắn nó qua `kernel_sources`. Phiên này không dùng cách đó vì T4 thường có internet; nếu cần GPU mạnh hơn, đây là đường đi.
 - Kernel thăm dò môi trường: `experiments/kaggle/smoke_test.py` (bị xoá khi kẹt hàng đợi, không có output).
@@ -377,3 +381,8 @@ Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_
 - OLMoE seed 1–2 và Qwen2.5‑7B (kernel 2) đã xong và đã cập nhật (Qwen: 2 lượt bị bỏ vì hết giờ, ghi ở mục 5.3 và 6).
 - **Lần kiểm 15/12/2026 (sau kết quả Qwen):** mọi số Qwen trong `RESEARCH.md`, `HANDOFF.md`, `README.md` khớp `qwen7b_results.jsonl`/`qwen7b_run1.jsonl`; các tỉ lệ 36%/32%/30% tính lại từ JSON; số lớp `down_proj` ở 0.75 (25/28) tính lại từ file damping. Phát hiện và sửa một mô tả sai ("các ma trận khác 0.0008–0.075"). Rà file damping phát hiện thêm **hiện tượng kẹt ở trần lưới** (mục 5.5), trước đó chưa được ghi ở đâu. `tiny_prec_test.py` và `tiny_pipeline_test.py` đạt; `make_kernels.py` sinh đúng 4 và 2 lượt cho hai kernel mới; quét token và tên tài khoản: sạch.
 - Còn đang chạy (sẽ cập nhật khi xong): `qcal-qwen7b-fp32`, `qcal-qwen7b-4bit` (mục 5.4, 6).
+- **Quy trình kiểm cơ học (dùng lại được, lần chạy 15/12/2026):**
+  1. Mọi số thập phân 3–4 chữ số trong `RESEARCH.md`, `HANDOFF.md`, `README.md` được đối chiếu tự động với mọi số trong `experiments/results/**` (làm tròn 1–4 chữ số): **không có số nào lệch** (chỉ còn hai DOI 10.5281, 10.1214).
+  2. Mọi file trong git (trừ thư mục damping và failed_runs) được kiểm là có tên trong `HANDOFF.md`/`README.md`/`RESEARCH.md`: chỉ `.gitignore` không được nhắc (không cần).
+  3. Mọi file trong scratchpad được đối chiếu: các log/kết quả đều có bản trong repo; phần không đưa lên đã ghi lý do ở mục 12 (activation, cache mô hình, PDF prior art, kernel của dự án khác, thư mục kernel sinh tự động có tên tài khoản, file dữ liệu giả dùng thử `summarize_results.py`).
+  4. Quét token và tên tài khoản: sạch.
