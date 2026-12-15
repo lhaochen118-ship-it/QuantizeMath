@@ -3,7 +3,7 @@
 # Waits up to 10 min in QUEUED (then prints STILL_QUEUED and exits); once RUNNING, waits RUN_MINUTES
 # (or until it stops) and prints progress lines from the live log.
 acc=$1; k=$2; rm=$3
-export KAGGLE_API_TOKEN=$(cat /root/.kaggle_$acc/access_token 2>/dev/null || cat /root/.kaggle/access_token)
+f=/root/.kaggle_$acc/access_token; [ -f $f ] || f=/root/.kaggle/access_token; export KAGGLE_API_TOKEN=$(cat $f)
 st() { kaggle kernels status $acc/$k 2>&1 | grep -o 'KernelWorkerStatus\.[A-Z_]*'; }
 t0=$(date +%s)
 while s=$(st); [ "$s" = "KernelWorkerStatus.QUEUED" ]; do
