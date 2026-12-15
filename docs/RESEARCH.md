@@ -619,7 +619,12 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 - **Chi phí:** lượt CV đầu tiên mất 165 phút lượng tử hoá (gồm thống kê K fold cho $d=18944$, đẩy sang RAM) so với 13 phút cho GPTQ‑1%; lượt CV ở 128 chuỗi mất 203 phút. Sau khi lưu đệm damping, Stein+CV chỉ mất 21 phút (16 chuỗi) và 61 phút (128 chuỗi).
 - 2 lượt bị bỏ vì hết ngân sách 11.3 giờ: GPTQ‑1% và Stein+CV ở 4 bit per‑channel, 16 chuỗi. Dữ liệu: `experiments/results/kaggle/qwen7b_results.jsonl`, `qwen7b_run1.jsonl`, `qwen7b_damping/`, `qwen7b_progress.log`, `qwen7b_kernel_stdout.log`. Trong `qwen7b_results.jsonl`, `frac_n_lt_d` = 0.857 của lượt phân kỳ là do $n=0$ sau khi bỏ hàng, không phải do thiếu dữ liệu calibration (`summary.md` nay lấy cột này từ lượt CV).
 
+**Damping mà CV chọn (phân tích sau, `experiments/analyze_cv_damping.py`).** Lưới CV có trần rel = 0.75. Với OLMoE @16 chuỗi, 97–98% ma trận chọn đúng trần (128 chuỗi: 42–45%); với Qwen @16 chuỗi: 29% (`down_proj` 89%). Như vậy CV bị chặn trên, damping tối ưu thật có thể lớn hơn, và trên OLMoE @16 chuỗi phương pháp gần như trùng với "damping cố định 0.75 cho expert". Một baseline damping cố định lớn **chưa được chạy**; đây là kiểm tra cần thiết trước khi gán lợi ích cho CV thay vì cho "damping lớn" nói chung. Từ 16 lên 128 chuỗi, trung vị rel giảm như $n^{-\alpha}$ với $\alpha\approx0.53$–0.58 (thô, bị đánh giá thấp do kẹt trần), dốc hơn không đáng kể so với E3 (0.79–0.87) và thấp hơn $\alpha=1$ của Định lý 4. Trung vị rel/($d/n$) dao động 0.7–17 theo loại ma trận, nên chưa có quy tắc rel = c·d/n dùng chung.
+
+**Đang chạy (15/12/2026).** (i) GPTQ‑1% của Qwen @128 chuỗi chạy lại với tính toán fp32 theo từng lớp (fp32 toàn mô hình ~30 GB không vừa 2×T4) kèm ghi chẩn đoán từng lớp, cộng đối chứng fp16 và mốc fp32; (ii) 2 lượt 4 bit bị bỏ. Thiết kế và dự đoán viết trước: `docs/HANDOFF.md` mục 5.4.
+
 ### Thực nghiệm chưa làm (khai báo trung thực)
+- Chưa có baseline damping cố định lớn (rel ∈ {0.1, 0.3, 1}) và chưa mở rộng lưới CV quá 1.0.
 - OLMoE có 3 seed calibration (chưa đủ cho khoảng tin cậy chặt); Granite CPU và Qwen chỉ có 1 seed.
 - Chưa có Llama‑3‑8B, MoE lớn (Mixtral, Qwen‑MoE), act‑order, hay phép quay Hadamard thật (Định lý 3 mới chỉ kiểm với Haar mô phỏng).
 - Chưa chạy 2 bit, và chưa so với các phương pháp ngoài họ GPTQ (AWQ, QuIP#, OmniQuant).
@@ -638,7 +643,7 @@ RTN (không phụ thuộc seed): 9.883 / 13.963 (3 bit), 8.426 / 12.718 (4 bit).
 | Định lý 2 (minimax, equalizer, damping nổ) | chứng minh đầy đủ | S7 | gián tiếp: E2b, E5a (GPTQ‑1% thua RTN khi $n\lesssim d$) |
 | Định lý 3 + Hệ quả 3.2 (S‑transform, trần lạc quan) | chứng minh (dưới Haar) | S3 | E2: q_proj nằm trong trần ±6%; down vượt trần |
 | Định lý 4(d) (luật $1/n$) | **phác thảo** | S6 | E3: độ dốc −0.79 đến −0.87 (bác bỏ $-1/3$); **hằng số lệch 2–4 lần** |
-| Mệnh đề 5 (Stein‑GPTQ trội có điều kiện) | chứng minh đầy đủ | S8 (20/20) | E4: **24/24**; Stein+CV tốt nhất ở 23/24; E6 (3 seed): Stein+CV ≤ CV ở 11/12 cặp trên WikiText‑2 nhưng chỉ 8/12 trên C4 |
+| Mệnh đề 5 (Stein‑GPTQ trội có điều kiện) | chứng minh đầy đủ | S8 (20/20) | E4: **24/24**; Stein+CV tốt nhất ở 23/24; E6 OLMoE (3 seed): Stein+CV ≤ CV ở 11/12 cặp trên WikiText‑2 nhưng chỉ 8/12 trên C4; E6 Qwen (1 seed): Stein+CV < CV ở 16 chuỗi (8.189 so với 8.314), > CV ở 128 chuỗi (8.071 so với 8.052) |
 | Conjecture 1 (trội vô điều kiện) | **chưa chứng minh** | S8 | – |
 | Hệ quả 6 (MoE) | chứng minh | – | E5a: đạt mức lớp; **E6 (OLMoE, 3 seed): đạt** ở 16 chuỗi (3/3 seed); nhỏ ở 128 chuỗi 3 bit; không có ở 128 chuỗi 4 bit; E5b CPU: một kết quả âm (fold theo token) |
 

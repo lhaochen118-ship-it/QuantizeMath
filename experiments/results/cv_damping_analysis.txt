@@ -1,0 +1,65 @@
+== share of matrices at the edges of the CV grid ==
+file                                                          mats  at top at bottom
+olmoe_damping/damping_cv_b3_g128_n128.json                    2080    0.42      0.00
+olmoe_damping/damping_cv_b3_g128_n16.json                     2080    0.97      0.00
+olmoe_damping/damping_cv_b4_gNone_n128.json                   2080    0.42      0.00
+olmoe_damping/damping_cv_b4_gNone_n16.json                    2080    0.97      0.00
+olmoe_seeds_damping/damping_cv_b3_g128_n128_s1.json           2080    0.42      0.00
+olmoe_seeds_damping/damping_cv_b3_g128_n128_s2.json           2080    0.45      0.00
+olmoe_seeds_damping/damping_cv_b3_g128_n16_s1.json            2080    0.97      0.00
+olmoe_seeds_damping/damping_cv_b3_g128_n16_s2.json            2080    0.98      0.00
+olmoe_seeds_damping/damping_cv_b4_gNone_n128_s1.json          2080    0.42      0.00
+olmoe_seeds_damping/damping_cv_b4_gNone_n128_s2.json          2080    0.45      0.00
+olmoe_seeds_damping/damping_cv_b4_gNone_n16_s1.json           2080    0.97      0.00
+olmoe_seeds_damping/damping_cv_b4_gNone_n16_s2.json           2080    0.98      0.00
+qwen7b_damping/damping_cv_b3_g128_n128.json                    112    0.07      0.04
+qwen7b_damping/damping_cv_b3_g128_n16.json                     112    0.29      0.03
+qwen7b_damping/damping_cv_b4_gNone_n16.json                    112    0.29      0.03
+
+== per matrix type: median rel, share at top, median rel/(d/n) ==
+olmoe_damping/damping_cv_b3_g128_n128.json
+   attn_in  n_mats    16  median rel 0.0750  at top 0.00  median rel/(d/n) 9.60 (min 0.10, max 28.80)
+   o_in     n_mats    16  median rel 0.0750  at top 0.00  median rel/(d/n) 9.60 (min 0.10, max 28.80)
+   e_in     n_mats  1024  median rel 0.2250  at top 0.23  median rel/(d/n) 4.00 (min 0.34, max 18.22)
+   e_down   n_mats  1024  median rel 0.7500  at top 0.61  median rel/(d/n) 17.16 (min 0.01, max 41.74)
+olmoe_damping/damping_cv_b3_g128_n16.json
+   attn_in  n_mats    16  median rel 0.2250  at top 0.19  median rel/(d/n) 3.60 (min 0.36, max 12.00)
+   o_in     n_mats    16  median rel 0.2250  at top 0.25  median rel/(d/n) 3.60 (min 0.36, max 12.00)
+   e_in     n_mats  1024  median rel 0.7500  at top 0.98  median rel/(d/n) 1.46 (min 0.07, max 4.38)
+   e_down   n_mats  1024  median rel 0.7500  at top 0.98  median rel/(d/n) 2.93 (min 0.01, max 8.76)
+olmoe_seeds_damping/damping_cv_b3_g128_n128_s1.json
+   attn_in  n_mats    16  median rel 0.0750  at top 0.00  median rel/(d/n) 9.60 (min 0.10, max 28.80)
+   o_in     n_mats    16  median rel 0.0750  at top 0.00  median rel/(d/n) 9.60 (min 0.10, max 28.80)
+   e_in     n_mats  1024  median rel 0.2250  at top 0.24  median rel/(d/n) 4.06 (min 0.35, max 25.21)
+   e_down   n_mats  1024  median rel 0.7500  at top 0.61  median rel/(d/n) 15.93 (min 0.01, max 54.56)
+olmoe_seeds_damping/damping_cv_b3_g128_n128_s2.json
+   attn_in  n_mats    16  median rel 0.0750  at top 0.00  median rel/(d/n) 9.60 (min 0.10, max 28.80)
+   o_in     n_mats    16  median rel 0.0750  at top 0.00  median rel/(d/n) 9.60 (min 0.10, max 28.80)
+   e_in     n_mats  1024  median rel 0.2250  at top 0.29  median rel/(d/n) 4.23 (min 0.37, max 21.96)
+   e_down   n_mats  1024  median rel 0.7500  at top 0.63  median rel/(d/n) 16.49 (min 0.01, max 56.75)
+olmoe_seeds_damping/damping_cv_b3_g128_n16_s1.json
+   attn_in  n_mats    16  median rel 0.2250  at top 0.25  median rel/(d/n) 3.60 (min 0.36, max 12.00)
+   o_in     n_mats    16  median rel 0.2250  at top 0.25  median rel/(d/n) 3.60 (min 0.36, max 12.00)
+   e_in     n_mats  1024  median rel 0.7500  at top 0.99  median rel/(d/n) 1.48 (min 0.06, max 4.70)
+   e_down   n_mats  1024  median rel 0.7500  at top 0.98  median rel/(d/n) 2.95 (min 0.01, max 9.40)
+olmoe_seeds_damping/damping_cv_b3_g128_n16_s2.json
+   attn_in  n_mats    16  median rel 0.7500  at top 0.62  median rel/(d/n) 12.00 (min 0.36, max 12.00)
+   o_in     n_mats    16  median rel 0.2250  at top 0.31  median rel/(d/n) 3.60 (min 0.36, max 12.00)
+   e_in     n_mats  1024  median rel 0.7500  at top 0.99  median rel/(d/n) 1.50 (min 0.11, max 4.91)
+   e_down   n_mats  1024  median rel 0.7500  at top 0.99  median rel/(d/n) 3.00 (min 0.05, max 9.82)
+qwen7b_damping/damping_cv_b3_g128_n128.json
+   attn_in  n_mats    28  median rel 0.0225  at top 0.00  median rel/(d/n) 1.65 (min 0.05, max 5.49)
+   o_in     n_mats    28  median rel 0.0225  at top 0.00  median rel/(d/n) 1.65 (min 0.55, max 16.46)
+   mlp_in   n_mats    28  median rel 0.0750  at top 0.00  median rel/(d/n) 5.49 (min 0.05, max 16.46)
+   down_in  n_mats    28  median rel 0.2250  at top 0.29  median rel/(d/n) 3.11 (min 0.31, max 10.38)
+qwen7b_damping/damping_cv_b3_g128_n16.json
+   attn_in  n_mats    28  median rel 0.2250  at top 0.00  median rel/(d/n) 2.06 (min 0.01, max 2.06)
+   o_in     n_mats    28  median rel 0.0750  at top 0.00  median rel/(d/n) 0.69 (min 0.69, max 2.06)
+   mlp_in   n_mats    28  median rel 0.2250  at top 0.29  median rel/(d/n) 2.06 (min 0.01, max 6.86)
+   down_in  n_mats    28  median rel 0.7500  at top 0.89  median rel/(d/n) 1.30 (min 0.04, max 1.30)
+
+== exponent alpha in rel ~ n^-alpha, 16 -> 128 sequences (medians of log10 rel) ==
+qwen7b_damping/damping_cv_b3_g128_n {'attn_in': '0.2250 -> 0.0225, alpha 1.11', 'o_in': '0.0750 -> 0.0225, alpha 0.58', 'mlp_in': '0.2250 -> 0.0750, alpha 0.53', 'down_in': '0.7500 -> 0.2250, alpha 0.58'}
+olmoe_damping/damping_cv_b3_g128_n {'attn_in': '0.2250 -> 0.0750, alpha 0.53', 'o_in': '0.2250 -> 0.0750, alpha 0.53', 'e_in': '0.7500 -> 0.2250, alpha 0.58', 'e_down': '0.7500 -> 0.7500, alpha -0.00'}
+olmoe_seeds_damping/damping_cv_b3_g128_nN_s1 {'attn_in': '0.2250 -> 0.0750, alpha 0.53', 'o_in': '0.2250 -> 0.0750, alpha 0.53', 'e_in': '0.7500 -> 0.2250, alpha 0.58', 'e_down': '0.7500 -> 0.7500, alpha -0.00'}
+olmoe_seeds_damping/damping_cv_b3_g128_nN_s2 {'attn_in': '0.7500 -> 0.0750, alpha 1.11', 'o_in': '0.2250 -> 0.0750, alpha 0.53', 'e_in': '0.7500 -> 0.2250, alpha 0.58', 'e_down': '0.7500 -> 0.7500, alpha -0.00'}

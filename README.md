@@ -51,6 +51,9 @@ Qwen2.5‑7B (dense, 1 seed): at 3 bit / 16 sequences Stein+CV closes 36% of the
 GPTQ‑1% diverged (NaN, cause not yet diagnosed) while CV gave 8.052. Details in `docs/HANDOFF.md` §5.3; the
 fp32 diagnostic rerun and the two missing 4‑bit runs (jobs `qcal-qwen7b-fp32`, `qcal-qwen7b-4bit`) are described in §5.4.
 
+Caveat found afterwards: the CV grid tops out at rel = 0.75 and 97–98% of OLMoE matrices at 16 sequences hit that
+ceiling, so a fixed large-damping baseline is still missing (`experiments/results/cv_damping_analysis.txt`).
+
 Run on Kaggle (credentials stay in the Kaggle CLI config, never in the repo):
 
 ```bash
@@ -72,8 +75,9 @@ experiments/damping_scaling.py       E3 (empirical δ* vs n, θ*/n law)
 experiments/stein_real.py            E4 (Stein-GPTQ on real layers)
 experiments/e2e_moe_ppl.py           E5b (end-to-end perplexity, sequential layer-wise quantization)
 experiments/summarize_results.py     JSON -> markdown tables
+experiments/analyze_cv_damping.py    which damping CV picked (grid-ceiling share, rel/(d/n), n-exponent)
 experiments/kaggle/                  self-contained GPU pipeline (OLMoE, Qwen), kernel generator, watch scripts
-experiments/tests/                   correctness test for the GPU pipeline (tiny models)
+experiments/tests/                   correctness tests for the GPU pipeline incl. fp32/diag mode (tiny models)
 experiments/explorations/            first exploratory scripts (superseded by synthetic_checks.py)
 experiments/cpu_queues/              CPU run order actually used
 experiments/results/                 raw outputs; logs/ = CPU run logs; kaggle/ = GPU results, failed_runs/
