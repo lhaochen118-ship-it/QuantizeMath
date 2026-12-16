@@ -151,3 +151,22 @@ Not done (no hardware path), stated now so the metric cannot be changed later:
   int4_rn_g32 < int4_rn (+3.2 %).
 - P7 (GPU micro-benchmark, PyTorch-level): an INT8 cache step costs 1.5–3× an fp32 step without a fused kernel;
   the certificate adds ≤ 30 %. One replay of 255 tokens costs ≥ 20 fp32 decode steps.
+
+### D6 follow-up (16/12/2026): is the realized-defect certificate informative beyond "the last defect"?
+Synthetic run 5 (`runs/wave1/synthetic_run5_realized.jsonl`) has the same grid as run 4, with
+`CASSQ_DEFECT=realized`: 274 672 checks, **0 violations**. cert/obs medians, worst-case defects (run 4) →
+realized defects (run 5):
+
+| quant | fast-decay families | near-unit families (near_unit, unit, small_write_near_unit) |
+|---|---|---|
+| int8_rn | 5.84 → 1.63 | 15.9 → 8.97 |
+| int4_rn | 6.81 → 1.45 | 17.0 → 6.85 |
+| bf16 | 9.56 → 1.70 | 156 → 8.27 |
+| int*_sr | unchanged (T7 v3b; realized defects apply to deterministic rounding only) | |
+
+So on long-memory chains the realized certificate is **not** trivial: it is 7–9× observed, set by the triangle
+inequality over many propagated defects. It is still 2–19× tighter than worst-case defects. Answer to the
+caveat: informative, verdict **PASS** as a tool. On near-unit chains, deterministic-realized (≈ 9) and T7 v3b SR
+(≈ 8.7) are about equally tight. Natural next step: a combined certificate (realized deterministic + v3b
+concentration over the RN defects, *treated as unknown signs*) is NOT valid, because RN defects are not random.
+Keep the two separate.

@@ -60,7 +60,7 @@ def one(alg_name, fam, top, qname, T, seed, H=4, d=128, g=32):
     dag = tp.build(L, top, seed=seed) if top.startswith("reduce_") else tp.build(L, top)
     gen = torch.Generator().manual_seed(seed)
     pol = quantizers(qname, g, gen)
-    res = evaluate(dag, alg, lv, pol, shadow=False)
+    res = evaluate(dag, alg, lv, pol, shadow=False, defect=os.environ.get("CASSQ_DEFECT", "bound"))
     st = exact_states(alg, lv)
     Hs = exact_state_bounds(alg, lv)
     sr = qname.endswith("_sr")

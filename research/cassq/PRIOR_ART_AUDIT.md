@@ -99,3 +99,24 @@ variance-aware SR bounds (2404.12556) both exist. What remains specific to CASS-
 
 Whether (1)–(3) are new needs a full-text read of 2411.13601 and 2404.12556. Until then, T7 v3b should be
 presented as "a careful application/adaptation", not as new probability theory.
+
+## 6. Full-text check (A1', 16/12/2026): arXiv 2411.13601 v2 and 2404.12556 v3 (HTML versions)
+
+| Question | 2411.13601 (de Oliveira Castro, El Arar, Petit, Sohier; v2 28/08/2025) | 2404.12556 (Bhola, Duraisamy; v3 07/03/2026) | T7 v3b (this work) |
+|---|---|---|---|
+| Inequality | Azuma–Hoeffding (their Lemma 4), with *deterministic* increment bounds uC_i (Lemma 7); Doob–Meyer for drift | Bernstein (Lemma 4, Thm 5) for **i.i.d.** per-operation errors (explicitly "differs from stochastic rounding"); Hoeffding variant | supermartingale + Ville with **predictable** per-entry variance p(1−p)s² (Bennett) and a λ-grid |
+| Value space | scalar outputs (relative error) | scalar / componentwise | **Hilbert-space** (vector state) norms, dimension-free |
+| Structure | computation DAGs/trees (sum-product); sensitivity via a propagated condition number K | dot products / matvec | scan DAGs with certified suffix gains κ_v |
+| Rounding model | floating-point unit roundoff u | floating-point u | **integer grids with data-dependent absmax scales** (the scale depends on earlier errors; CE-02/CE-03 show why caps fail) |
+| Run time | a priori form (K uses exact magnitudes) | mostly a priori | **a posteriori**: every quantity comes from the realised scales and computed values |
+
+**Conclusion.** The DAG-martingale idea (2411.13601) and Bernstein-type variance awareness (2404.12556) are prior
+art and must be cited. The combination in T7 v3b is not in either paper:
+- predictable realised variance of integer stochastic rounding with data-dependent scales;
+- Hilbert-space suffix-weighted increments;
+- run-time computability.
+
+T7 v3b is therefore a **defensible incremental contribution** (an application/adaptation with a new technical
+ingredient), not new probability theory. The status of item A1' changes from "MUST READ" to done.
+
+Still open: the Pinelis (1994) page check (O4) and Mathias (1995).
