@@ -3,6 +3,31 @@
 Each item lists: the hypothesis, why it is worth testing, the exact procedure, the kill/success criterion, and the
 cost. Items come from things observed while running Waves 0–2 (see reports/), and are ordered by expected value.
 
+## Status of every item (updated in D9; the detailed text below is kept for history)
+| item | status |
+|---|---|
+| A1 run-time T7 caps | DONE (T7 v3/v3b) |
+| A1' full-text check vs 2411.13601 / 2404.12556 | DONE (PRIOR_ART_AUDIT §6: incremental but defensible); Pinelis page check (O4) still OPEN |
+| A2 finer INT8 groups | worst-case defects: did not reach the target. Realized + state-only: PARTIAL (frac 0.52–0.66 on MAIN) |
+| A2' column scales | DONE: mildly negative (D7). Variation R2 (rank-1) is positive but prior art (Q-Mamba DSQ) |
+| A3 GPU replay vs cache | PARTIAL: PyTorch micro-benchmark only (P7); vLLM comparison OPEN |
+| A4 matrix families with H_mode best | OPEN |
+| B1 32K | DONE on 4 layers (P2 PASS); all 24 layers still OPEN (needs ~8 GB per extra 4 layers at 32K, or streaming) |
+| B2 streamed / lean capture | DONE (lean capture + stride-0 B/C) |
+| B3 780m / 1.3b | DONE (P3 PASS) |
+| B4 other scan models | OPEN |
+| B5 ppl 370m | DONE (P6) |
+| B6 MAIN at 8 windows | OPEN |
+| C1 Mathias 1995 | OPEN (full text not accessible) |
+| C2 lower-bound family | OPEN |
+| C3 Freedman/Bernstein T7 | DONE as T7 v3b |
+| C4 readout bound | OPEN |
+| E1 topology-robust certificate | DONE via state-only scope (spread ≤ 1.05×) |
+| E2 ppl-aware target | OPEN (data now available: Δppl < 0.1 % up to int6_g32 / int4_r1_g32 ≈ 0.6 %) |
+| E3 decode 8K (bound + realized) | DONE (P4 PASS); 32K decode OPEN |
+| E4 Kaggle batch | DONE except vLLM |
+| R2a–g, R3a–c | R2a DONE (PASS on 370m/780m); the others OPEN |
+
 ## A. Directions that most affect whether a paper exists
 
 ### A1. Run-time T7 caps (open item O3). **DONE this batch: T7 v3/v3b (no caps at all, run-time).**

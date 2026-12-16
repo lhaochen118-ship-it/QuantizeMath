@@ -7,14 +7,15 @@ from cassq.bounds.certificate import certify_outputs, observed_errors
 from cassq.bounds.state_bounds import exact_state_bounds, exact_states
 from cassq.model.affine_summary import ScalarDecayAlgebra
 from cassq.model.recurrence_spec import SCALAR_FAMILIES, scalar_family
-from cassq.quant.summary_quantizer import ColIntQuantizer, FloatQuantizer, IntQuantizer, NodePolicy
+from cassq.quant.summary_quantizer import ColIntQuantizer, FloatQuantizer, IntQuantizer, NodePolicy, Rank1IntQuantizer
 from cassq.runtime.decode import run_decode
 from cassq.runtime.prefill import evaluate
 from cassq.scan import topology as tp
 
 ALG = ScalarDecayAlgebra()
 QS = {"int8": lambda: IntQuantizer(8, 16), "int4": lambda: IntQuantizer(4, 16), "bf16": lambda: FloatQuantizer("bf16"),
-      "int6col": lambda: ColIntQuantizer(6, 16)}
+      "int6col": lambda: ColIntQuantizer(6, 16), "int4r1": lambda: Rank1IntQuantizer(4, 16),
+      "int8r1g8": lambda: Rank1IntQuantizer(8, 16, 8)}
 
 
 @pytest.mark.parametrize("fam", SCALAR_FAMILIES)
@@ -44,7 +45,7 @@ def test_realized_valid_and_tighter(fam, top, qn, scope):
 
 def test_realized_decode_chain():
     lv = scalar_family("near_unit", 400, 3, 64, seed=8, rho=0.9995)
-    for q in (IntQuantizer(8, 16), FloatQuantizer("bf16"), ColIntQuantizer(8, 16)):
+    for q in (IntQuantizer(8, 16), FloatQuantizer("bf16"), ColIntQuantizer(8, 16), Rank1IntQuantizer(4, 16)):
         out = run_decode(lambda t: (lv.A[t + 1], lv.b[t + 1]), 400, lv.b[0], q, FloatQuantizer("fp32"), g=16, defect="realized")
         ob = run_decode(lambda t: (lv.A[t + 1], lv.b[t + 1]), 400, lv.b[0], q, FloatQuantizer("fp32"), g=16)
         assert bool((out["obs"] <= out["det"]).all())

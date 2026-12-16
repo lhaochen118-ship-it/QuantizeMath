@@ -33,7 +33,7 @@ Of 13 sub-predictions, 9 were correct and 4 wrong.**
 
 | group | checks | violations | positive / negative outcome |
 |---|---|---|---|
-| unit tests | 282 tests | 0 failures | positive |
+| unit tests (at D5) | 282 tests | 0 failures | positive |
 | Wave 1 synthetic, 4 sweeps × 864 configs | 1 098 688 | 0 | validity positive; matrix families negative (cert/obs ~3e7) |
 | Wave 2 MAIN 130m (states + readout), current | 145 152 + 33 030 144 | 0 | states positive; readout loose (negative) |
 | Wave 2 MAIN 130m, first run (v2 SR, superseded) | 145 152 + 33 030 144 | 0 | — |
@@ -43,7 +43,16 @@ Of 13 sub-predictions, 9 were correct and 4 wrong.**
 | 370m MAIN (states + readout) | 193 536 + 44 040 192 | 0 | replication positive |
 | scale groups g ∈ {64, 32, 16} (130m MAIN) | 5 × (20 736 + 4 718 592) = 23 696 640 | 0 | A2 hypothesis negative (still > 1e-2) |
 | 8K tokens (130m, 1 window) | 3 × (19 008 + 4 718 592) = 14 212 800 | 0 | positive (ratios unchanged at 4× length) |
-| **total** | **194 993 920** | **0** | |
+| *subtotal (waves 1–3, as of D5)* | *194 993 920* | *0* | |
+| Wave 1 synthetic run 5 (realized defects) | 274 672 | 0 | positive (informative on near-unit chains) |
+| Kaggle 780m / 1.3b MAIN + state-only/realized | 154 818 048 | 0 | replication positive (P3) |
+| Kaggle 130m alternative setups (6 cert files) | 164 474 496 | 0 | topology and state-only positive; P5 mild miss |
+| Kaggle decode 2K realized (incl. T3) | 9 441 792 | 0 | positive (P4) |
+| R2 rank-1 certificate (130m, 1 window, all 24 layers, chunks 256/64) | 23 834 880 | 0 | positive |
+| Kaggle decode 8K (bound + realized) | 23 595 840 (incl. T3) | 0 | positive (P4) |
+| 32K local rerun, 4 layers (bound + realized) | 22 106 784 | 0 | positive (P2) |
+| **total (D9)** | **593 540 432** | **0** | |
+| unit tests (now) | 776 tests | 0 failures | positive |
 
 Pre-registered criteria (D4) vs outcome:
 
@@ -154,9 +163,9 @@ when decays vanish.
 
 ## 9. Kaggle batch, R2 and self-audit (16/12/2026; details in `KAGGLE_BATCH_REPORT.md`, DECISION_LOG D7–D8)
 - Checks: 547 837 808 in total, **0 violations** (the Kaggle runs add 352 569 216).
-- Predictions: P1 PASS, P3 PASS (780m/1.3b equal to 130m within 3 %), P4 PASS (decode realized 2.0–2.4× tighter, flat),
+- Predictions: P1 PASS, P3 PASS (780m/1.3b within 6 % of 130m: int8_rn 3.48 = 3.48, SR 8.56–8.77 vs 9.05, bf16 4.71–4.72 vs 4.74), P4 PASS (decode realized 2.0–2.4× tighter, flat),
   P5 MISS (mild: INT8 g32 frac(1e-2) 0.52–0.66 < 0.7), P6 MOSTLY PASS, P7 MIXED (certificate overhead +39–55 %
-  unfused). P2 is pending (`cassq-long`).
+  unfused). P2 PASS (32K, 4 layers, after an OOM fix; D9). R2 replicates on 370m (+0.26 %) and 780m (+0.29 %).
 - New positive result: R2 rank-1 scales, int4 Δppl +0.58 % (per-row +3.23 %), certified. Negative for novelty: the scheme
   is Q-Mamba DSQ (prior art, missed before D8). Column scales alone: mildly negative (no bug).
 - Self-audit D8 found 13 errors (bookkeeping, a stale handoff, a missed prior-art paper, a wrong overhead figure, and a

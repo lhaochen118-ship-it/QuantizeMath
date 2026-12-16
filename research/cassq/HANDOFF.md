@@ -13,13 +13,13 @@ plus an alternative setup before any FAIL, variations for mildly negative result
 
 | Item | State |
 |---|---|
-| Library + tests | `cassq/` (scan DAGs, quantizers, certificates T1–T7, allocators, Mamba2 adapter), **616 tests pass** (605 + 11 package_v2 reference tests; `pytest` from the repo root) |
-| Validity | **0 violations in 547 837 808 certificate checks** (all waves + Kaggle batch + R2 runs; `cassq-long` still pending); counted by `scripts/count_checks.py` (fixed in D8: it used to skip `runs/kaggle/`) |
+| Library + tests | `cassq/` (scan DAGs, quantizers, certificates T1–T7, allocators, Mamba2 adapter), **776 tests pass** (765 + 11 package_v2 reference tests; `pytest` from the repo root). Every number quoted in this file and the reports is re-derived from raw data by `scripts/verify_claims.py` (D9) |
+| Validity | **0 violations in 593 540 432 certificate checks** (all waves + Kaggle batch incl. 8K decode + 32K local rerun + R2 runs); counted by `scripts/count_checks.py` (fixed in D8: it used to skip `runs/kaggle/`) |
 | Strongest positive | (a) T7 v3b: a run-time stochastic-rounding certificate, ≤ 11.2× observed in every synthetic configuration and ~9× on Mamba2; (b) realized-defect + state-only certificates: cert/obs ≈ 1.0–1.75 at chunk level, topology-robust (1.04×); (c) final-state bit allocation saves a median 50 % of bits |
 | Strongest negative | T1/T2 are classical (prefix-product perturbation analysis); T7 has close prior art (arXiv 2411.13601, 2404.12556); readout bound 46–115× loose; matrix/non-normal recurrences hopeless; no hardware kernel |
 | Pre-registered criteria (D4), re-graded under the new scale (D6) | 1 PASS · 2 PASS · 3 PARTIAL (setup-dependent; PASS for INT8 g32/bf16 with realized defects) · 4 PASS in the state-only setup / PARTIAL worst-case · 5 PASS · 6 PASS · 7 PASS |
-| Kaggle batch | done: `cassq-big`, `cassq-setups`, `cassq-ppl`, `cassq-gpubench`; running: `cassq-long` (32K, 8K decode), `cassq-r1ppl` (R2 ppl on 370m/780m). Graded P1 PASS, P3 PASS, P4 PASS, P5 MISS (mild), P6 MOSTLY PASS, P7 MIXED, P2 pending → `reports/KAGGLE_BATCH_REPORT.md`, D8 |
-| New this round | R2 rank-1 (two-sided) scales: int4 Δppl +0.58 % vs +3.23 % per-row, certified (Lemma R2), **but the scheme is prior art (Q-Mamba DSQ)**; self-audit D8 found and fixed 13 errors including a tiny rigor gap in the RN bound (u‖x‖ term) |
+| Kaggle batch | all 6 kernels done (`cassq-long` 32K cert was OOM-killed on Kaggle and re-run locally after a fix, D9). Graded P1 PASS, P2 PASS (4 layers), P3 PASS, P4 PASS (2K + 8K), P5 MISS (mild), P6 MOSTLY PASS, P7 MIXED → `reports/KAGGLE_BATCH_REPORT.md`, D8–D9 |
+| New this round | R2 rank-1 (two-sided) scales, int4_rn_r1_g32 Δppl: 130m +0.58 %, 370m +0.26 %, 780m +0.29 % (per-row +3.23 / +2.57 / +1.92 %), certified (Lemma R2), **but the scheme is prior art (Q-Mamba DSQ)**. Self-audits D8 (13 errors) and D9 (13 errors) fixed bookkeeping, a silently ignored `--layers` flag, the 32K OOM, and a tiny rigor gap in the RN bound (u‖x‖ term). `REPRODUCE.md` gives exact commands; `scripts/verify_claims.py` re-derives every quoted number |
 | Acceptance odds (honest) | top venue ~5–10 %; workshop ~40–60 %; see `reports/FINAL_REPORT.md` §5 |
 
 ---
@@ -85,11 +85,11 @@ Waves, as specified:
 | T7 v2 | probabilistic stopped-martingale caps | union bound on caps | valid but **FAIL** (1e138, worse than v1) | CE-03 |
 | T7 v3 | realized-variance supermartingale (no caps; predictable increment bounds; Ville + λ-grid) | the scale an SR node uses is fixed before its draw | proved (conditional on O4); finite, but ~4× looser than deterministic SR on short trees | Wave 1 run 3 |
 | **T7 v3b** | Bernstein form: per-entry predictable variance p(1−p)s² and range s·max(p, 1−p) | Bennett's lemma inside the v3 proof | proved (O4); **PASS**: ≤ 11.2× observed in every config; ~9× on Mamba2 130m/370m; lightest decode tail (max 12 vs 195) | runs 4, `_main_v3`, decode, 370m |
-| R1 (new, this chat) | **realized-defect certificate**: local defect = certified ‖q(x) − x‖ (run-time computable) instead of the worst case s/2 per entry | the quantizer knows x and q(x); only the triangle inequality across nodes remains | implemented and tested; chunk-level cert/obs = 1.0 on all MAIN/TOPO/780m/1.3b runs (near-trivial there: the error is the last defect). **Informative on chains**: decode 2K median r int8 5.95 → 3.01, bf16 7.84 → 3.31 (flat in t); synthetic near-unit families 15.9 → 8.97 (int8), 156 → 8.27 (bf16) → **PASS** | `tests/test_realized_defect.py`, diag in D6 |
+| R1 (new, this chat) | **realized-defect certificate**: local defect = certified ‖q(x) − x‖ (run-time computable) instead of the worst case s/2 per entry | the quantizer knows x and q(x); only the triangle inequality across nodes remains | implemented and tested; chunk-level cert/obs = 1.0 for every RN/float quantizer on all MAIN/TOPO/780m/1.3b realized runs (SR rows keep T7 v3b, ≈ 9) (near-trivial there: the error is the last defect). **Informative on chains**: decode 2K median r int8 5.95 → 3.01, bf16 7.84 → 3.31 (flat in t); synthetic near-unit families 15.9 → 8.97 (int8), 156 → 8.27 (bf16) → **PASS** | `tests/test_realized_defect.py`, diag in D6 |
 | S1 (new) | **state-only quantization scope** (quantize only the stored scan outputs, internal summaries fp32) | in a state cache only stored states are low precision; avoids double, nearly idempotent quantization | diagnostic: cert/obs 3.5 → 1.75; Kogge–Stone vs sequential 1.04× (was 2.4–3×) | D6; Kaggle `cassq-setups` |
 | A2 | finer INT8 scale groups reach the 1e-2 certified target | smaller absmax | with worst-case defects PARTIAL (g = 16 still 0.024; gain ~g^0.3 because absmax ~ sqrt(2 ln g)); with realized defects, state-only: diagnostic 71–100 % but on MAIN (all layers, 4 windows) frac 0.59 (130m), 0.52 (780m), 0.66 (1.3b) → **PARTIAL** (P5 missed the 0.7 target) | `cert_130m_2048_groups.jsonl`, `runs/kaggle/setups`, `runs/kaggle/big`, D6, D8 |
 | A2' | column (value-axis) scales | LoReS-style grouping | **mildly negative, no bug** (D7): frac(1e-2) 0.08 vs 0.59 for g32; Δppl int8 +0.15 %, int4 +7.6 % (worse than per-row); outliers exist along both axes (6.8× along P, 10.4× along N) | `runs/kaggle/ppl`, `runs/kaggle/col_diag`, D7 |
-| R2 (variation of A2') | rank-1 two-sided scales c_n = sqrt(col absmax), RN rows | handles outliers on both axes | **PASS (promising, 130m only)**: end-state error int4 0.193 → 0.066 (r1_g32); Δppl int8_r1 +0.007 %, int4_r1 +0.73 %, int4_r1_g32 +0.58 %; at equal memory (int4_r1 4.375 bit) it beats int4_g32 (4.5 bit) and int5 (5.125 bit); certified bound proved (Lemma R2), 23.8 M checks, 0 violations. **Not novel as a quantizer: Q-Mamba DSQ (Findings ACL 2025)** | D7, D8, `runs/kaggle/col_diag` |
+| R2 (variation of A2') | rank-1 two-sided scales c_n = sqrt(col absmax), RN rows | handles outliers on both axes | **PASS (3 sizes)**: end-state error int4 0.193 → 0.066 (r1_g32); Δppl 130m int8_r1 +0.007 %, int4_r1 +0.73 %, int4_r1_g32 +0.58 %; 370m int4_r1_g32 +0.26 %; 780m +0.29 % (D9); at equal memory (int4_r1 4.375 bit) it beats int4_g32 (4.5 bit) and int5 (5.125 bit); certified bound proved (Lemma R2), 23.8 M checks, 0 violations. **Not novel as a quantizer: Q-Mamba DSQ (Findings ACL 2025)** | D7, D8, `runs/kaggle/col_diag` |
 | C-ppl | relative state error is a good quality proxy | — | **no**: INT8 state error 1.2 % costs only +0.026 % ppl | ppl table |
 | Alloc | decay-aware node allocation saves ≥ 30 % of bits | early chunks are attenuated by decays (tiny κ) | **PASS** for the final-state handoff: median 50 % (1e-2), 59 % (1e-3, 25 feasible cases), vs the strictest baseline | `alloc_130m_2048.jsonl` |
 | Decode-growth | deterministic decode r(t) grows like √T | worst-case sums accumulate | **wrong (good news)**: r flat at ~6–8 from t = 256 to 2048 (decays bound the effective window) | decode table |
@@ -195,7 +195,9 @@ At batch 32: 1.97 / 2.85 / 5.27 / 7.34 / 88 ms. P7: INT8 step 3.15× / 2.68× fp
 - 780m / 1.3b MAIN (2 windows): int8_rn cert/obs 3.48 / 3.48, int8_rn_g32 3.52 / 3.52, int8_sr (v3b) 8.77 / 8.56, bf16 4.72 / 4.71. State-only + realized: cert/obs 1.0; frac(1e-2) int8 0.05 / 0.06, int8_g32 0.52 / 0.66, bf16 1.0 / 1.0. 0 violations.
 - 130m setups: MAIN state-only + bound cert/obs 1.75 (int8), 2.42 (bf16); state-only + realized 1.0, frac(1e-2) int8_g32 0.59, int8_col 0.08, bf16 1.0; all-nodes + realized 1.0, int8_g32 0.52. TOPO (5 networks, chunk 64) state-only + bound: int8 1.74–1.77, bf16 2.37–2.49; realized 1.0 for every topology; v3b SR 8.98–9.21. Topology robustness confirmed (spread ≤ 1.05×).
 - ppl 370m (8 × 2048, exact 14.0441): int8 −0.005 %, int8_g32 −0.001 %, int6 +0.23 %, int4 +2.57 %, bf16 +0.001 %. 130m extra (16 × 2048, exact 21.2436): int8_g32 +0.003 %, int8_col +0.15 %, int5 +0.94 %, int6_g32 +0.11 %, int4_g32 +1.02 %, int4_col +7.6 %; R2: int8_r1 +0.007 %, int4_r1 +0.73 %, int4_r1_g32 +0.58 %.
-- Decode 2K realized: see R1 row.
+- Decode 2K realized: see R1 row. Decode 8K (1 window, 24 layers): worst-case r int8 6.13, bf16 8.09; realized int8 2.70, bf16 3.25; SR v3b 8.14; flat from t = 1024 to 8192.
+- 32K (layers 0/6/12/18): int8_rn 3.48, int8_g32 3.54, int8_sr 8.99, bf16 4.66; realized 1.0.
+- R2a ppl: 370m int4_r1_g32 +0.26 %, int6_r1 +0.03 %, int8_r1 −0.002 %; 780m (exact 12.9627) int4 +1.92 %, int4_g32 +1.12 %, int4_r1_g32 +0.29 %.
 
 ### 4.5 Engineering findings
 - The framework's chunked SSD hard-casts to fp32 even in an fp64 model: captured inputs differ by 1.2e-6
@@ -234,12 +236,12 @@ At batch 32: 1.97 / 2.85 / 5.27 / 7.34 / 88 ms. P7: INT8 step 3.15× / 2.68× fp
 
 | kernel | content | output files expected (copy into `runs/kaggle/`) |
 |---|---|---|
-| cassq-long (RUNNING) | 32K chunk-level cert (default + state-only/realized); 8K decode (realized + bound) | `cert_130m_32768_32k*.jsonl`, `decode_130m_8192_8k*.jsonl` |
+| cassq-long (DONE; both 32K cert commands OOM-killed → re-run locally with `--layers 0,6,12,18`, D9) | 32K chunk-level cert (default + state-only/realized); 8K decode (realized + bound) | `cert_130m_32768_32k*.jsonl`, `decode_130m_8192_8k*.jsonl` |
 | cassq-big (DONE → `runs/kaggle/big/`) | 780m and 1.3b MAIN (default + state-only/realized) | `cert_780m_2048_*.jsonl`, `cert_1.3b_2048_*.jsonl` |
 | cassq-setups (DONE → `runs/kaggle/setups/`) | alternative setups for the old FAILs: MAIN state-only/realized (10 quants incl. g32, col), all-nodes/realized, state-only/bound; TOPO state-only/realized, state-only/bound, all/realized; decode 2048 realized | `cert_130m_2048_main_*`, `cert_130m_2048_topo_*`, `decode_130m_2048_real.jsonl` |
 | cassq-ppl (DONE → `runs/kaggle/ppl/`) | ppl 370m (6 formats); 130m extra (g32, col, int5, int6_g32, int4_g32, int4_col) | `ppl_370m_2048.jsonl`, `ppl_130m_2048_extra.jsonl` |
 | cassq-gpubench (T4, DONE) | GPU micro-benchmark | `gpu_cache_bench.jsonl` |
-| cassq-r1ppl (RUNNING) | R2a: r1 ppl on 370m (8 windows) and 780m (4 windows, with exact fp64) | `ppl_370m_2048_r1.jsonl`, `ppl_780m_2048_r1.jsonl` → copy to `runs/kaggle/r1ppl/` |
+| cassq-r1ppl (DONE → `runs/kaggle/r1ppl/`) | R2a: r1 ppl on 370m (8 windows) and 780m (4 windows, with exact fp64) | `ppl_370m_2048_r1.jsonl`, `ppl_780m_2048_r1.jsonl` → copy to `runs/kaggle/r1ppl/` |
 
 - Builder: `research/cassq/kaggle/make_cassq_kernels.py OUTDIR USER JOB...`. It embeds code and data, pins
   transformers 5.27.1, runs the commands sequentially and writes `/kaggle/working/out` plus `progress.log`.
@@ -251,7 +253,7 @@ At batch 32: 1.97 / 2.85 / 5.27 / 7.34 / 88 ms. P7: INT8 step 3.15× / 2.68× fp
 
 ## 7. Next directions (ordered; the batch queue is `NEXT_RUNS.md`)
 1. Remaining reads: Pinelis 1994 page check (O4); Mathias 1995 vs T1/T2; **Q-Mamba PDF body** (exact DSQ formula, R2g). (2411.13601 / 2404.12556 done: §6.)
-2. Realized-defect certificate on long chains: answered for synthetic near-unit and 2K decode (informative, D6 follow-up, D8); 8K/32K pending in `cassq-long`. A combined bound must keep RN (deterministic) and SR (v3b) defects separate.
+2. Realized-defect certificate on long chains: answered for synthetic near-unit and 2K decode (informative, D6 follow-up, D8); 8K decode done (P4 PASS). A combined bound must keep RN (deterministic) and SR (v3b) defects separate.
 2b. R2f (r1 on MAIN, target frac ≥ 0.7), R2b–e, and R3 certified replay with a low-precision checkpoint (ReplaySSM regime): `NEXT_RUNS.md`.
 3. Readout bound (C4). Norm-only certificates cannot see the near-orthogonality of C_t and the error. Options:
    per-row certificates or an SR/v3b-style probabilistic readout.

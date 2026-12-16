@@ -3,6 +3,10 @@ kaggle/big/cert_1.3b_2048_outreal.jsonl: checks=37914624 violations=0
 kaggle/big/cert_780m_2048_main.jsonl: checks=37914624 violations=0
 kaggle/big/cert_780m_2048_outreal.jsonl: checks=28435968 violations=0
 kaggle/col_diag/cert_130m_2048_r1.jsonl: checks=23834880 violations=0
+kaggle/long/cert_130m_32768_32k_l4.jsonl: checks=12632448 violations=0
+kaggle/long/cert_130m_32768_32k_l4_outreal.jsonl: checks=9474336 violations=0
+kaggle/long/decode_130m_8192_8k.jsonl: checks=9438336 violations=0
+kaggle/long/decode_130m_8192_8k_real.jsonl: checks=14157504 violations=0
 kaggle/setups/cert_130m_2048_main_allreal.jsonl: checks=18957312 violations=0
 kaggle/setups/cert_130m_2048_main_outbound.jsonl: checks=14217984 violations=0
 kaggle/setups/cert_130m_2048_main_outreal.jsonl: checks=47393280 violations=0
@@ -22,4 +26,4 @@ wave2/cert_130m_2048_topo.jsonl: checks=35959680 violations=0
 wave2/decode_130m_2048.jsonl: checks=9441792 violations=0
 wave3/cert_130m_8192_8k.jsonl: checks=14212800 violations=0
 wave3/cert_370m_2048_main.jsonl: checks=44233728 violations=0
-TOTAL checks=547837808 violations=0
+TOTAL checks=593540432 violations=0

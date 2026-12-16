@@ -106,11 +106,13 @@ def cmd_cert(a):
     chunks = [int(c) for c in a.chunks.split(",")]
     tops = a.topologies.split(",")
     quants = a.quants.split(",")
-    prog = Prog(os.path.join(a.out, f"cert_{a.size}_{a.seqlen}{a.tag}.progress"), len(wins) * nl * len(chunks) * len(tops) * len(quants))
+    # --layers was silently ignored here before audit D9 (cert always used all layers)
+    layers_sel = list(range(nl)) if a.layers == "all" else [int(x) for x in a.layers.split(",")]
+    prog = Prog(os.path.join(a.out, f"cert_{a.size}_{a.seqlen}{a.tag}.progress"), len(wins) * len(layers_sel) * len(chunks) * len(tops) * len(quants))
     agg = {}
     for wi, ids in enumerate(wins):
-        layers = capture_layers(model, ids)
-        for li in range(nl):
+        layers = capture_layers(model, ids, keep=None if a.layers == "all" else set(layers_sel))
+        for li in layers_sel:
             xs, Bs, Cs, dt, A, D = layers[li]
             T, H, P = xs.shape
             N = Bs.shape[-1]
@@ -170,7 +172,7 @@ def cmd_cert(a):
     with open(os.path.join(a.out, f"cert_{a.size}_{a.seqlen}{a.tag}.jsonl"), "w") as f:
         for (chunk, top, qn), g in agg.items():
             f.write(json.dumps(dict(size=a.size, seqlen=a.seqlen, windows=len(wins), chunk=chunk, topology=top, quant=qn,
-                                    scope=a.scope, defect=a.defect,
+                                    scope=a.scope, defect=a.defect, layers=a.layers,
                                     certificate="T7v3b delta=%g" % DELTA if "_sr" in qn else "T1",
                                     violations=g["viol"], checks=g["checks"], y_violations=g["yviol"], y_checks=g["ychecks"],
                                     cert_over_obs=stats(g["ratio"]), r_head=stats(g["r_head"]),
@@ -188,7 +190,7 @@ def cmd_decode(a):
     prog = Prog(os.path.join(a.out, f"decode_{a.size}_{a.seqlen}{a.tag}.progress"), len(wins) * len(layers_sel) * len(quants))
     rows = []
     for wi, ids in enumerate(wins):
-        layers = capture_layers(model, ids)
+        layers = capture_layers(model, ids, keep=None if a.layers == "all" else set(layers_sel))
         for li in layers_sel:
             xs, Bs, Cs, dt, A, D = layers[li]
             T, H, P = xs.shape

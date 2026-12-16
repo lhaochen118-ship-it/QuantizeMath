@@ -20,11 +20,18 @@ import torch
 from ..model import mamba2_adapter as ma
 
 
-def capture_layers(model, ids, lean=None):
+def capture_layers(model, ids, lean=None, keep=None):
+    """keep: optional set of layer indices to store (memory: at 32K tokens one 130m layer is ~0.5 GB of fp64
+    inputs; storing all 24 layers OOM-killed the 30 GB Kaggle session, audit D9). keep implies lean."""
     T = ids.shape[-1]
+    if keep is not None:
+        lean = True
     if lean is None:
         lean = T * model.config.num_heads > 2048 * 24
     st = {}
+    # backbone only: the LM head is not needed for capture, and at 32K tokens fp64 logits alone are
+    # T x vocab x 8 B ~ 13 GB (this OOM-killed the 32K runs; audit D9)
+    fwd = getattr(model, "backbone", model)
     with ma.capture_scans(st), torch.no_grad():
         if lean:
             from .quality import make_scan_fn
@@ -33,16 +40,18 @@ def capture_layers(model, ids, lean=None):
             orig = mm.mamba2_scan_forward          # the capture wrapper installed above
 
             def lean_fn(module, hidden_states, B, C, dt, cache, **kw):
+                if keep is not None and module.layer_idx not in keep:
+                    return inner(module, hidden_states, B, C, dt)
                 st[module.layer_idx] = dict(x=hidden_states.detach().clone(), B=B.detach().clone(),
                                             C=C.detach().clone(), dt_raw=dt.detach().clone(), module=module)
                 return inner(module, hidden_states, B, C, dt)
             mm.mamba2_scan_forward = lean_fn
             try:
-                model(ids)
+                fwd(ids)
             finally:
                 mm.mamba2_scan_forward = orig
         else:
-            model(ids)
+            fwd(ids)
     out = {}
     for li, c in st.items():
         out[li] = ma.ssm_inputs(c["module"], c["x"], c["B"], c["C"], c["dt_raw"])

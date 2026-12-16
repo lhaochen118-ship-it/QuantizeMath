@@ -1,0 +1,9 @@
+05:33:54 [1/4] start: python scripts/run_model_eval.py cert /kaggle/working/out --seqlen 32768 --windows 1 --chunks 256 --topologies sequential --quants int8_rn,int8_rn_g32,int8_sr,bf16 --tag _32k
+05:40:23 [1/4] exit 137 after 389s
+05:40:23 [2/4] start: python scripts/run_model_eval.py cert /kaggle/working/out --seqlen 32768 --windows 1 --chunks 256 --topologies sequential --quants int8_rn,int8_rn_g32,bf16 --scope outputs --defect realized --tag _32k_outreal
+05:46:51 [2/4] exit 137 after 387s
+05:46:51 [3/4] start: python scripts/run_model_eval.py decode /kaggle/working/out --seqlen 8192 --windows 1 --chunk 256 --quants int8_rn,int8_sr,bf16 --defect realized --tag _8k_real
+06:40:03 [3/4] exit 0 after 3192s
+06:40:03 [4/4] start: python scripts/run_model_eval.py decode /kaggle/working/out --seqlen 8192 --windows 1 --chunk 256 --quants int8_rn,bf16 --tag _8k
+07:02:18 [4/4] exit 0 after 1335s
+07:02:18 ALL DONE

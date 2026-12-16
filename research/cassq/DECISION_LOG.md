@@ -122,7 +122,7 @@ Not done (no hardware path), stated now so the metric cannot be changed later:
 - FAIL: reserved for directions that are *clearly* bad after (i) a careful code review and (ii) at least one
   alternative setup. Examples: T7 v1/v2 (1e67, 1e138), certificates for non-normal matrices (1e14).
 
-**Re-examination of the D4 FAILs (code reviewed; no bug found; diagnostic on 130m layers 0/8/12/16/23):**
+**Re-examination of the D4 FAILs (code reviewed; no bug found; diagnostic on 130m, 1 window, ad-hoc loops over layer sets {0,12,23}, {0,8,16,23} and {0,11,23} — precise wording fixed in D9):**
 - *Criterion 3 (INT8 at 1e-2) and criterion 4 (topology):* at chunk level most heads have decays ≈ 0, so an
   output node ≈ its last leaf. Quantizing the leaf summary and then the node is then almost *idempotent* (same
   absmax, same grid): the true error does not add up, but the certificate counts both defects.
@@ -157,7 +157,7 @@ Synthetic run 5 (`runs/wave1/synthetic_run5_realized.jsonl`) has the same grid a
 `CASSQ_DEFECT=realized`: 274 672 checks, **0 violations**. cert/obs medians, worst-case defects (run 4) →
 realized defects (run 5):
 
-| quant | fast-decay families | near-unit families (near_unit, unit, small_write_near_unit) |
+| quant | other scalar families (strong, alternating, random, large_write_small_decay, zero) | near-unit families (near_unit, unit, small_write_near_unit) |
 |---|---|---|
 | int8_rn | 5.84 → 1.63 | 15.9 → 8.97 |
 | int4_rn | 6.81 → 1.45 | 17.0 → 6.85 |
@@ -193,7 +193,7 @@ an fp64 slack of 4u. Test: `tests/test_realized_defect.py::test_rank1_quantizer_
 - **ppl 130m, 16 windows** (`runs/kaggle/col_diag/ppl_130m_2048_r1.jsonl`): int8_rn_r1 +0.007 %, int4_rn_r1 **+0.73 %**,
   int4_rn_r1_g32 **+0.58 %**. Compare int4_rn +3.23 % and int4_rn_g32 +1.02 %. INT4 degradation is 5.6× smaller than
   per-row.
-- **Certificate** (`cert_130m_2048_r1.jsonl`; 1 window, layers 0/6/12/18, sequential + Kogge–Stone, state-only +
+- **Certificate** (`cert_130m_2048_r1.jsonl`; 1 window, **all 24 layers** (the `--layers 0,6,12,18` flag was silently ignored by cert before D9), chunks 256 and 64, sequential + Kogge–Stone, state-only +
   realized): 23 834 880 checks, **0 violations**, cert/obs 1.0. Median relative certificate: int4 row 0.21 → r1 0.085 →
   r1_g32 0.064. int8_r1 frac(1e-2) 0.73–0.97.
 - Overhead (corrected in D8; the first version said "+1.6 %", which was wrong): c_n adds N fp16 scales per head, i.e.
@@ -247,11 +247,64 @@ by ≤ 3·10⁻¹⁴ relative. This is irrelevant to the verdicts, but it must b
 - P4 decode with realized defects (2K, setups): **PASS**. Median r: int8_rn 5.95 → 3.01 (2.0×), bf16 7.84 → 3.31 (2.4×),
   fp16 7.84 → 3.32. Flat from t = 256 to 2048 and not ≈ 1, as predicted. The 8K part is pending (`cassq-long`).
 - P5 INT8 g32 frac(1e-2) ≥ 0.7 on MAIN (4 windows, all layers), state-only + realized: **MISS (mild)**. Observed 0.59
-  (130m), 0.52 (780m), 0.66 (1.3b). The earlier 71–100 % came from the 1-window, 3-layer diagnostic and does not
+  (130m), 0.52 (780m), 0.66 (1.3b). The earlier 71–100 % came from the 1-window diagnostic on 3–4 hand-picked layers and does not
   carry over to all layers. Second half: int8_rn_col is no better than g32 (0.08 vs 0.59): **PASS**. Variation already
-  run: int8_rn_r1 0.73–0.97 on 1 window × 4 layers (not yet on MAIN) → next batch R2f.
+  run: int8_rn_r1 0.73–0.97 on 1 window × all 24 layers (chunks 256/64, 2 topologies; not yet on the 4-window MAIN) → next batch R2f.
 - P6 ppl: **MOSTLY PASS** (D7).
 - P7 GPU bench (T4): an INT8 step costs 3.15× fp32 at batch 1 (just above the predicted 1.5–3×) and 2.68× at batch 32
   (inside). Certificate overhead +55 % (batch 1) and +39 % (batch 32), above the ≤ 30 % prediction: **MISS (mild;
   unfused PyTorch)**. Replay of 255 tokens costs 41 (batch 1) and 45 (batch 32) fp32 steps, as predicted (≥ 20):
   **PASS**. Also, bf16 is slower than fp32 on T4 (0.092 vs 0.067 ms; T4 has no native bf16).
+
+## D9 (16/12/2026): second self-audit (13 errors) — mechanical number check, reproduction guide, and more errors found
+The user asked again whether anything was missing. Instead of another ad-hoc read, I added `scripts/verify_claims.py`.
+It recomputes 70 quoted numbers (HANDOFF, KAGGLE_BATCH_REPORT, FINAL_REPORT, D6–D8) from the raw files: **70/70 match**
+after the fixes below. Every new quoted number should get a claim line there.
+
+**Errors found in this round (all fixed):**
+1. **`cmd_cert` silently ignored `--layers`.** The R2 certificate run described as "layers 0/6/12/18" actually covered all
+   24 layers (1 window, chunks 256 and 64). Its numbers are valid, but the description was wrong → corrected in D7, D8 and
+   FINAL_REPORT. cert now honours `--layers` and records it in each output row.
+2. **The 32K runs (P2) were OOM-killed on Kaggle** (exit 137, both cert commands of `cassq-long`). Two causes:
+   `capture_layers` stored fp64 inputs of all 24 layers (≈ 11 GB at 32K), and it ran the full LM, so the fp64 logits over
+   32K tokens took ≈ 13 GB. Fixes: `capture_layers(keep=…)` stores only the requested layers, and the capture calls
+   `model.backbone` (no LM head). The first local retry also died for the same logits reason before the backbone fix.
+   The P2 rerun is in progress (layers 0, 6, 12, 18; see the P2 note below).
+3. The D6 diagnostic was described as "layers 0/8/12/16/23" (D6) and as "3-layer" (D8). The session log shows hand-written
+   loops over {0,12,23}, {0,8,16,23} and {0,11,23}, 1 window → both descriptions made precise.
+4. FINAL_REPORT §9 said "780m/1.3b equal to 130m within 3 %". SR is 8.56 vs 9.05 (5.4 %) → "within 6 %", with the numbers.
+5. HANDOFF R1 row said cert/obs = 1.0 on "all" realized runs. True only for RN/float quantizers; SR rows stay ≈ 9 (T7 v3b)
+   → reworded.
+6. The synthetic table column "fast-decay families" actually pools every non-near-unit scalar family (strong,
+   alternating, random, large_write_small_decay, zero) → relabelled. The numbers were verified.
+7. FINAL_REPORT §2 (test cases) was still the D5 table (282 unit tests, 194 993 920 checks) → rows added for synthetic run
+   5, Kaggle big/setups/decode, and R2. The subtotal arithmetic was checked: 547 837 808.
+8. `NEXT_RUNS.md` still listed done items as open (A1', A2', B2, B3, B5, E1) → status table added at the top.
+9. `reports/WAVE3_4_STATUS.md` still said "no GPU" → addendum for the T4 micro-benchmark (Wave 4 gates still not met).
+10. The R2 quantizer had only one synthetic unit test → added to the full parametrised realized-defect grid (families ×
+    topologies × scopes) and to the decode-chain test. 776 tests pass.
+11. **No reproduction guide existed**, and the wave 1–3 commands were not written anywhere in the repo → `REPRODUCE.md`
+    (environment versions, data URL + SHA-256, exact command for every file, recovered from the session log; seeds;
+    non-determinism notes; what cannot be re-run: synthetic run 1 = T7 v1 code no longer exists).
+12. Irrelevant files `runs/wave2/*.state` (queue markers containing "done") → removed.
+13. While updating the docs for P2/R2a I first wrote check totals (588 360 512; 8K = 18 874 368) before computing them.
+    `count_checks.py` gives 593 540 432 and 23 595 840 (incl. T3) → corrected. Both totals are now claims in `verify_claims.py`
+    (91 claims, 91 OK).
+
+**P4, 8K part (`runs/kaggle/long/decode_130m_8192_8k{,_real}.jsonl`; 24 layers, 1 window, 23.6 M checks incl. T3, 0 violations):**
+median r: worst-case int8_rn 6.13 (t = 1024 → 8192: 5.85 → 6.13), bf16 8.09. Realized: int8_rn 2.70, bf16 3.25, int8_sr
+(v3b) 8.14. Flat in t, realized 2.3–2.5× tighter, not ≈ 1 → **P4 PASS** (both 2K and 8K).
+
+**P2, 32K (local rerun after fix 2; `runs/kaggle/long/cert_130m_32768_32k_l4{,_outreal}.jsonl`; 130m, 1 window × 32 768
+tokens, layers 0/6/12/18 only, chunk 256, sequential; 22.1 M checks, 0 violations; host memory in use peaked at ≈ 9.1 GB by `free -m`, sampled every 10 s):**
+worst-case cert/obs int8_rn 3.48, int8_rn_g32 3.54, int8_sr (v3b) 8.99, bf16 4.66 (2K MAIN: 3.49 / — / 9.06 / 4.74).
+Rel cert: int8 0.045 (2K 0.043), bf16 0.0078. State-only + realized: cert/obs 1.0; frac(1e-2) int8_g32 0.42, bf16 0.95.
+→ **P2 PASS** (prediction int8_rn 3.5 ± 0.2; realized 1.0–1.3). Caveat: 4 of 24 layers.
+
+**R2a (`runs/kaggle/r1ppl/`; built before fixes 6–7 of D8, irrelevant at 3e-14):** Δppl vs exact fp64.
+- 370m (8 × 2048, exact 14.0441): int4_rn +2.57 %, int4_rn_g32 +1.02 %, int4_rn_r1 +0.93 %, **int4_rn_r1_g32 +0.26 %**,
+  int6_rn_r1 +0.03 % (int6_rn +0.23 %), int8_rn_r1 −0.002 %.
+- 780m (4 × 2048, exact 12.9627): int4_rn +1.92 %, int4_rn_g32 +1.12 %, **int4_rn_r1_g32 +0.29 %**, int8_rn_r1 +0.01 %.
+- R2 replicates on 3 sizes: r1_g32 cuts INT4 degradation 4–10× vs per-row and 3.5–4× vs g32. Note r1 without g32 on 370m
+  (+0.93 %) is only slightly better than g32 (+1.02 %), so row grouping still matters. Verdict R2: **PASS (3 model sizes)**;
+  novelty only in the certificate (Q-Mamba DSQ).

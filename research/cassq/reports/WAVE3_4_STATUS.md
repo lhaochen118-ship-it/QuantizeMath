@@ -27,3 +27,10 @@ How to read this:
 - No latency is claimed. INT8 state requires dequantization in the decode kernel; its cost is unknown here.
 
 Next step (queued as NEXT_RUNS A3): measure vLLM Mamba2 decode with and without exact replay on a Kaggle T4.
+
+
+## Addendum (16/12/2026): a GPU micro-benchmark now exists
+The "no GPU" statement above was true for waves 1–3. Since then, a PyTorch-level benchmark ran on a Kaggle T4
+(`scripts/gpu_cache_bench.py`, `runs/kaggle/gpu_cache_bench.jsonl`; HANDOFF §4.4, KAGGLE_BATCH_REPORT P7). Batch 1:
+fp32 step 0.067 ms, int8 step 0.211 ms, int8 + certificate 0.328 ms, 255-token replay 2.75 ms. This is still not a
+fused low-bit kernel and not a vLLM comparison, so the Wave 4 gates remain **not met**.

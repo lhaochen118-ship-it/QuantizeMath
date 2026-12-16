@@ -1,21 +1,20 @@
 # Kaggle batch report (16/12/2026)
 
-Kernels: `cassq-big`, `cassq-setups`, `cassq-ppl` (CPU), `cassq-gpubench` (T4): DONE. `cassq-long` (32K cert, 8K decode) and
-`cassq-r1ppl` (R2a): RUNNING at the time of writing. Raw outputs are in `runs/kaggle/<job>/` (JSON lines, `progress.log`,
+Kernels: all DONE: `cassq-big`, `cassq-setups`, `cassq-ppl`, `cassq-long`, `cassq-r1ppl` (CPU), `cassq-gpubench` (T4). Both 32K cert
+commands of `cassq-long` were OOM-killed (exit 137) and re-run locally on 4 layers after fixing the capture (D9). Raw outputs are in `runs/kaggle/<job>/` (JSON lines, `progress.log`,
 command stdout tails). The predictions P1–P7 were written before the results (DECISION_LOG D6). Grades use the D6 scale and
 rules 13–15: mild misses were reviewed for bugs and given variations.
 
 ## Checks
-All runs: 0 violations. Per-file counts are in `CHECK_COUNTS.txt`. Kaggle + col_diag: 352 569 216 checks. Grand total:
-547 837 808, with 0 violations.
+All runs: 0 violations. Per-file counts are in `CHECK_COUNTS.txt`. Grand total: 593 540 432, with 0 violations (D9).
 
 ## Grades
 | prediction | result | grade |
 |---|---|---|
-| P1 0 violations | 0 in every finished file | PASS (pending `cassq-long`) |
-| P2 32K = 2K/8K | — | pending |
+| P1 0 violations | 0 in every file | PASS |
+| P2 32K = 2K/8K | int8_rn 3.48, int8_sr 8.99, bf16 4.66; realized 1.0 (layers 0/6/12/18) | PASS (4 layers) |
 | P3 780m/1.3b within 10 % of 130m/370m | int8_rn 3.48/3.48 (130m 3.48); int8_sr 8.77/8.56 (9.05); bf16 4.72/4.71 (4.74) | PASS |
-| P4 decode realized flat, 2–4× tighter, not ≈ 1 (2K part) | int8_rn 5.95 → 3.01; bf16 7.84 → 3.31; fp16 7.84 → 3.32; flat t = 256…2048 | PASS (8K pending) |
+| P4 decode realized flat, 2–4× tighter, not ≈ 1 | 2K: int8_rn 5.95 → 3.01; bf16 7.84 → 3.31; fp16 7.84 → 3.32. 8K: int8 6.13 → 2.70, bf16 8.09 → 3.25; flat | PASS |
 | P5 INT8 g32 frac(1e-2) ≥ 0.7 on MAIN (state-only, realized); col no better than g32 | 0.59 (130m), 0.52 (780m), 0.66 (1.3b); col 0.08 | MISS (mild) / PASS |
 | P6 ppl | 370m int8 −0.005 %, int4 +2.57 %; 130m int8_g32 +0.003 %, int4_g32 +1.02 % < 3.2 %; misses: int8_col +0.15 %, int5 +0.94 % | MOSTLY PASS |
 | P7 GPU | INT8 step 3.15× (b1) / 2.68× (b32) fp32; cert +55 % / +39 %; replay 41 / 45 fp32 steps | MIXED (cert overhead missed) |
@@ -64,5 +63,12 @@ scheme is prior art (Q-Mamba DSQ); the certificate is ours.
 See HANDOFF §4.4. bf16 is slower than fp32 on T4 (no native bf16). The certificate adds 39–55 % unfused; a fused kernel
 is needed before any systems claim.
 
+### R2a ppl (rank-1 scales on larger models)
+| model | int4_rn | int4_rn_g32 | int4_rn_r1 | int4_rn_r1_g32 | int8_rn_r1 |
+|---|---|---|---|---|---|
+| 130m | +3.23 % | +1.02 % | +0.73 % | +0.58 % | +0.007 % |
+| 370m | +2.57 % | +1.02 % | +0.93 % | +0.26 % | −0.002 % |
+| 780m | +1.92 % | +1.12 % | — | +0.29 % | +0.01 % |
+
 ## Follow-ups
-R2a (running), R2b–g, R3 (certified replay / low-precision checkpoint, ReplaySSM regime). See `NEXT_RUNS.md`.
+R2b–g, R3 (certified replay / low-precision checkpoint, ReplaySSM regime). See `NEXT_RUNS.md`.

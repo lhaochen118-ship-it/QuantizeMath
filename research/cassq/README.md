@@ -7,6 +7,8 @@ precision across scan nodes.
 
 ## Read in this order
 0. `HANDOFF.md`: the complete handoff of this chat (hypotheses, findings, Kaggle batch, next steps).
+0b. `REPRODUCE.md`: environment, data (URL + SHA-256), and the exact command behind every file in `runs/`.
+    `python scripts/verify_claims.py` re-derives every quoted number from the raw files.
 1. `reports/FINAL_REPORT.md`: the verdict, positive/negative counts, and honest acceptance assessment.
 2. `PRIOR_ART_AUDIT.md`: what is already known (T1/T2 as mathematics are not new).
 3. `PROOF_LEDGER.md`: statements and proofs T0–T7 (T7 v3b is the candidate contribution), plus open items.

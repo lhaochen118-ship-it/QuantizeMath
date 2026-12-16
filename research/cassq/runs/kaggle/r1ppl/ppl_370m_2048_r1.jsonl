@@ -1,0 +1,5 @@
+{"size": "370m", "seqlen": 2048, "windows": 8, "chunk": 256, "cfg": "int4_rn_g32", "ppl": 14.186864502345488, "sec": 310.3747398853302}
+{"size": "370m", "seqlen": 2048, "windows": 8, "chunk": 256, "cfg": "int4_rn_r1", "ppl": 14.174238558529252, "sec": 311.21200346946716}
+{"size": "370m", "seqlen": 2048, "windows": 8, "chunk": 256, "cfg": "int4_rn_r1_g32", "ppl": 14.080722436989419, "sec": 323.59995460510254}
+{"size": "370m", "seqlen": 2048, "windows": 8, "chunk": 256, "cfg": "int8_rn_r1", "ppl": 14.043812148418523, "sec": 331.4249289035797}
+{"size": "370m", "seqlen": 2048, "windows": 8, "chunk": 256, "cfg": "int6_rn_r1", "ppl": 14.047763179424253, "sec": 349.642290353775}
