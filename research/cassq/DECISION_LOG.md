@@ -308,3 +308,26 @@ Rel cert: int8 0.045 (2K 0.043), bf16 0.0078. State-only + realized: cert/obs 1.
 - R2 replicates on 3 sizes: r1_g32 cuts INT4 degradation 4–10× vs per-row and 3.5–4× vs g32. Note r1 without g32 on 370m
   (+0.93 %) is only slightly better than g32 (+1.02 %), so row grouping still matters. Verdict R2: **PASS (3 model sizes)**;
   novelty only in the certificate (Q-Mamba DSQ).
+
+## D10 (16/12/2026): third completeness audit — angles not covered by D9
+Method (rule 20), all extracted from the session log:
+- (a) the 6 subagent reports (60 log records, duplicates included): every arXiv id and DOI was checked against both branches.
+- (b) 45 ad-hoc analysis outputs (python snippets that printed medians): every number with two or more decimals was
+  checked, also in rounded form.
+- (c) every `.py` file was checked for a mention in the docs.
+- (d) the summaries (TL;DR, open items) were checked for staleness.
+- (e) every web query (27) and every subagent read (6) was checked against the prior-art logs.
+
+Findings and fixes:
+1. GPTQ line: arXiv 2602.07465 (MaCa, ICASSP 2026), read at abstract level on 14/12 by the first prior-art subagent, was
+   never recorded → added to the GPTQ `docs/HANDOFF.md` §11 and `docs/RESEARCH.md` references. It does not overlap
+   Theorems 1–4.
+2. CASS-Q: the 16 web queries and the subagent reads (including the failed ones: Mathias 403, Q-Mamba 404 and size limit)
+   were not logged verbatim → `PRIOR_ART_AUDIT.md` §8.
+3. HANDOFF TL;DR rows "strongest positive/negative" were stale (no Q-Mamba/ReplaySSM, P5, GPU overhead, 8K/32K, R2;
+   "1.04×" instead of ≤ 1.05×) → updated.
+4. PROOF_LEDGER open items had no status after D8 → O6 (RN round-off) and O7 (R2-SR) added, plus a status line. In
+   drafting I first marked O2 (the lower-bound family) as resolved, which was wrong; it is open (= C2). Corrected before
+   commit.
+5. (b), (c) and the GPTQ web queries found nothing missing. `tests/helpers.py` is a test utility; `experiments/explorations/t1–t8.py`
+   are documented as a range.

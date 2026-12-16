@@ -267,6 +267,12 @@ V_t = â_t² V_{t−1} + c_t² and M_t = max(|â_t| M_{t−1}, c_t), which is O(
 - O3: a run-time T7. **Resolved by T7 v3** (conditional on O4).
 - O4: check the step inequality E cosh(λ‖x+d‖) ≤ (1 + Eψ(λ‖d‖)) cosh(λ‖x‖) at page level in Pinelis (1994), Ann. Probab. 22(4):1679–1706. It is stated there for (2, D)-smooth spaces; a Hilbert space is (2, 1)-smooth. If the published constant differs, replace ψ by D²ψ.
 - O5: the SR bias term u‖x‖ assumes exact products q·s. This holds: q is an integer with |q| ≤ 127 and s is fp32, so the fp64 product is exact.
+- O6 (found in audit D8): the RN integer bound omitted the u‖x‖ round-off of fl(x/s). **Resolved**: Lemma Q-RN (below),
+  implemented. Earlier runs used a bound smaller by ≤ 3·10⁻¹⁴ relative; no verdict changes.
+- O7: Lemma R2 (rank-1 scales) proved; the SR variant (R2c: sr_var = Σ p(1−p)s²c_n²) is not yet implemented or proved.
+- O8 (open): a certified readout bound better than 46× (C4). (Tightness of T1-c is O2 = NEXT_RUNS C2.)
+Status summary (D10): open = O1 (matrix families), O2 (lower-bound family), O4 (Pinelis page check), O7-SR, O8;
+resolved = O3, O5, O6, Lemma R2.
 
 ## Lemma Q-RN (fp64 round-off in the integer quantizer; audit D8 item 6)
 Let s ≥ absmax(row)/qmax be an fp32 number (rounded up), t = fl(x/s) = (x/s)(1+δ) with |δ| ≤ u = 2⁻⁵³, and q = round(t).

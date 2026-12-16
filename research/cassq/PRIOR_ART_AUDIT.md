@@ -133,3 +133,40 @@ Still open: the Pinelis (1994) page check (O4) and Mathias (1995).
 
 Net effect on the novelty claim: unchanged for T1/T1-chain/T7 v3b (certificates). **R2 and the column-axis study are
 not new as quantization ideas** and must be presented as "certified version of Q-Mamba-style decoupled scales".
+
+## §8 Search log for the CASS-Q line (exact queries, in order; added in the D10 audit, extracted from the session log)
+Web searches, 15/12/2026, Wave 0:
+1. LinQuant functional invariances low-precision linear recurrences arXiv
+2. "Quantizing Recurrent Language Models Is Easier Than You Think" LoReS
+3. DAMP decay-aware mixed-precision recurrent state quantization arXiv 2026
+4. rounding error analysis parallel prefix scan associative scan floating point bound tree topology linear recurrence
+5. Mathias "instability of parallel prefix matrix multiplication" SIAM
+6. vLLM Mamba2 exact replay prefill decode consistency FP32 boundary state RFC 55524
+7. Mamba chunked scan numerical error certificate prefill decode discrepancy bound quantized chunk state SSD
+8. "Preserving Updates in Low-Bit Recurrent State Quantization" low-rank bypass bounded directional rounding
+9. STEPQuant "When and Where Errors Matter" delta-rule recurrent state quantization error propagation
+10. SSDi8 Mamba-2 low-precision prefill INT8 SSD kernel
+11. recursive doubling linear recurrence rounding error analysis Sameh Brent stability parallel triangular solver Higham
+
+16/12/2026, T7 novelty (§5–6):
+
+12. stochastic rounding variance probabilistic error bound Bernstein martingale El Arar Sohier Castro Petit
+13. stochastic rounding error analysis Freedman Bernstein inequality martingale variance-adaptive bound
+
+16/12/2026, R2 / state-cache prior art (§7):
+
+14. Quamba2 SSM state quantization Mamba2 per-head per-channel state cache int4
+15. quantizing Mamba SSM hidden state cache two-sided scaling outlier channels state dimension
+16. Q-Mamba state cache quantization decoupled scale arXiv 2025
+
+Full-text reads via the web-fetch subagent, with outcomes:
+| read | outcome |
+|---|---|
+| Mathias 1995, parallel prefix matrix multiplication (SIAM) | **failed**: SIAM 403; the eScholarship PDF was a different paper → C1 still open |
+| SR DAG martingale paper (arXiv 2411.13601) and 2404.12556 | read; comparison in §6 |
+| Q-Mamba DSQ (ACL Anthology preview PDF) | **failed** (HTTP 404) |
+| Q-Mamba landing page + PDF; ReplaySSM (arXiv 2610.13778) | Q-Mamba: abstract only (PDF > 10 MB limit) → exact DSQ formula UNVERIFIED (R2g). ReplaySSM: HTML read (first ~40k characters verbatim, the rest summarized by the subagent; the 1.8× vs 1.85×/2.10× throughput figures disagree on batch size and need a check against the paper's tables) |
+
+What a next session should search that was not searched: "certified" or "a posteriori" bounds for quantized KV/state
+caches in serving systems; Kahan-style compensated scans; interval or affine arithmetic for SSM inference; RWKV-7 and GLA
+state quantization (B4).
