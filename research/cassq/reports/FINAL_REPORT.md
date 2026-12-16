@@ -150,3 +150,16 @@ g = 16 (0.0067) would meet the target, but the certificate (3.6×) does not.
 Updated summary: **criteria 1, 2, 4, 5, 6, 7 PASS; 3 PARTIAL**. A new candidate tool was found while
 re-examining: the realized-defect certificate (R1 in HANDOFF §3), with an explicit caveat that it is near-trivial
 when decays vanish.
+
+
+## 9. Kaggle batch, R2 and self-audit (16/12/2026; details in `KAGGLE_BATCH_REPORT.md`, DECISION_LOG D7–D8)
+- Checks: 547 837 808 in total, **0 violations** (the Kaggle runs add 352 569 216).
+- Predictions: P1 PASS, P3 PASS (780m/1.3b equal to 130m within 3 %), P4 PASS (decode realized 2.0–2.4× tighter, flat),
+  P5 MISS (mild: INT8 g32 frac(1e-2) 0.52–0.66 < 0.7), P6 MOSTLY PASS, P7 MIXED (certificate overhead +39–55 %
+  unfused). P2 is pending (`cassq-long`).
+- New positive result: R2 rank-1 scales, int4 Δppl +0.58 % (per-row +3.23 %), certified. Negative for novelty: the scheme
+  is Q-Mamba DSQ (prior art, missed before D8). Column scales alone: mildly negative (no bug).
+- Self-audit D8 found 13 errors (bookkeeping, a stale handoff, a missed prior-art paper, a wrong overhead figure, and a
+  3e-14-size rigor gap in the RN bound) and fixed them all. No earlier verdict changes.
+- Acceptance odds: unchanged (top venue about 5–10 %, workshop about 40–60 %). The best framing is now "certificates for
+  existing state-cache schemes (DSQ scales, low-precision checkpoint + replay as in ReplaySSM)".

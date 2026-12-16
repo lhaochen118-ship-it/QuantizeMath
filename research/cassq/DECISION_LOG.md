@@ -183,8 +183,8 @@ ColIntQuantizer transposes correctly. Groups are of size P (64), versus N (128) 
 `scripts/col_axis_diag.py` (`runs/kaggle/col_diag/col_axis_130m.jsonl`, end-of-window states, 24 layers): outlier
 ratio max/median of axis absmax is 6.8 along P (value channels) and 10.4 along N. End-state relative error: int8 row
 0.0111 / col 0.0118 / g32 0.0082; int4 row 0.193 / col 0.191 / g32 0.138. Both axes carry outliers, so neither
-single-axis grouping is right. Grouping along P is worse on chunk summaries b = Σ w x Bᵀ, where x outlier channels
-dominate whole columns.
+single-axis grouping is right. *Unverified hypothesis*: grouping along P is worse on chunk summaries b = Σ w x Bᵀ,
+where x outlier channels dominate whole columns (not measured on the summaries themselves).
 
 **Variation (rule 15): R2, rank-1 two-sided scales** (`Rank1IntQuantizer`, names `int{b}_rn_r1[_gNN]`): divide by
 c_n = sqrt(column absmax), RN-quantize rows, multiply back. Certified entrywise bound |e_pn| ≤ s_{p,g} c_n / 2 plus
@@ -196,6 +196,62 @@ an fp64 slack of 4u. Test: `tests/test_realized_defect.py::test_rank1_quantizer_
 - **Certificate** (`cert_130m_2048_r1.jsonl`; 1 window, layers 0/6/12/18, sequential + Kogge–Stone, state-only +
   realized): 23 834 880 checks, **0 violations**, cert/obs 1.0. Median relative certificate: int4 row 0.21 → r1 0.085 →
   r1_g32 0.064. int8_r1 frac(1e-2) 0.73–0.97.
-- Overhead: N extra scales per head (128 per 64×128 state, +1.6 % at fp16 for int8 with g = N).
-- Verdict: **PASS (promising, single model)**. Next: 370m/780m ppl, decode chains with r1, and r1 with SR (needs a
+- Overhead (corrected in D8; the first version said "+1.6 %", which was wrong): c_n adds N fp16 scales per head, i.e.
+  16·128/8192 = 0.25 bit/element. Bits per element: int4_rn 4.125, int4_rn_r1 4.375, int4_rn_g32 4.5, int4_rn_r1_g32 4.75,
+  int5_rn 5.125. Iso-memory comparison: int4_rn_r1 (4.375 b, +0.73 %) beats int4_rn_g32 (4.5 b, +1.02 %) and int5_rn
+  (5.125 b, +0.94 %).
+- Verdict: **PASS (promising, single model)**. **Prior-art correction (D8):** two-sided state/channel scales for the
+  Mamba state cache are already in Q-Mamba DSQ (Findings ACL 2025). R2 is NOT a new quantization scheme; only the
+  certified bound and its use inside the scan certificate are ours. Next: 370m/780m ppl, decode chains with r1, and r1 with SR (needs a
   v3b variance with the c_n weights: p(1−p)s²c_n²).
+
+## D8 (16/12/2026): self-audit (13 errors) after the user asked "is anything still missing?" — every error found, and the Kaggle grades
+**Errors found in my own work and fixed (in order found):**
+1. `HANDOFF.md` linked `reports/KAGGLE_BATCH_REPORT.md`, which did not exist → written now.
+2. `HANDOFF.md` was stale: 604 tests, "4 kernels running", no D7/R2, A2' still "NOT YET" → updated.
+3. `research/cassq/kaggle/make_cassq_kernels.py` (new job `cassq-r1ppl`) was pushed to Kaggle but not committed → committed.
+4. `pytest` from the repository root failed to collect `research/cassq/package_v2/tests` (the uploaded package was
+   not importable) → `package_v2/tests/conftest.py` adds its path; 616 tests pass (605 + 11).
+5. `scripts/count_checks.py` globbed only `runs/wave*`, so all Kaggle and col_diag checks were silently left out of
+   the total → now recursive. TOTAL 547 837 808 checks, 0 violations (was reported as 195 268 592).
+6. **Rigor gap (pre-existing since wave 1):** the IntQuantizer RN bound was Σ(s/2)² only. With y = fl(x/s) the true
+   entrywise bound is s/2 + u|x| (q·s is exact in fp64). Fixed: bound ← (bound + u‖x‖)(1 + γ_{n+4}). Effect ≤
+   2u·qmax ≈ 3·10⁻¹⁴ relative, far below every observed cert/obs margin (min cert/obs over all runs ≥ 1.0000000010),
+   so no earlier verdict changes, but previous runs used the slightly-too-small bound. Realized-defect results were
+   never affected (realized_norm is rigorous and is used through min(bound, realized)).
+7. R2 Rank1IntQuantizer slack was 4u‖x‖, which misses O(u²) terms and the fp evaluation of the norms → now
+   (‖ent‖ + 5u‖x‖)(1 + γ_{d+8}); proof in PROOF_LEDGER §R2.
+8. D7 overhead figure "+1.6 %" was wrong → 0.25 bit/element (bits table in D7).
+9. D7 presented an explanation of the col miss as fact → now labelled as an unverified hypothesis.
+10. **Prior art missed for R2:** Q-Mamba (Chen et al., Findings ACL 2025, DOI 10.18653/v1/2025.findings-acl.551)
+    proposes Decoupled Scale Quantization: separate scales along state and channel dimensions for a 4-bit Mamba state
+    cache (Mamba2-2.7B W8A8H4: −2.13 % average zero-shot accuracy). R2 is not novel as a scheme. Also missed:
+    ReplaySSM (arXiv 2610.13778): "Cache SSM inputs, not state", a checkpoint plus a buffer of L = 16 inputs, replayed.
+    It is directly related to our T3/replay question and the GPU replay bench, and it has no certified bound.
+    See PRIOR_ART_AUDIT §7.
+11. The int5 miss in P6 (+0.94 % vs ≈ +0.5 % predicted) was not explained in D7: the prediction was badly calibrated.
+    Per-row int4 +3.23 % and int6 about +0.2 % give a geometric interpolation of ≈ +0.8 % for int5, which is close to
+    what was observed. No bug.
+12. `scripts/summarize_cassq.py` also globbed only `runs/wave*`, so `RESULTS_SUMMARY.md` had no Kaggle rows → recursive;
+    regenerated (358 lines).
+13. While drafting `KAGGLE_BATCH_REPORT.md` I first quoted the T3 bound/disc from window 0 / layer 0 only → replaced by
+    medians over all 48 pairs (int8 8.13 → 4.92, bf16 5.45 → 4.09). The cert frac/cert-obs tables were checked: each file
+    has exactly one record per (quant, topology, chunk), so those numbers are the full-run values.
+Note: `cassq-long` and `cassq-r1ppl` were built before fix 6 (RN u‖x‖ term) and fix 7 (R2 slack). Their bounds are smaller
+by ≤ 3·10⁻¹⁴ relative. This is irrelevant to the verdicts, but it must be stated.
+
+**Kaggle batch graded against D6 P1–P7** (details: `reports/KAGGLE_BATCH_REPORT.md`):
+- P1 0 violations: **PASS** so far (setups, big, ppl-side cert, col_diag; `cassq-long` pending).
+- P2 32K: pending (`cassq-long`).
+- P3 780m/1.3b: **PASS**. int8_rn cert/obs 3.48 / 3.48; int8_sr 8.77 / 8.56; bf16 4.72 / 4.71 (130m: 3.48 / 9.05 / 4.74).
+- P4 decode with realized defects (2K, setups): **PASS**. Median r: int8_rn 5.95 → 3.01 (2.0×), bf16 7.84 → 3.31 (2.4×),
+  fp16 7.84 → 3.32. Flat from t = 256 to 2048 and not ≈ 1, as predicted. The 8K part is pending (`cassq-long`).
+- P5 INT8 g32 frac(1e-2) ≥ 0.7 on MAIN (4 windows, all layers), state-only + realized: **MISS (mild)**. Observed 0.59
+  (130m), 0.52 (780m), 0.66 (1.3b). The earlier 71–100 % came from the 1-window, 3-layer diagnostic and does not
+  carry over to all layers. Second half: int8_rn_col is no better than g32 (0.08 vs 0.59): **PASS**. Variation already
+  run: int8_rn_r1 0.73–0.97 on 1 window × 4 layers (not yet on MAIN) → next batch R2f.
+- P6 ppl: **MOSTLY PASS** (D7).
+- P7 GPU bench (T4): an INT8 step costs 3.15× fp32 at batch 1 (just above the predicted 1.5–3×) and 2.68× at batch 32
+  (inside). Certificate overhead +55 % (batch 1) and +39 % (batch 32), above the ≤ 30 % prediction: **MISS (mild;
+  unfused PyTorch)**. Replay of 255 tokens costs 41 (batch 1) and 45 (batch 32) fp32 steps, as predicted (≥ 20):
+  **PASS**. Also, bf16 is slower than fp32 on T4 (0.092 vs 0.067 ms; T4 has no native bf16).

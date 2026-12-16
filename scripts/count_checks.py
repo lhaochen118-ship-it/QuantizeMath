@@ -3,7 +3,7 @@ import glob, json, os
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "research", "cassq", "runs")
 tot = viol = 0
 lines = []
-for p in sorted(glob.glob(os.path.join(ROOT, "wave*", "*.jsonl"))):
+for p in sorted(glob.glob(os.path.join(ROOT, "**", "*.jsonl"), recursive=True)):
     n = v = 0
     for l in open(p):
         r = json.loads(l)

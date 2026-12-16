@@ -120,3 +120,16 @@ T7 v3b is therefore a **defensible incremental contribution** (an application/ad
 ingredient), not new probability theory. The status of item A1' changes from "MUST READ" to done.
 
 Still open: the Pinelis (1994) page check (O4) and Mathias (1995).
+
+## §7 State-cache quantization and replay for SSMs (added in audit D8: missed before)
+| Work | What it does | Overlap with CASS-Q | What CASS-Q adds |
+|---|---|---|---|
+| Q-Mamba (Chen T., Chen Y., Wang, Xu, Zhu, Cheng; Findings ACL 2025, DOI 10.18653/v1/2025.findings-acl.551) | PTQ of Mamba weights, activations **and the state cache**. *Decoupled Scale Quantization* (DSQ): separate scales along the state and channel dimensions, against outliers in both. *Efficient Selectivity Reconstruction* for parallel scans. Mamba2-2.7B W8A8H4: 50 % memory saving, −2.13 % average zero-shot accuracy | **R2 (rank-1 scales) is essentially DSQ**. Our col-axis diagnostic (outliers along both P and N) restates their observation | certified per-step defect bound for two-sided scales (Lemma R2) and its use in the T1/T1-chain certificate; ppl numbers on Mamba2 130m with exact fp64 reference. Only the abstract was read (PDF too large to fetch): the exact DSQ scale formula (product form? sqrt balancing? static vs dynamic) is UNVERIFIED |
+| ReplaySSM (arXiv 2610.13778) | "Cache SSM inputs, not state": a checkpoint plus a buffer of the last L = 16 inputs (α_j, v_j, k_j), and the state rebuilt by replay; flush folds the buffer into a high-precision checkpoint. Halves state traffic; vLLM, Mamba-2 and GDN models up to 120B. Error analysis assumes independent errors; no certified bound. Mentions Q-Mamba decoupled scales as complementary | our T3 (prefill/decode discrepancy) and the GPU replay bench (replay of 255 tokens costs about 41 fp32 steps) study the same trade-off. Their L = 16 makes replay cheap; our 255-token replay is a different regime | T1-chain/T7 certificates could certify the replayed state and a low-precision checkpoint: a concrete next direction (NEXT_RUNS R3) |
+| Quamba (arXiv 2410.13229), Quamba2 (ICML 2025, arXiv 2503.22879) | PTQ for selective SSMs: W8A8, W4A8, W4A16; Quamba2 sort-and-cluster of heads/channels for x, per-state-group quantization of B/C | quantization of SSM inputs and parameters, not a certified state cache | certificates |
+| SSDi8 (arXiv 2608.21952) | 8-bit quantization of State Space Duality: two axes with distinct outlier distributions, per-channel error correction | same two-axis outlier observation | certificates |
+| Mamba-PTQ (arXiv 2407.12397) | outlier channels in recurrent LLMs (< 1 % of channels in in/x/out projections) | outlier observation | — |
+| SmoothQuant (Xiao et al. 2023), KIVI (Liu et al. 2024) | per-channel smoothing with sqrt (α = 0.5) migration; KV cache with per-channel keys and per-token values | the sqrt(column absmax) migration in R2 is the SmoothQuant α = 0.5 recipe; row/column axis choice mirrors KIVI | — |
+
+Net effect on the novelty claim: unchanged for T1/T1-chain/T7 v3b (certificates). **R2 and the column-axis study are
+not new as quantization ideas** and must be presented as "certified version of Q-Mamba-style decoupled scales".

@@ -10,8 +10,9 @@ precision across scan nodes.
 1. `reports/FINAL_REPORT.md`: the verdict, positive/negative counts, and honest acceptance assessment.
 2. `PRIOR_ART_AUDIT.md`: what is already known (T1/T2 as mathematics are not new).
 3. `PROOF_LEDGER.md`: statements and proofs T0–T7 (T7 v3b is the candidate contribution), plus open items.
-4. `DECISION_LOG.md`: D0–D5, including the Wave 2 pre-registration (D4) and every change after it (D5).
-5. `reports/WAVE1_REPORT.md`, `reports/WAVE2_REPORT.md`, `reports/WAVE3_4_STATUS.md`.
+4. `DECISION_LOG.md`: D0–D8, including the Wave 2 pre-registration (D4), every change after it (D5), the re-grading (D6),
+   the R2 rank-1 direction (D7) and the self-audit with all errors found and fixed (D8).
+5. `reports/WAVE1_REPORT.md`, `reports/WAVE2_REPORT.md`, `reports/WAVE3_4_STATUS.md`, `reports/KAGGLE_BATCH_REPORT.md`.
 6. `reports/RESULTS_SUMMARY.md`: a mechanical table of every run (`python scripts/summarize_cassq.py`).
 7. `counterexamples/`: CE-01..CE-03.
 8. `NEXT_RUNS.md`: the queue of directions for the next batch.
@@ -22,7 +23,9 @@ precision across scan nodes.
 - `scripts/run_synthetic.py`: Wave 1 sweep. The `CASSQ_SR` environment variable selects the SR certificate
   version: v2 / v3 / v3b.
 - `scripts/run_model_eval.py`: Wave 2/3 on HF Mamba2 (cert / decode / alloc / ppl).
-- `scripts/summarize_cassq.py`: regenerates `reports/RESULTS_SUMMARY.md`.
+- `scripts/summarize_cassq.py`: regenerates `reports/RESULTS_SUMMARY.md` (all of `runs/`, Kaggle included).
+- `scripts/count_checks.py > reports/CHECK_COUNTS.txt`: total checks and violations.
+- `scripts/col_axis_diag.py SIZE T OUT`: row/col/g32/rank-1 state-quantization error on real Mamba2 states (`CASSQ_DATA`).
 - `research/cassq/package_v2/`: the specification package as received (its reference tests pass).
 
 ## Reproduce

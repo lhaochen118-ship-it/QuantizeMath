@@ -96,6 +96,13 @@ class IntQuantizer:
         # per-row entrywise bound step*s, norm over all entries
         rb = (step * s) ** 2 * self.group
         bound = torch.sqrt(rb.sum(-1)) + clip_excess
+        if self.mode == "rn":
+            # fp64 round-off of y = fl(x/s) = (x/s)(1+d): |q s - x| <= s/2 + u|x| entrywise (q*s itself
+            # is exact: |q| <= 2^7, s fp32). Plus (1+gamma_{n+4}) for the fp computation of the norms.
+            # Audit D8: this u||x|| term was missing before (effect <= 2u*qmax ~ 3e-14 relative).
+            k = x.shape[-1] + 4
+            uu = 2.0 ** -53
+            bound = (bound + uu * torch.linalg.vector_norm(x, dim=-1)) * (1 + k * uu / (1 - k * uu))
         if self.mode == "sr":
             return QResult(val, bound, stochastic=True, sr_var=sr_var, sr_max=sr_max)
         return QResult(val, bound, realized=torch.minimum(bound, realized_norm(val, x)))
@@ -154,7 +161,7 @@ class Rank1IntQuantizer:
     c_n = sqrt(column absmax over P), quantize rows (groups of g along N) with
     dynamic absmax RN, multiply back. Defect e_pn = (q(y) - y)_pn c_n, so
     |e_pn| <= s_{p,g}/2 * c_n entrywise; the fp64 divide/multiply round-off is
-    covered by an extra 4u||x|| + 4u*bound slack. Realized defect as usual."""
+    covered by 5u||x|| and a (1+gamma_{d+8}) factor. Realized defect as usual."""
 
     def __init__(self, bits, N, group=None, mode="rn"):
         assert mode == "rn", "rank-1 scaling implemented for RN only"
@@ -174,9 +181,13 @@ class Rank1IntQuantizer:
         q = torch.round(y / safe).clamp(-qmax(self.bits), qmax(self.bits))
         val = (torch.where(s > 0, q * s, torch.zeros_like(y)).reshape(H, P, N) * c).reshape(H, d)
         ent = (0.5 * s.expand_as(y)).reshape(H, P, N) * c
+        # e = (q - t) s c + h[(1+d1)(1+d2) - 1] + q s c[(1+d3)(1+d4) - 1] with |q - t| <= 1/2
+        # (absmax scale rounded up => no clamping), so |e| <= (s c/2)(1+2u+O(u^2)) + 5u|h| entrywise;
+        # (1+gamma_{d+8}) also covers the fp evaluation of both norms (PROOF_LEDGER R2).
         u = 2.0 ** -53
-        bound = torch.linalg.vector_norm(ent.reshape(H, -1), dim=-1) * (1 + 4 * u) \
-            + 4 * u * torch.linalg.vector_norm(x, dim=-1)
+        k = d + 8
+        bound = (torch.linalg.vector_norm(ent.reshape(H, -1), dim=-1)
+                 + 5 * u * torch.linalg.vector_norm(x, dim=-1)) * (1 + k * u / (1 - k * u))
         return QResult(val, bound, realized=torch.minimum(bound, realized_norm(val, x)))
 
 

@@ -107,3 +107,13 @@ at 2048, decode chain, ppl at 2048 (130m), integer and continuous allocation, an
 - R2c: SR variant `int4_sr_r1` (implement sr_var = Σ p(1−p) s² c_n², sr_max = max s c_n max(p, 1−p)) and T7 v3b.
 - R2d: power-of-two c_n (shift-only dequant) and c_n from a calibration window (static), with a fail-closed check.
 - R2e: GPU cost of r1 dequant in `scripts/gpu_cache_bench.py` (one extra broadcast multiply).
+- R2f: MAIN setting (4 windows, all layers, state-only + realized) for `int8_rn_r1,int8_rn_r1_g32,int4_rn_r1_g32`: does frac(1e-2) reach the
+  P5 target of 0.7 that int8_rn_g32 missed (0.52–0.66)?
+- R2g (prior art, D8): read the Q-Mamba PDF body (fetch failed, > 10 MB) and implement its exact DSQ formula as a baseline next to R2.
+  R2 is presented only as a *certified* DSQ-style quantizer.
+
+## R3: certified replay / low-precision checkpoint (from ReplaySSM, arXiv 2610.13778; added in D8)
+- R3a: certify ReplaySSM-style state = γ·S_ckpt + Σ γ v kᵀ with an INT8/FP8 checkpoint and an L = 16 fp32 buffer. The T1-chain
+  bound with a single checkpoint defect is ‖Π a‖·defect(ckpt) + buffer fp-error. Measure cert/obs and ppl on 130m and 370m.
+- R3b: GPU bench with L = 16 replay (vs our 255-token replay) in `scripts/gpu_cache_bench.py`.
+- R3c: compare with their "independent errors" analysis: does T7 v3b with SR checkpoints give a rigorous version?

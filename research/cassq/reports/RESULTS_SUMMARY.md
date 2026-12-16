@@ -58,6 +58,161 @@ checks: 274672; certificate violations: **0**; fail-closed / errored configurati
 | scalar | int8_rn | 144 | 8.65 | 455 | 10.1 | – |
 | scalar | int8_sr | 144 | 9.56 | 11.2 | 3.9 | 1.15 |
 
+## Wave 1 — synthetic_run5_realized (864 configurations; )
+
+checks: 274672; certificate violations: **0**; fail-closed / errored configurations: 36
+
+| algebra | quant | configs | median of per-config median cert/obs | max of medians | median naive/cert | SR: median (SR-as-deterministic / T7) |
+|---|---|---|---|---|---|---|
+| matrix | bf16 | 36 | 1.16e+07 | 1.3e+14 | 0.758 | – |
+| matrix | fp16 | 36 | 7.58e+06 | 2.38e+14 | 0.76 | – |
+| scalar | bf16 | 144 | 1.85 | 23 | 22.7 | – |
+| scalar | int4_rn | 162 | 1.71 | 17.9 | 22.5 | – |
+| scalar | int4_sr | 162 | 9.98 | 11 | 3.96 | 1.39 |
+| scalar | int8_rn | 144 | 1.93 | 18.4 | 22.2 | – |
+| scalar | int8_sr | 144 | 9.56 | 11.2 | 3.9 | 1.15 |
+
+## Chunk-level prefill certificates — `kaggle/big/cert_1.3b_2048_main.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1.3b | 2048 | 256 | sequential | int8_rn | T1 | 55296 | 0 | 12582912 | 0 | 3.48 | 3.48 | 3.74 | 0.0407 | 0.238 | 0.0119 | 42.9 | 0 |
+| 1.3b | 2048 | 256 | sequential | int8_rn_g32 | T1 | 55296 | 0 | 12582912 | 0 | 3.52 | 3.52 | 3.81 | 0.0288 | 0.137 | 0.00826 | 43.4 | 0 |
+| 1.3b | 2048 | 256 | sequential | int8_sr | T7v3b delta=1e-06 | 55296 | 0 | 12582912 | 0 | 8.56 | 8.7 | 9.88 | 0.147 | 0.492 | 0.0169 | 104 | 0 |
+| 1.3b | 2048 | 256 | sequential | bf16 | T1 | 55296 | 0 | 12582912 | 0 | 4.71 | 4.67 | 5.42 | 0.00781 | 0.034 | 0.00168 | 52.9 | 0.863 |
+
+## Chunk-level prefill certificates — `kaggle/big/cert_1.3b_2048_outreal.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1.3b | 2048 | 256 | sequential | int8_rn | T1 | 55296 | 0 | 12582912 | 0 | 1 | 1 | 1.63 | 0.0118 | 0.105 | 0.0115 | 13.2 | 0.0649 |
+| 1.3b | 2048 | 256 | sequential | int8_rn_g32 | T1 | 55296 | 0 | 12582912 | 0 | 1 | 1 | 1.63 | 0.00819 | 0.0596 | 0.00809 | 13.2 | 0.665 |
+| 1.3b | 2048 | 256 | sequential | bf16 | T1 | 55296 | 0 | 12582912 | 0 | 1 | 1 | 1.58 | 0.00167 | 0.0114 | 0.00166 | 12.4 | 0.999 |
+
+## Chunk-level prefill certificates — `kaggle/big/cert_780m_2048_main.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 780m | 2048 | 256 | sequential | int8_rn | T1 | 41472 | 0 | 9437184 | 0 | 3.48 | 3.48 | 4.16 | 0.0455 | 0.22 | 0.0131 | 44.2 | 0 |
+| 780m | 2048 | 256 | sequential | int8_rn_g32 | T1 | 41472 | 0 | 9437184 | 0 | 3.52 | 3.51 | 4.24 | 0.0308 | 0.122 | 0.00887 | 44.9 | 0 |
+| 780m | 2048 | 256 | sequential | int8_sr | T7v3b delta=1e-06 | 41472 | 0 | 9437184 | 0 | 8.77 | 8.95 | 10 | 0.165 | 0.479 | 0.0187 | 107 | 0 |
+| 780m | 2048 | 256 | sequential | bf16 | T1 | 41472 | 0 | 9437184 | 0 | 4.72 | 4.66 | 5.74 | 0.00781 | 0.0347 | 0.00169 | 57.5 | 0.844 |
+
+## Chunk-level prefill certificates — `kaggle/big/cert_780m_2048_outreal.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 780m | 2048 | 256 | sequential | int8_rn | T1 | 41472 | 0 | 9437184 | 0 | 1 | 1 | 1.83 | 0.0132 | 0.0923 | 0.0128 | 13.8 | 0.053 |
+| 780m | 2048 | 256 | sequential | int8_rn_g32 | T1 | 41472 | 0 | 9437184 | 0 | 1 | 1 | 1.83 | 0.00878 | 0.0539 | 0.00866 | 13.9 | 0.52 |
+| 780m | 2048 | 256 | sequential | bf16 | T1 | 41472 | 0 | 9437184 | 0 | 1 | 1 | 1.79 | 0.00168 | 0.011 | 0.00167 | 13.7 | 0.999 |
+
+## Chunk-level prefill certificates — `kaggle/col_diag/cert_130m_2048_r1.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 130m | 2048 | 256 | sequential | int8_rn_r1 | T1 | 5184 | 0 | 1179648 | 0 | 1 | 1 | 2.07 | 0.00454 | 0.0389 | 0.00448 | 14.7 | 0.832 |
+| 130m | 2048 | 256 | sequential | int4_rn_r1 | T1 | 5184 | 0 | 1179648 | 0 | 1 | 1 | 1.92 | 0.0842 | 0.691 | 0.0836 | 14.2 | 0 |
+| 130m | 2048 | 256 | sequential | int4_rn_r1_g32 | T1 | 5184 | 0 | 1179648 | 0 | 1 | 1 | 1.97 | 0.064 | 0.548 | 0.0632 | 14.8 | 0 |
+| 130m | 2048 | 256 | sequential | int4_rn | T1 | 5184 | 0 | 1179648 | 0 | 1 | 1 | 1.57 | 0.216 | 0.954 | 0.21 | 15.2 | 0 |
+| 130m | 2048 | 256 | sequential | int4_rn_g32 | T1 | 5184 | 0 | 1179648 | 0 | 1 | 1 | 1.67 | 0.149 | 0.676 | 0.146 | 15.4 | 0 |
+| 130m | 2048 | 256 | kogge_stone | int8_rn_r1 | T1 | 5184 | 0 | 1179648 | 0 | 1 | 1 | 1.22 | 0.00445 | 0.0145 | 0.00442 | 13.1 | 0.967 |
+| 130m | 2048 | 256 | kogge_stone | int4_rn_r1 | T1 | 5184 | 0 | 1179648 | 0 | 1 | 1 | 1.21 | 0.0829 | 0.261 | 0.0825 | 12.9 | 0 |
+| 130m | 2048 | 256 | kogge_stone | int4_rn_r1_g32 | T1 | 5184 | 0 | 1179648 | 0 | 1 | 1 | 1.22 | 0.0626 | 0.205 | 0.0623 | 13.3 | 0 |
+| 130m | 2048 | 256 | kogge_stone | int4_rn | T1 | 5184 | 0 | 1179648 | 0 | 1 | 1 | 1.14 | 0.206 | 0.489 | 0.204 | 13.8 | 0 |
+| 130m | 2048 | 256 | kogge_stone | int4_rn_g32 | T1 | 5184 | 0 | 1179648 | 0 | 1 | 1 | 1.17 | 0.144 | 0.308 | 0.142 | 13.9 | 0 |
+| 130m | 2048 | 64 | sequential | int8_rn_r1 | T1 | 19008 | 0 | 1179648 | 0 | 1 | 1 | 4.11 | 0.00475 | 0.149 | 0.00459 | 15.4 | 0.731 |
+| 130m | 2048 | 64 | sequential | int4_rn_r1 | T1 | 19008 | 0 | 1179648 | 0 | 1 | 1 | 2.51 | 0.0878 | 2.22 | 0.0862 | 14.6 | 0 |
+| 130m | 2048 | 64 | sequential | int4_rn_r1_g32 | T1 | 19008 | 0 | 1179648 | 0 | 1 | 1 | 2.77 | 0.0659 | 1.85 | 0.0647 | 15.1 | 0 |
+| 130m | 2048 | 64 | sequential | int4_rn | T1 | 19008 | 0 | 1179648 | 0 | 1 | 1 | 2.17 | 0.225 | 2.57 | 0.217 | 15.9 | 0 |
+| 130m | 2048 | 64 | sequential | int4_rn_g32 | T1 | 19008 | 0 | 1179648 | 0 | 1 | 1 | 2.37 | 0.156 | 2.04 | 0.151 | 16 | 0 |
+| 130m | 2048 | 64 | kogge_stone | int8_rn_r1 | T1 | 19008 | 0 | 1179648 | 0 | 1 | 1 | 1.45 | 0.00448 | 0.0196 | 0.00444 | 12.9 | 0.899 |
+| 130m | 2048 | 64 | kogge_stone | int4_rn_r1 | T1 | 19008 | 0 | 1179648 | 0 | 1 | 1 | 1.45 | 0.0833 | 0.353 | 0.0826 | 12.8 | 0 |
+| 130m | 2048 | 64 | kogge_stone | int4_rn_r1_g32 | T1 | 19008 | 0 | 1179648 | 0 | 1 | 1 | 1.46 | 0.063 | 0.277 | 0.0624 | 13.1 | 0 |
+| 130m | 2048 | 64 | kogge_stone | int4_rn | T1 | 19008 | 0 | 1179648 | 0 | 1 | 1 | 1.3 | 0.209 | 0.595 | 0.203 | 13.7 | 0 |
+| 130m | 2048 | 64 | kogge_stone | int4_rn_g32 | T1 | 19008 | 0 | 1179648 | 0 | 1 | 1 | 1.37 | 0.146 | 0.425 | 0.142 | 13.8 | 0 |
+
+## Chunk-level prefill certificates — `kaggle/setups/cert_130m_2048_main_allreal.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 130m | 2048 | 256 | sequential | int8_rn | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 2.73 | 0.0129 | 0.127 | 0.0123 | 16.8 | 0.0282 |
+| 130m | 2048 | 256 | sequential | int8_rn_g32 | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 2.72 | 0.00869 | 0.0681 | 0.00852 | 17 | 0.521 |
+| 130m | 2048 | 256 | sequential | int8_rn_col | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 2.73 | 0.0129 | 0.104 | 0.0124 | 14.8 | 0.0712 |
+| 130m | 2048 | 256 | sequential | bf16 | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 2.74 | 0.00172 | 0.0129 | 0.0017 | 17.4 | 0.957 |
+
+## Chunk-level prefill certificates — `kaggle/setups/cert_130m_2048_main_outbound.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 130m | 2048 | 256 | sequential | int8_rn | T1 | 20736 | 0 | 4718592 | 0 | 1.75 | 1.75 | 3.72 | 0.0216 | 0.196 | 0.0121 | 25.8 | 0 |
+| 130m | 2048 | 256 | sequential | int8_rn_g32 | T1 | 20736 | 0 | 4718592 | 0 | 1.78 | 1.78 | 3.82 | 0.015 | 0.102 | 0.00835 | 26.4 | 0.0013 |
+| 130m | 2048 | 256 | sequential | bf16 | T1 | 20736 | 0 | 4718592 | 0 | 2.42 | 2.39 | 4.95 | 0.00391 | 0.0242 | 0.00167 | 34.8 | 0.854 |
+
+## Chunk-level prefill certificates — `kaggle/setups/cert_130m_2048_main_outreal.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 130m | 2048 | 256 | sequential | int8_rn | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 2.13 | 0.0124 | 0.108 | 0.0121 | 14.9 | 0.046 |
+| 130m | 2048 | 256 | sequential | int6_rn | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 1.92 | 0.0499 | 0.358 | 0.049 | 15 | 0 |
+| 130m | 2048 | 256 | sequential | int4_rn | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 1.59 | 0.213 | 1.09 | 0.208 | 15.3 | 0 |
+| 130m | 2048 | 256 | sequential | int8_sr | T7v3b delta=1e-06 | 20736 | 0 | 4718592 | 0 | 9.14 | 9.25 | 10.3 | 0.156 | 0.497 | 0.017 | 113 | 0 |
+| 130m | 2048 | 256 | sequential | int4_sr | T7v3b delta=1e-06 | 20736 | 0 | 4718592 | 0 | 9.21 | 9.34 | 10.4 | 2.74 | 6.22 | 0.296 | 115 | 0 |
+| 130m | 2048 | 256 | sequential | bf16 | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 2.1 | 0.00169 | 0.0107 | 0.00167 | 14.8 | 0.999 |
+| 130m | 2048 | 256 | sequential | fp16 | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 2.1 | 0.000211 | 0.00133 | 0.000209 | 15 | 1 |
+| 130m | 2048 | 256 | sequential | int8_rn_g32 | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 2.15 | 0.00848 | 0.0577 | 0.00835 | 15 | 0.591 |
+| 130m | 2048 | 256 | sequential | int8_rn_col | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 2.15 | 0.0124 | 0.0891 | 0.0119 | 13.4 | 0.0833 |
+| 130m | 2048 | 256 | sequential | int6_rn_g32 | T1 | 20736 | 0 | 4718592 | 0 | 1 | 1 | 1.98 | 0.0341 | 0.195 | 0.0335 | 15.2 | 0 |
+
+## Chunk-level prefill certificates — `kaggle/setups/cert_130m_2048_topo_allreal.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 130m | 2048 | 64 | sequential | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 4.37 | 0.0146 | 0.391 | 0.0131 | 18.2 | 0.00434 |
+| 130m | 2048 | 64 | sequential | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1.03 | 4.55 | 0.00183 | 0.0446 | 0.00179 | 18.3 | 0.792 |
+| 130m | 2048 | 64 | kogge_stone | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 3.94 | 0.0147 | 0.164 | 0.0132 | 18.5 | 0.00434 |
+| 130m | 2048 | 64 | kogge_stone | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1.03 | 3.63 | 0.00183 | 0.0229 | 0.00179 | 19.4 | 0.77 |
+| 130m | 2048 | 64 | sklansky | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 3.92 | 0.0147 | 0.162 | 0.0131 | 18.4 | 0.00434 |
+| 130m | 2048 | 64 | sklansky | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1.03 | 3.93 | 0.00183 | 0.0229 | 0.00179 | 19 | 0.788 |
+| 130m | 2048 | 64 | brent_kung | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 3.88 | 0.0147 | 0.185 | 0.0131 | 18.5 | 0.00434 |
+| 130m | 2048 | 64 | brent_kung | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1.03 | 3.86 | 0.00183 | 0.0244 | 0.00179 | 19 | 0.783 |
+| 130m | 2048 | 64 | blelloch | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 3.91 | 0.0146 | 0.214 | 0.013 | 18.3 | 0.00434 |
+| 130m | 2048 | 64 | blelloch | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1.03 | 3.89 | 0.00183 | 0.0269 | 0.00179 | 18.5 | 0.794 |
+
+## Chunk-level prefill certificates — `kaggle/setups/cert_130m_2048_topo_outbound.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 130m | 2048 | 64 | sequential | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1.77 | 1.78 | 6.82 | 0.0228 | 0.73 | 0.0125 | 27.3 | 0 |
+| 130m | 2048 | 64 | sequential | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 2.49 | 2.47 | 9.42 | 0.00391 | 0.0931 | 0.0017 | 36.8 | 0.742 |
+| 130m | 2048 | 64 | kogge_stone | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1.75 | 1.75 | 2.4 | 0.0209 | 0.088 | 0.0117 | 22.9 | 0 |
+| 130m | 2048 | 64 | kogge_stone | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 2.4 | 2.36 | 3.16 | 0.00391 | 0.0139 | 0.00166 | 29.9 | 0.991 |
+| 130m | 2048 | 64 | sklansky | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1.76 | 1.76 | 3.17 | 0.0217 | 0.121 | 0.012 | 24.5 | 0 |
+| 130m | 2048 | 64 | sklansky | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 2.43 | 2.42 | 4.07 | 0.00391 | 0.0204 | 0.00167 | 32.1 | 0.841 |
+| 130m | 2048 | 64 | brent_kung | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1.76 | 1.77 | 3.75 | 0.0221 | 0.186 | 0.0121 | 25.2 | 0 |
+| 130m | 2048 | 64 | brent_kung | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 2.46 | 2.45 | 4.76 | 0.00391 | 0.024 | 0.00169 | 33 | 0.801 |
+| 130m | 2048 | 64 | blelloch | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1.74 | 1.73 | 1.78 | 0.0202 | 0.044 | 0.0116 | 21.8 | 0.000868 |
+| 130m | 2048 | 64 | blelloch | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 2.37 | 2.28 | 2.53 | 0.00391 | 0.00391 | 0.00165 | 28.6 | 1 |
+
+## Chunk-level prefill certificates — `kaggle/setups/cert_130m_2048_topo_outreal.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 130m | 2048 | 64 | sequential | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 3.78 | 0.0131 | 0.359 | 0.0125 | 15.7 | 0.00521 |
+| 130m | 2048 | 64 | sequential | int8_sr | T7v3b delta=1e-06 | 38016 | 0 | 2359296 | 0 | 8.98 | 9.13 | 10.2 | 0.161 | 0.817 | 0.0176 | 109 | 0 |
+| 130m | 2048 | 64 | sequential | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 4.03 | 0.00174 | 0.0389 | 0.0017 | 15.6 | 0.819 |
+| 130m | 2048 | 64 | kogge_stone | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 1.39 | 0.012 | 0.051 | 0.0117 | 13.2 | 0.026 |
+| 130m | 2048 | 64 | kogge_stone | int8_sr | T7v3b delta=1e-06 | 38016 | 0 | 2359296 | 0 | 9.19 | 9.36 | 10.3 | 0.152 | 0.368 | 0.0165 | 112 | 0 |
+| 130m | 2048 | 64 | kogge_stone | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 1.33 | 0.00167 | 0.00589 | 0.00166 | 12.6 | 1 |
+| 130m | 2048 | 64 | sklansky | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 1.8 | 0.0125 | 0.0666 | 0.012 | 14.1 | 0.00868 |
+| 130m | 2048 | 64 | sklansky | int8_sr | T7v3b delta=1e-06 | 38016 | 0 | 2359296 | 0 | 9.13 | 9.3 | 10.3 | 0.155 | 0.41 | 0.0169 | 112 | 0 |
+| 130m | 2048 | 64 | sklansky | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 1.73 | 0.00169 | 0.00888 | 0.00167 | 13.6 | 1 |
+| 130m | 2048 | 64 | brent_kung | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 2.08 | 0.0127 | 0.0999 | 0.0121 | 14.5 | 0.00608 |
+| 130m | 2048 | 64 | brent_kung | int8_sr | T7v3b delta=1e-06 | 38016 | 0 | 2359296 | 0 | 9.08 | 9.21 | 10.2 | 0.156 | 0.49 | 0.0171 | 111 | 0 |
+| 130m | 2048 | 64 | brent_kung | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 2.02 | 0.00171 | 0.01 | 0.00169 | 14 | 0.998 |
+| 130m | 2048 | 64 | blelloch | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 1 | 0.0116 | 0.0273 | 0.0116 | 12.6 | 0.0547 |
+| 130m | 2048 | 64 | blelloch | int8_sr | T7v3b delta=1e-06 | 38016 | 0 | 2359296 | 0 | 9.21 | 9.38 | 10.3 | 0.151 | 0.368 | 0.0164 | 113 | 0 |
+| 130m | 2048 | 64 | blelloch | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 1 | 1 | 1 | 0.00165 | 0.003 | 0.00165 | 12 | 1 |
+
 ## Chunk-level prefill certificates — `wave2/cert_130m_2048_groups.jsonl`
 
 | size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
@@ -132,6 +287,15 @@ checks: 274672; certificate violations: **0**; fail-closed / errored configurati
 | 370m | 2048 | 256 | sequential | bf16 | T1 | 27648 | 0 | 6291456 | 0 | 4.72 | 4.67 | 5.88 | 0.00781 | 0.0337 | 0.00168 | 58.7 | 0.846 |
 | 370m | 2048 | 256 | sequential | fp16 | T1 | 27648 | 0 | 6291456 | 0 | 4.74 | 4.68 | 5.85 | 0.00098 | 0.00422 | 0.000212 | 58.3 | 1 |
 
+## Token-level decode chain — `kaggle/setups/decode_130m_2048_real.jsonl`
+
+| quant | cert | (window, layer) | checks | viol. | cert/obs med | r_head@256 | r_head@512 | r_head@1024 | r_head@2048 | rel cert final med | rel obs final med | T3 viol. | T3 bound/disc med |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| bf16 | T1-chain | 48 | 2359296 | 0 | 3.31 | 3.4 | 3.38 | 3.16 | 3.21 | 0.0091 | 0.00283 | 0 | 4.09 |
+| fp16 | T1-chain | 48 | 2359296 | 0 | 3.32 | 3.3 | 3.27 | 3.09 | 3.29 | 0.00113 | 0.000355 | 0 | 3.64 |
+| int8_rn | T1-chain | 48 | 2359296 | 0 | 3.01 | 2.96 | 2.88 | 3.06 | 2.64 | 0.0567 | 0.0193 | 0 | 4.92 |
+| int8_rn_col | T1-chain | 48 | 2359296 | 0 | 3.22 | 3.2 | 3.05 | 3.08 | 2.87 | 0.0628 | 0.0201 | 0 | 4.14 |
+
 ## Token-level decode chain — `wave2/decode_130m_2048.jsonl`
 
 | quant | cert | (window, layer) | checks | viol. | cert/obs med | r_head@256 | r_head@512 | r_head@1024 | r_head@2048 | rel cert final med | rel obs final med | T3 viol. | T3 bound/disc med |
@@ -147,6 +311,36 @@ checks: 274672; certificate violations: **0**; fail-closed / errored configurati
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0.001 | 48 | 25/48 | 7.64 | 16 | 0.638 | 16 | 0.612 | 14.4 | 0.55 | 42/48 |
 | 0.01 | 48 | 48/48 | 6.38 | 14.2 | 0.575 | 12.2 | 0.512 | 11.3 | 0.5 | 44/48 |
+
+## Perplexity — `kaggle/col_diag/ppl_130m_2048_r1.jsonl` (WikiText-2 test)
+
+| cfg | windows × T | ppl | Δ vs exact fp64 scan |
+|---|---|---|---|
+| int8_rn_r1 | 16 × 2048 | 21.2450 | – |
+| int4_rn_r1 | 16 × 2048 | 21.3988 | – |
+| int4_rn_r1_g32 | 16 × 2048 | 21.3663 | – |
+
+## Perplexity — `kaggle/ppl/ppl_130m_2048_extra.jsonl` (WikiText-2 test)
+
+| cfg | windows × T | ppl | Δ vs exact fp64 scan |
+|---|---|---|---|
+| int8_rn_g32 | 16 × 2048 | 21.2443 | – |
+| int8_rn_col | 16 × 2048 | 21.2758 | – |
+| int5_rn | 16 × 2048 | 21.4430 | – |
+| int6_rn_g32 | 16 × 2048 | 21.2675 | – |
+| int4_rn_g32 | 16 × 2048 | 21.4602 | – |
+| int4_rn_col | 16 × 2048 | 22.8575 | – |
+
+## Perplexity — `kaggle/ppl/ppl_370m_2048.jsonl` (WikiText-2 test)
+
+| cfg | windows × T | ppl | Δ vs exact fp64 scan |
+|---|---|---|---|
+| exact_fp64 | 8 × 2048 | 14.0441 | +0.000 % |
+| int8_rn | 8 × 2048 | 14.0434 | -0.005 % |
+| int8_rn_g32 | 8 × 2048 | 14.0439 | -0.001 % |
+| int6_rn | 8 × 2048 | 14.0764 | +0.230 % |
+| int4_rn | 8 × 2048 | 14.4053 | +2.572 % |
+| bf16 | 8 × 2048 | 14.0442 | +0.001 % |
 
 ## Perplexity — `wave2/ppl_130m_2048.jsonl` (WikiText-2 test)
 

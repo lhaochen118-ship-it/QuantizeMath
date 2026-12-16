@@ -42,6 +42,10 @@ JOBS = {
     "cassq-ppl": dict(gpu=False, cmds=[
         f"{R} ppl {OUT} --size 370m --seqlen 2048 --windows 8 --ppl_cfgs exact_fp64,int8_rn,int8_rn_g32,int6_rn,int4_rn,bf16",
         f"{R} ppl {OUT} --seqlen 2048 --windows 16 --ppl_cfgs int8_rn_g32,int8_rn_col,int5_rn,int6_rn_g32,int4_rn_g32,int4_rn_col --tag _extra"]),
+    # R2a: rank-1 two-sided scales, ppl on 370m and 780m (D7)
+    "cassq-r1ppl": dict(gpu=False, cmds=[
+        f"{R} ppl {OUT} --size 370m --seqlen 2048 --windows 8 --ppl_cfgs int4_rn_g32,int4_rn_r1,int4_rn_r1_g32,int8_rn_r1,int6_rn_r1 --tag _r1",
+        f"{R} ppl {OUT} --size 780m --seqlen 2048 --windows 4 --ppl_cfgs exact_fp64,int4_rn,int4_rn_g32,int4_rn_r1_g32,int8_rn_r1 --tag _r1"]),
     # A3: PyTorch-level GPU micro-benchmark of state-cache formats vs exact replay
     "cassq-gpubench": dict(gpu=True, cmds=["python scripts/gpu_cache_bench.py " + OUT + "/gpu_cache_bench.jsonl"]),
 }

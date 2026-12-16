@@ -66,7 +66,7 @@ for path in sorted(glob.glob(os.path.join(ROOT, "wave1", "synthetic_run*.jsonl")
     P("")
 
 # ---------------------------------------------------------------- cert
-for path in sorted(glob.glob(os.path.join(ROOT, "wave*", "cert_*.jsonl"))):
+for path in sorted(glob.glob(os.path.join(ROOT, "**", "cert_*.jsonl"), recursive=True)):
     R = rows(path)
     P(f"## Chunk-level prefill certificates — `{os.path.relpath(path, ROOT)}`\n")
     P("| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |")
@@ -78,7 +78,7 @@ for path in sorted(glob.glob(os.path.join(ROOT, "wave*", "cert_*.jsonl"))):
     P("")
 
 # ---------------------------------------------------------------- decode
-for path in sorted(glob.glob(os.path.join(ROOT, "wave*", "decode_*.jsonl"))):
+for path in sorted(glob.glob(os.path.join(ROOT, "**", "decode_*.jsonl"), recursive=True)):
     R = rows(path)
     P(f"## Token-level decode chain — `{os.path.relpath(path, ROOT)}`\n")
     g = defaultdict(list)
@@ -99,7 +99,7 @@ for path in sorted(glob.glob(os.path.join(ROOT, "wave*", "decode_*.jsonl"))):
     P("")
 
 # ---------------------------------------------------------------- alloc
-for path in sorted(glob.glob(os.path.join(ROOT, "wave*", "alloc_*.jsonl"))):
+for path in sorted(glob.glob(os.path.join(ROOT, "**", "alloc_*.jsonl"), recursive=True)):
     R = rows(path)
     P(f"## Decay-aware allocation over scan nodes — `{os.path.relpath(path, ROOT)}`\n")
     g = defaultdict(list)
@@ -121,7 +121,7 @@ for path in sorted(glob.glob(os.path.join(ROOT, "wave*", "alloc_*.jsonl"))):
     P("")
 
 # ---------------------------------------------------------------- ppl
-for path in sorted(glob.glob(os.path.join(ROOT, "wave*", "ppl_*.jsonl"))):
+for path in sorted(glob.glob(os.path.join(ROOT, "**", "ppl_*.jsonl"), recursive=True)):
     R = rows(path)
     P(f"## Perplexity — `{os.path.relpath(path, ROOT)}` (WikiText-2 test)\n")
     ref = next((r["ppl"] for r in R if r["cfg"] == "exact_fp64"), None)

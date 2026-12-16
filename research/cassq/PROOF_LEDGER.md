@@ -267,3 +267,24 @@ V_t = â_t² V_{t−1} + c_t² and M_t = max(|â_t| M_{t−1}, c_t), which is O(
 - O3: a run-time T7. **Resolved by T7 v3** (conditional on O4).
 - O4: check the step inequality E cosh(λ‖x+d‖) ≤ (1 + Eψ(λ‖d‖)) cosh(λ‖x‖) at page level in Pinelis (1994), Ann. Probab. 22(4):1679–1706. It is stated there for (2, D)-smooth spaces; a Hilbert space is (2, 1)-smooth. If the published constant differs, replace ψ by D²ψ.
 - O5: the SR bias term u‖x‖ assumes exact products q·s. This holds: q is an integer with |q| ≤ 127 and s is fp32, so the fp64 product is exact.
+
+## Lemma Q-RN (fp64 round-off in the integer quantizer; audit D8 item 6)
+Let s ≥ absmax(row)/qmax be an fp32 number (rounded up), t = fl(x/s) = (x/s)(1+δ) with |δ| ≤ u = 2⁻⁵³, and q = round(t).
+Then |t| ≤ qmax(1+u) < qmax + 1/2, so clamping never acts and |q − t| ≤ 1/2. Since |q| ≤ 2⁷ and s has a 24-bit
+significand, q·s is exact in fp64. Hence q s − x = (q − t)s + (x/s)δ s, so |q s − x| ≤ s/2 + u|x|, and
+‖q(x) − x‖ ≤ ‖(s/2)·1‖ + u‖x‖. A factor (1 + γ_{n+4}) covers the floating-point evaluation of both norms and of the sum
+(Higham Lemma 3.1 / §3.1). Implemented in `IntQuantizer` (RN). Before D8 the u‖x‖ term was missing; its relative size
+is ≤ 2u·qmax ≤ 3·10⁻¹⁴.
+
+## Lemma R2 (certified bound for rank-1 two-sided scales; `Rank1IntQuantizer`)
+State h ∈ ℝ^{P×N} per head. Computed c_n > 0 (any fp64 values; the bound does not need c to be exact), ŷ = fl(h/c)
+= (h/c)(1+δ₁), row-group scales s ≥ absmax(ŷ)/qmax rounded up to fp32, t = fl(ŷ/s) = (ŷ/s)(1+δ₂), q = round(t) with
+|q − t| ≤ 1/2 (as in Q-RN), val = fl(fl(q s) c) = q s c (1+δ₃)(1+δ₄). Then
+  val − h = (q − t) s c + h[(1+δ₁)(1+δ₂) − 1] + q s c[(1+δ₃)(1+δ₄) − 1].
+With |q s c| ≤ |t| s c + s c/2 ≤ |h|(1+2.01u) + s c/2:
+  |val − h| ≤ (s c/2)(1 + 2.01u) + |h|(2.01u + 2.01u(1 + 2.01u)) ≤ (s c/2)(1 + 2.01u) + 5u|h|  entrywise.
+Taking norms: ‖val − h‖ ≤ ‖s c/2‖(1 + 2.01u) + 5u‖h‖. The implementation multiplies (‖ent‖ + 5u‖h‖) by
+(1 + γ_{d+8}) ≥ 1 + 2.01u, which also covers the floating-point evaluation of ent = (s/2)c, of both norms and of the
+sum. Tested in `tests/test_realized_defect.py::test_rank1_quantizer_bound_valid`, and on real states
+(23.8 M checks, 0 violations, `runs/kaggle/col_diag`). Status: **PROVED** (elementary). Novelty: none as a
+quantizer (Q-Mamba DSQ). The certified bound is ours.
