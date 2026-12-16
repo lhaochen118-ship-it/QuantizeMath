@@ -15,7 +15,7 @@ và danh sách việc tiếp theo được xếp hạng.
 
 1. Mục 1 dưới đây: yêu cầu của người dùng và ràng buộc.
 2. Mục 2: bảng trạng thái từng kết quả.
-3. Mục 5: kết quả end‑to‑end (phần mạnh nhất *và* kết quả âm). Đặc biệt mục 5.5 (CV bị kẹt ở trần lưới damping — điểm yếu thiết kế quan trọng) và 5.4 (các lượt Qwen đang chạy, dự đoán viết trước).
+3. Mục 5: kết quả end‑to‑end (phần mạnh nhất *và* kết quả âm). Đặc biệt mục 5.6 (**damping cố định 1.0 ngang hoặc tốt hơn CV — kết quả âm quan trọng nhất cho CV**), 5.5 (CV bị kẹt ở trần lưới damping) và 5.4 (phân kỳ của Qwen là lỗi số fp16, không phải thuật toán).
 4. Mục 8: các hướng tiếp theo, đã xếp hạng.
 5. Sau đó đọc `docs/RESEARCH.md` TL;DR, Part IV (định lý) và Part VIII (đánh giá).
 
@@ -38,7 +38,7 @@ và danh sách việc tiếp theo được xếp hạng.
 5. Đưa mọi kết quả lên repo; chạy xong thì cập nhật và báo.
 6. (Yêu cầu dẫn tới tài liệu này) Đưa **tất cả** hypothesis, suy luận, hướng phát triển, công việc tiếp theo, findings, experiments lên repo để một phiên khác đọc, đánh giá và đề xuất hướng tiếp theo.
 7. "Kiểm tra xem còn thiếu gì nữa ko" — lặp lại nhiều lần, kèm phàn nàn rằng mỗi lần kiểm lại đều lộ ra chỗ thiếu. Vì vậy mục 13 mô tả quy trình kiểm **cơ học** (đối chiếu số tự động, đối chiếu file, đối chiếu scratchpad) thay vì kiểm theo trí nhớ.
-8. "Chạy lại GPTQ‑1% Qwen bằng fp32 và 2 lượt 4 bit" (15/12/2026) — 4 bit đã xong; fp32 đang chạy (mục 5.4 và 6).
+8. "Chạy lại GPTQ‑1% Qwen bằng fp32 và 2 lượt 4 bit" (15/12/2026) — **đã xong cả hai** (mục 5.4).
 
 9. (15/12/2026) "Chạy baseline damping cố định lớn trên OLMoE và Qwen" — kết quả nào đã có thì không chạy lại; kèm **bộ quy tắc làm việc mới**, ghi ở `docs/RULES.md` (hạn chế in, chỉ hiện % tiến độ, báo tích cực/tiêu cực trên bao nhiêu test case, ghi hướng mới vào repo để chạy đồng loạt, không dừng hỏi, không cảnh báo token, chỉ hỏi khi vướng môi trường hoặc cần thêm tài khoản). **Phiên sau phải đọc `docs/RULES.md` trước.**
 
@@ -67,7 +67,8 @@ và danh sách việc tiếp theo được xếp hạng.
 | Hệ quả 6: MoE starvation, luật căn bậc hai $n_e\propto\sqrt{\pi_eK_e}$ | chứng minh từ Đl 1–2 | – | E5a mức lớp: đạt; **luật căn bậc hai chưa kiểm end‑to‑end** | |
 | End‑to‑end OLMoE‑1B‑7B (GPU) | – | – | **tích cực, vững qua 3 seed** ở 16 chuỗi; nhỏ ở 128 chuỗi 3 bit; **không có** ở 128 chuỗi 4 bit | 3 seed |
 | End‑to‑end Granite (CPU) | – | – | tích cực ở 8 chuỗi; **âm ở 64 chuỗi, 3 bit** | xem mục 5 |
-| End‑to‑end Qwen2.5‑7B (GPU) | – | – | **tích cực (1 seed)**: 16 chuỗi 3 bit, Stein+CV thu hẹp 36% khoảng cách; 4 bit 16 chuỗi: 27–29%; 128 chuỗi 3 bit: **GPTQ‑1% phân kỳ (NaN)**, CV ổn; chẩn đoán fp32 đang chạy | xem mục 5.3 |
+| End‑to‑end Qwen2.5‑7B (GPU) | – | – | **tích cực (1 seed)**: 16 chuỗi 3 bit, Stein+CV thu hẹp 36% khoảng cách; 4 bit 16 chuỗi: 27–29%; 128 chuỗi 3 bit: GPTQ‑1% phân kỳ (NaN) ở fp16, **hữu hạn ở fp32** (8.163) → lỗi số fp16 | xem mục 5.3, 5.4 |
+| Baseline damping cố định (OLMoE 3 seed + Qwen, 41 test case) | – | – | **âm cho CV**: fixed 1.0 thắng CV 8/11 cấu hình (WT2), 6/11 (C4); fixed tốt nhất (chọn sau) thắng CV 10/11. **Stein+CV vẫn thắng fixed tốt nhất 8/11 (WT2)** | mục 5.6 |
 
 ---
 
@@ -202,6 +203,13 @@ Người dùng yêu cầu chạy lại GPTQ‑1% của Qwen bằng fp32 và ch�
 - Chẩn đoán lượt GPTQ‑1% 4 bit (fp16): max|Q|/max|W| = 0.86–1.07 ở mọi ma trận (không bùng nổ trọng số); activation lớn nhất ≈ 9 600 sau lớp 3 và ≈ 1.26·10⁴ ở lớp 4–25 (kênh activation cực lớn của Qwen2.5), giảm còn 2 752 và 5 636 ở hai lớp cuối; không có hàng không hữu hạn. Dải fp16 là 65 504, tức chỉ còn **biên ~5 lần**. Đây là bằng chứng gián tiếp ủng hộ giả thuyết tràn fp16 cho lượt 3 bit @128 phân kỳ: chỉ cần lượng tử hoá làm kênh lớn tăng ~5 lần là tràn. Lượt fp32/fp16 chẩn đoán của kernel còn lại sẽ trả lời trực tiếp.
 - Thời gian: GPTQ‑1% 19 phút lượng tử + 20 phút đánh giá; Stein+CV 21 + 20 phút (damping nạp sẵn).
 
+**Kết quả kernel `qcal-qwen7b-fp32` (xong 16/12/2026, 4/4 lượt, không lỗi) — so với dự đoán 1–3:**
+- (1) GPTQ‑1% 3 bit @128 **fp32 = 8.163 / 13.267** (hữu hạn) → **dự đoán 1 đúng** (trong 8.0–8.6, kém CV 8.052 một chút). Chẩn đoán fp32: max|Q|/max|W| ≤ 1.27 ở mọi ma trận, activation lớn nhất 12 954, không hàng nào không hữu hạn.
+- (2) Cùng lượt ở **fp16 lại cho NaN**, và chẩn đoán chỉ ra chính xác chỗ hỏng: ma trận `down_proj` của **lớp 3** có **67 891 712 phần tử Q không hữu hạn** (toàn bộ ma trận 3584×18944); trước khi lượng tử lớp 3, activation lớn nhất chỉ 45, sau lớp 3 mọi hàng (262 144) đều không hữu hạn. Ở fp32, cùng lớp này có activation đầu ra ≈ 9 941 (kênh activation cực lớn của Qwen2.5 sinh ra ở `down_proj` lớp 3). → **dự đoán 1 đúng về vị trí (lớp 3)**, nhưng cơ chế cụ thể là **GPTQ (Hessian/Cholesky) ở fp16 với damping 1% sinh Q = NaN/inf**, chứ không phải activation vượt 65 504 trước. Damping lớn hơn tránh được lỗi này ngay cả ở fp16 (fixed 0.1 @128 fp16: không phần tử nào không hữu hạn, mục 5.6). Dự đoán 2 (nguyên nhân thuật toán) **bị bác bỏ**.
+- (3) GPTQ‑1% 3 bit @16 fp32 = **8.921 / 14.031** so với fp16 8.940 / 14.022 (lệch 0.2% / 0.06%) → **dự đoán 3 đúng**; các so sánh fp16 trước đây giữ nguyên.
+- Mốc fp32 của mô hình gốc = 6.833 / 11.881, trùng fp16.
+- Hệ quả cho bài báo: ô NaN của bảng Qwen nên ghi là "GPTQ‑1% thất bại về số ở fp16 (lớp 3 `down_proj`), fp32 cho 8.163"; vẫn là một ví dụ thực tế rằng damping 1% kém bền (một dạng rủi ro của Định lý 2 về mặt số), nhưng **không** được trình bày là bùng nổ trọng số do thống kê.
+
 ### 5.5 Phân tích damping mà CV đã chọn (phát hiện mới, rút từ file damping, không cần chạy thêm)
 
 Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_damping_analysis.txt`. Lưới CV là rel ∈ {0.001, 0.01, 0.03, 0.1, 0.3, 1.0}, nhân với $(K-1)/K=0.75$ khi dùng trên toàn bộ dữ liệu, nên giá trị lớn nhất có thể chọn là **0.75** và nhỏ nhất là 0.00075.
@@ -216,7 +224,7 @@ Script: `experiments/analyze_cv_damping.py`; đầu ra: `experiments/results/cv_
 3. **Tỉ lệ theo $d/n$:** trung vị của rel/($d/n$) nằm trong 0.7–17 tuỳ loại ma trận và mô hình — **không có hằng số chung**, nên một quy tắc đơn giản rel = c·d/n chưa thay được CV. Với Qwen, `down_proj` (d = 18944) có rel/(d/n) ≈ 1.3–3.1, gần với các ma trận hẹp; tức `down_proj` cần damping lớn chủ yếu vì $d/n$ lớn, khớp Định lý 2/4.
 4. Ghi chú: rel của expert OLMoE tính với $n$ = số token được định tuyến tới expert đó.
 
-### 5.6 Baseline damping cố định lớn (đang chạy) — thiết kế và dự đoán viết trước
+### 5.6 Baseline damping cố định lớn (**đã xong 16/12/2026**, 41/41 lượt, không lỗi) — thiết kế và dự đoán viết trước
 
 Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ cần damping lớn cố định? Đã kiểm: repo chưa có lượt end‑to‑end nào với damping cố định khác 1% (E3/E4 chỉ ở mức lớp), nên phải chạy.
 - Phương pháp mới `fixed`: GPTQ với cùng một rel cho mọi ma trận (`run["rel"]`). Giá trị rel ∈ {0.1, 0.3, 1.0, 3.0} cho OLMoE (3.0 vượt trần lưới CV 0.75) và {0.1, 0.3, 1.0} cho Qwen.
@@ -231,18 +239,32 @@ Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ
 3. Qwen 3 bit @128: fixed ≥ 0.1 không phân kỳ (khác GPTQ‑1%).
 4. Hệ quả cho bài báo: nếu (1) và (2) đúng, thông điệp là "damping phải lớn hơn nhiều so với 1% khi n/d nhỏ (Định lý 2), và CV là cách chọn không cần dò tay; một hằng số chỉ tốt khi biết trước chế độ n/d".
 
+**Kết quả (bảng đầy đủ: `experiments/results/summary.md`, mục "fixed-damping baseline"; dữ liệu `olmoe_fixed_results.jsonl`, `olmoe_fixed_seeds_results.jsonl`, `qwen7b_fixed_results.jsonl`).** Đếm trên 41 test case (mỗi lượt fixed so với CV / Stein+CV cùng cấu hình và seed):
+- Fixed thắng CV: **20/41 (WT2), 14/41 (C4)**. Theo rel: 0.1 → 1/11 và 0/11; 0.3 → 5/11 và 4/11; **1.0 → 8/11 và 6/11**; 3.0 → 6/8 và 4/8.
+- Fixed thắng Stein+CV: chỉ **5/41 (WT2), 4/41 (C4)**; fixed 1.0: 3/11 và 1/11.
+- Fixed tốt nhất mỗi cấu hình (chọn **sau** khi xem perplexity test, nên có lợi thế không công bằng): thắng CV 10/11 (WT2), 8/11 (C4); thắng Stein+CV 3/11 (WT2), 2/11 (C4).
+- Fixed 1.0 so với CV (WT2): OLMoE −0.70%…+0.05% (thắng 7/8), Qwen 3 bit @16 −1.36%, Qwen 3 bit @128 +0.26%, Qwen 4 bit @16 +0.37%.
+- Qwen 3 bit @128: fixed 0.1/0.3/1.0 đều hữu hạn (8.137 / 8.074 / 8.072), chẩn đoán: không ma trận nào có Q không hữu hạn.
+
+**So với dự đoán:**
+1. OLMoE @16: "fixed 1.0 ≈ CV (chênh < 1%)" — **đúng 6/6** (chênh −0.70%…+0.05%, fixed 1.0 tốt hơn ở 5/6). "Fixed 3.0 có thể tốt hơn CV" — **đúng 5/6**. "Fixed 0.1 kém CV" — **đúng 6/6**.
+2. "Không hằng số nào thắng CV ở mọi cấu hình (OLMoE @128 và Qwen)" — **đúng về hình thức** (fixed 0.3 thắng 4/5, fixed 1.0 thắng 3/5, không hằng số nào 5/5) nhưng **sai về tinh thần**: dự đoán ngầm là CV có lợi thế nhờ chọn damping theo từng ma trận; thực tế một hằng số ngang hoặc tốt hơn CV ở đa số cấu hình.
+3. Qwen 3 bit @128 fixed ≥ 0.1 không phân kỳ — **đúng 3/3**.
+4. Hệ quả: thông điệp cũ "CV là cách chọn không cần dò tay" **yếu đi nhiều**. Lợi ích end‑to‑end chủ yếu đến từ "damping lớn hơn nhiều so với 1%" (khớp Định lý 2), không phải từ tính thích nghi của CV. CV còn bị trần lưới 0.75 cắt (mục 5.5), trong khi tối ưu nằm quanh 1.0. **Phần còn lại có giá trị: Stein** — Stein+CV thắng cả fixed tốt nhất (chọn sau) ở 8/11 cấu hình trên WT2 (chênh tới −0.70%), và trên C4 fixed tốt nhất chỉ thắng Stein+CV ở 2/11. Hướng tiếp theo hợp lý: `stein_fixed` (Stein + damping 1.0, bỏ chi phí CV 2.5–3.5 giờ trên Qwen) — mục 8, hàng đợi 2.
+
 ## 6. Các lượt chạy còn dở (tại thời điểm viết)
 
 | Kernel | Nội dung | Nơi kết quả sẽ được lưu |
 |---|---|---|
 | `qcal-qwen7b` (v2) | **ĐÃ XONG** sau 10.8 giờ: 7/9 lượt; `default` và `stein_cv` 4b per‑channel @16 bị bỏ (hết ngân sách giờ) | `experiments/results/kaggle/qwen7b_results.jsonl` (+ damping, progress log, stdout) |
 | `qcal-olmoe-seeds` | **ĐÃ XONG** (24/24 lượt, không lỗi) | `experiments/results/kaggle/olmoe_seeds_results.jsonl` |
-| `qcal-qwen7b-fp32` | **ĐANG CHẠY** (đẩy 15/12/2026): 4 lượt ở mục 5.4 | `experiments/results/kaggle/qwen7b_fp32_results.jsonl`, `qwen7b_fp32_diag/`, `qwen7b_fp32_damping/`, progress/stdout log |
-| `qcal-olmoe-fixed` | **ĐANG CHẠY** (15/12/2026): 16 lượt, mục 5.6 | `experiments/results/kaggle/olmoe_fixed_results.jsonl` (+ damping, progress, stdout) |
-| `qcal-olmoe-fixed-seeds` | **ĐANG CHẠY** (15/12/2026): 16 lượt, mục 5.6 | `experiments/results/kaggle/olmoe_fixed_seeds_results.jsonl` (+ …) |
-| `qcal-qwen7b-fixed` | **ĐANG CHẠY** (15/12/2026): 9 lượt, mục 5.6 | `experiments/results/kaggle/qwen7b_fixed_results.jsonl` (+ damping, diag, progress, stdout) |
+| `qcal-qwen7b-fp32` | **ĐÃ XONG** (16/12/2026, không lỗi) | `experiments/results/kaggle/qwen7b_fp32_results.jsonl`, `qwen7b_fp32_diag/`, `qwen7b_fp32_damping/`, progress/stdout log |
+| `qcal-olmoe-fixed` | **ĐÃ XONG** (16/12/2026, không lỗi) | `experiments/results/kaggle/olmoe_fixed_results.jsonl` (+ damping, progress, stdout) |
+| `qcal-olmoe-fixed-seeds` | **ĐÃ XONG** (16/12/2026, không lỗi) | `experiments/results/kaggle/olmoe_fixed_seeds_results.jsonl` (+ …) |
+| `qcal-qwen7b-fixed` | **ĐÃ XONG** (16/12/2026, không lỗi) | `experiments/results/kaggle/qwen7b_fixed_results.jsonl` (+ damping, diag, progress, stdout) |
 | `qcal-qwen7b-4bit` | **ĐÃ XONG** (15/12/2026, 2/2 lượt, không lỗi; kết quả ở mục 5.4) | `experiments/results/kaggle/qwen7b_4bit_results.jsonl`, `qwen7b_4bit_diag/`, `qwen7b_4bit_damping/`, progress/stdout log |
 
+- (16/12/2026) Không còn kernel nào đang chạy cho hướng GPTQ. Hướng mới CASS‑Q ở nhánh `research/cassq-v1`.
 - **Nếu phiên này kết thúc trước khi kernel xong:** kernel vẫn chạy trên Kaggle và output được giữ lại. Phiên mới cần người dùng cung cấp lại token của tài khoản đã chạy kernel đó (container mới không có token), rồi `export KAGGLE_API_TOKEN=...`, `kaggle kernels status <tài khoản>/qcal-qwen7b-fp32` (và `qcal-qwen7b-4bit`), tải output, chép vào `experiments/results/kaggle/` theo tên ở bảng trên (`results.jsonl` → `qwen7b_fp32_results.jsonl` / `qwen7b_4bit_results.jsonl`; `damping_*` → `qwen7b_fp32_damping/` …; `diag_*` → `qwen7b_fp32_diag/` …; `progress.log`, `<kernel>.log` → `*_progress.log`, `*_kernel_stdout.log`), chạy `summarize_results.py`, rồi so với dự đoán ở mục 5.4. Người dùng biết tài khoản nào chạy kernel nào.
 - Lấy kết quả: `kaggle kernels output <tài khoản>/<kernel> -p DIR` (chỉ hoạt động sau khi kernel kết thúc; trong lúc chạy không lấy được log hay file).
 - `summarize_results.py` gộp mọi file Qwen (`qwen7b_run1`, `qwen7b_results`, `qwen7b_4bit_results`, `qwen7b_fp32_results`) thành một bảng fp16 và một bảng fp32 riêng; NaN không bao giờ được in đậm là "tốt nhất". Nó cũng tự nhận `olmoe_seeds_results.jsonl`; hàm `kaggle_seeds()` in trung bình ± độ lệch chuẩn qua seed 0–2 và hiệu ghép cặp (1% − Stein+CV) theo từng seed (đã thử với dữ liệu giả).
@@ -290,15 +312,16 @@ Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ
 
 ### Hàng đợi chạy đồng loạt (lần chạy tiếp theo chạy tất cả cùng lúc, không cần hỏi; theo `docs/RULES.md`)
 Thứ tự ưu tiên; mỗi mục ghi job cần thêm vào `make_kernels.py`. Bỏ mục nào đã có kết quả trong repo.
-1. **CV với lưới mở rộng** rel ∈ {…, 1, 3, 10} (thêm tham số `rels` cho job; hiện `RELS` cố định trong `qcal_e2e_gpu.py`) trên OLMoE @16 (3 seed) và Qwen @16. Lý do: 5.5 (kẹt trần).
-2. **Stein + damping cố định tốt nhất** của 5.6 (method mới `stein_fixed`) — tách phần lợi của Stein khỏi phần lợi của damping lớn.
+1. **CV với lưới mở rộng** rel ∈ {…, 1, 3, 10} (ưu tiên cao hơn sau 5.6: tối ưu ≈ 1.0 nằm trên trần 0.75) (thêm tham số `rels` cho job; hiện `RELS` cố định trong `qcal_e2e_gpu.py`) trên OLMoE @16 (3 seed) và Qwen @16. Lý do: 5.5 (kẹt trần).
+2. **Stein + damping cố định 1.0** (method mới `stein_fixed`) — **ưu tiên số 1 sau 5.6**: Stein là thành phần duy nhất còn thắng fixed tốt nhất (8/11 WT2); bỏ chi phí CV.
 3. **Ablation `down_proj` của Qwen**: damping 1% cho mọi ma trận trừ `down_proj` dùng damping CV (hoặc ngược lại).
 4. **Damping theo công thức** rel = c·d/n (c ∈ {1, 3}) và rel = θ*/n (Định lý 4, θ* ước lượng từ dữ liệu): một quy tắc đóng không cần CV.
 5. **Ngân sách trung gian** 32, 64 chuỗi trên OLMoE (3 seed): vẽ lợi ích theo n.
 6. **Seed 1–2 cho Qwen @16** (CV, Stein+CV, GPTQ‑1%).
 7. **Luật căn bậc hai MoE** (Hệ quả 6) end‑to‑end: calibration cân bằng expert so với n_e ∝ √(π_e K_e).
-8. Nếu chẩn đoán fp32 xác nhận tràn fp16: thêm một lượt bf16 (chuẩn thực tế của nhiều pipeline) để biết vấn đề có xuất hiện ngoài fp16 không.
-9. Mô hình khác: Llama‑3‑8B (cần chấp nhận license trên HF — hỏi người dùng), Qwen1.5‑MoE / Mixtral (cần GPU lớn hơn; xem mục 12 về RTX PRO 6000).
+8. Chẩn đoán fp32 đã xác nhận lỗi số fp16 ở GPTQ‑1% (mục 5.4): thêm một lượt bf16 (chuẩn thực tế của nhiều pipeline) để biết vấn đề có xuất hiện ngoài fp16 không.
+9. Damping cố định 1.0 + 3 seed Qwen và Granite CPU (xem bảng 5.6 có đúng ngoài OLMoE/Qwen seed 0 không).
+10. Mô hình khác: Llama‑3‑8B (cần chấp nhận license trên HF — hỏi người dùng), Qwen1.5‑MoE / Mixtral (cần GPU lớn hơn; xem mục 12 về RTX PRO 6000).
 
 ### A. Thực nghiệm (rẻ, làm ngay)
 1. ~~Gộp seed OLMoE~~ **đã xong** (mục 5.2b). Việc tiếp: thêm seed (≥5) và một ngân sách trung gian (32, 64 chuỗi) để vẽ đường lợi ích theo $n$ và so với dự báo $\Theta(n^{-2})$ của Định lý 4.
@@ -421,7 +444,8 @@ Thứ tự ưu tiên; mỗi mục ghi job cần thêm vào `make_kernels.py`. B�
 - Mọi file Python biên dịch được; mọi script shell qua `bash -n`; `make_kernels.py` sinh đủ 3 job (15, 9, 24 lượt).
 - OLMoE seed 1–2 và Qwen2.5‑7B (kernel 2) đã xong và đã cập nhật (Qwen: 2 lượt bị bỏ vì hết giờ, ghi ở mục 5.3 và 6).
 - **Lần kiểm 15/12/2026 (sau kết quả Qwen):** mọi số Qwen trong `RESEARCH.md`, `HANDOFF.md`, `README.md` khớp `qwen7b_results.jsonl`/`qwen7b_run1.jsonl`; các tỉ lệ 36%/32%/30% tính lại từ JSON; số lớp `down_proj` ở 0.75 (25/28) tính lại từ file damping. Phát hiện và sửa một mô tả sai ("các ma trận khác 0.0008–0.075"). Rà file damping phát hiện thêm **hiện tượng kẹt ở trần lưới** (mục 5.5), trước đó chưa được ghi ở đâu. `tiny_prec_test.py` và `tiny_pipeline_test.py` đạt; `make_kernels.py` sinh đúng 4 và 2 lượt cho hai kernel mới; quét token và tên tài khoản: sạch.
-- `qcal-qwen7b-4bit` đã xong và đã cập nhật (mục 5.4). Còn đang chạy: `qcal-qwen7b-fp32` (mục 5.4, 6).
+- `qcal-qwen7b-4bit` đã xong và đã cập nhật (mục 5.4).
+- **Lần kiểm 16/12/2026:** 4 kernel `qcal-qwen7b-fp32`, `qcal-olmoe-fixed`, `qcal-olmoe-fixed-seeds`, `qcal-qwen7b-fixed` xong (4 + 16 + 16 + 9 lượt, không SKIP/OOM/lỗi trong progress log); số đếm 41 test case ở 5.6 tính lại bằng script từ JSON; quét tên tài khoản trong log tải về: sạch.
 - **Quy trình kiểm cơ học (dùng lại được, lần chạy 15/12/2026):**
   1. Mọi số thập phân 3–4 chữ số trong `RESEARCH.md`, `HANDOFF.md`, `README.md` được đối chiếu tự động với mọi số trong `experiments/results/**` (làm tròn 1–4 chữ số): **không có số nào lệch** (chỉ còn hai DOI 10.5281, 10.1214).
   2. Mọi file trong git (trừ thư mục damping và failed_runs) được kiểm là có tên trong `HANDOFF.md`/`README.md`/`RESEARCH.md`: chỉ `.gitignore` không được nhắc (không cần).

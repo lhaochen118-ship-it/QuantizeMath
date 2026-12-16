@@ -1,0 +1,19 @@
+[   0.2m] env 2.11.0+cu130 5.20.2 ['Tesla T4', 'Tesla T4']
+[   2.0m] data ready {'wikitext2': (140, 2048), 'c4': (256, 2048)} cal seeds [0]
+[   9.2m] DONE fixed0.1_b3_g128_n16 {'wikitext2': 9.713, 'c4': 13.541} 7.3 min
+[  16.6m] DONE fixed0.3_b3_g128_n16 {'wikitext2': 9.554, 'c4': 13.417} 7.3 min
+[  23.8m] DONE fixed1.0_b3_g128_n16 {'wikitext2': 9.438, 'c4': 13.35} 7.2 min
+[  31.0m] DONE fixed3.0_b3_g128_n16 {'wikitext2': 9.416, 'c4': 13.363} 7.2 min
+[  38.0m] DONE fixed0.1_b4_gNone_n16 {'wikitext2': 8.411, 'c4': 12.558} 7.0 min
+[  45.3m] DONE fixed0.3_b4_gNone_n16 {'wikitext2': 8.322, 'c4': 12.497} 7.3 min
+[  52.5m] DONE fixed1.0_b4_gNone_n16 {'wikitext2': 8.281, 'c4': 12.488} 7.1 min
+[  59.5m] DONE fixed3.0_b4_gNone_n16 {'wikitext2': 8.301, 'c4': 12.502} 7.0 min
+[  70.0m] DONE fixed0.1_b3_g128_n128 {'wikitext2': 9.19, 'c4': 13.217} 10.5 min
+[  80.4m] DONE fixed0.3_b3_g128_n128 {'wikitext2': 9.186, 'c4': 13.206} 10.4 min
+[  91.1m] DONE fixed1.0_b3_g128_n128 {'wikitext2': 9.199, 'c4': 13.238} 10.7 min
+[ 101.7m] DONE fixed3.0_b3_g128_n128 {'wikitext2': 9.264, 'c4': 13.294} 10.6 min
+[ 112.4m] DONE fixed0.1_b4_gNone_n128 {'wikitext2': 8.24, 'c4': 12.461} 10.6 min
+[ 122.8m] DONE fixed0.3_b4_gNone_n128 {'wikitext2': 8.2, 'c4': 12.418} 10.4 min
+[ 133.2m] DONE fixed1.0_b4_gNone_n128 {'wikitext2': 8.213, 'c4': 12.473} 10.4 min
+[ 143.5m] DONE fixed3.0_b4_gNone_n128 {'wikitext2': 8.219, 'c4': 12.474} 10.3 min
+[ 143.5m] ALL DONE

@@ -1,0 +1,115 @@
+[   0.2m] env 2.11.0+cu130 5.20.2 ['Tesla T4', 'Tesla T4']
+[   2.1m] data ready {'wikitext2': (144, 2048), 'c4': (256, 2048)} cal seeds [0]
+[   5.9m] diag layer 0: act max 9.86, non-finite rows 0, max|Q| 0.6214, Q>fp16 0
+[   8.8m] diag layer 1: act max 44.42, non-finite rows 0, max|Q| 0.6861, Q>fp16 0
+[  11.8m] diag layer 2: act max 47.24, non-finite rows 0, max|Q| 0.7106, Q>fp16 0
+[  14.8m] diag layer 3: act max 9941, non-finite rows 0, max|Q| 0.8529, Q>fp16 0
+[  17.8m] diag layer 4: act max 1.199e+04, non-finite rows 0, max|Q| 0.7414, Q>fp16 0
+[  20.7m] diag layer 5: act max 1.21e+04, non-finite rows 0, max|Q| 0.7521, Q>fp16 0
+[  23.7m] diag layer 6: act max 1.224e+04, non-finite rows 0, max|Q| 0.7783, Q>fp16 0
+[  26.7m] diag layer 7: act max 1.231e+04, non-finite rows 0, max|Q| 0.7172, Q>fp16 0
+[  29.7m] diag layer 8: act max 1.236e+04, non-finite rows 0, max|Q| 0.7311, Q>fp16 0
+[  32.6m] diag layer 9: act max 1.252e+04, non-finite rows 0, max|Q| 0.7265, Q>fp16 0
+[  35.6m] diag layer 10: act max 1.256e+04, non-finite rows 0, max|Q| 0.7649, Q>fp16 0
+[  38.6m] diag layer 11: act max 1.275e+04, non-finite rows 0, max|Q| 0.8409, Q>fp16 0
+[  41.6m] diag layer 12: act max 1.287e+04, non-finite rows 0, max|Q| 1.051, Q>fp16 0
+[  44.5m] diag layer 13: act max 1.291e+04, non-finite rows 0, max|Q| 0.8039, Q>fp16 0
+[  47.5m] diag layer 14: act max 1.292e+04, non-finite rows 0, max|Q| 1.095, Q>fp16 0
+[  50.4m] diag layer 15: act max 1.295e+04, non-finite rows 0, max|Q| 0.7702, Q>fp16 0
+[  53.4m] diag layer 16: act max 1.295e+04, non-finite rows 0, max|Q| 0.8472, Q>fp16 0
+[  56.4m] diag layer 17: act max 1.295e+04, non-finite rows 0, max|Q| 0.8844, Q>fp16 0
+[  59.3m] diag layer 18: act max 1.294e+04, non-finite rows 0, max|Q| 0.9002, Q>fp16 0
+[  62.3m] diag layer 19: act max 1.294e+04, non-finite rows 0, max|Q| 1.017, Q>fp16 0
+[  65.3m] diag layer 20: act max 1.288e+04, non-finite rows 0, max|Q| 1.233, Q>fp16 0
+[  68.3m] diag layer 21: act max 1.287e+04, non-finite rows 0, max|Q| 0.8403, Q>fp16 0
+[  71.2m] diag layer 22: act max 1.285e+04, non-finite rows 0, max|Q| 0.7081, Q>fp16 0
+[  74.2m] diag layer 23: act max 1.283e+04, non-finite rows 0, max|Q| 0.6494, Q>fp16 0
+[  77.2m] diag layer 24: act max 1.279e+04, non-finite rows 0, max|Q| 0.7268, Q>fp16 0
+[  80.2m] diag layer 25: act max 1.256e+04, non-finite rows 0, max|Q| 0.8857, Q>fp16 0
+[  83.2m] diag layer 26: act max 2500, non-finite rows 0, max|Q| 0.9101, Q>fp16 0
+[  86.1m] diag layer 27: act max 2101, non-finite rows 0, max|Q| 1.036, Q>fp16 0
+[ 148.0m] DONE default_b3_g128_n128_fp32 {'wikitext2': 8.163, 'c4': 13.267} 145.9 min
+[ 151.1m] diag layer 0: act max 9.867, non-finite rows 0, max|Q| 0.6214, Q>fp16 0
+[ 153.1m] diag layer 1: act max 42.84, non-finite rows 0, max|Q| 0.6644, Q>fp16 0
+[ 155.1m] diag layer 2: act max 45.06, non-finite rows 0, max|Q| 0.6697, Q>fp16 0
+[ 157.2m] diag layer 3: act max 0, non-finite rows 262144, max|Q| 0.4259, Q>fp16 0
+[ 158.0m] layer 4: dropped 1048576 non-finite activation rows from statistics
+[ 158.4m] diag layer 4: act max 0, non-finite rows 262144, max|Q| 0.7411, Q>fp16 0
+[ 159.2m] layer 5: dropped 1048576 non-finite activation rows from statistics
+[ 159.6m] diag layer 5: act max 0, non-finite rows 262144, max|Q| 0.7282, Q>fp16 0
+[ 160.4m] layer 6: dropped 1048576 non-finite activation rows from statistics
+[ 160.8m] diag layer 6: act max 0, non-finite rows 262144, max|Q| 0.7747, Q>fp16 0
+[ 161.6m] layer 7: dropped 1048576 non-finite activation rows from statistics
+[ 162.1m] diag layer 7: act max 0, non-finite rows 262144, max|Q| 0.719, Q>fp16 0
+[ 162.9m] layer 8: dropped 1048576 non-finite activation rows from statistics
+[ 163.3m] diag layer 8: act max 0, non-finite rows 262144, max|Q| 0.7185, Q>fp16 0
+[ 164.2m] layer 9: dropped 1048576 non-finite activation rows from statistics
+[ 164.6m] diag layer 9: act max 0, non-finite rows 262144, max|Q| 0.7065, Q>fp16 0
+[ 165.5m] layer 10: dropped 1048576 non-finite activation rows from statistics
+[ 165.9m] diag layer 10: act max 0, non-finite rows 262144, max|Q| 0.7713, Q>fp16 0
+[ 166.7m] layer 11: dropped 1048576 non-finite activation rows from statistics
+[ 167.2m] diag layer 11: act max 0, non-finite rows 262144, max|Q| 0.6927, Q>fp16 0
+[ 168.0m] layer 12: dropped 1048576 non-finite activation rows from statistics
+[ 168.4m] diag layer 12: act max 0, non-finite rows 262144, max|Q| 1.056, Q>fp16 0
+[ 169.3m] layer 13: dropped 1048576 non-finite activation rows from statistics
+[ 169.7m] diag layer 13: act max 0, non-finite rows 262144, max|Q| 0.8019, Q>fp16 0
+[ 170.6m] layer 14: dropped 1048576 non-finite activation rows from statistics
+[ 171.0m] diag layer 14: act max 0, non-finite rows 262144, max|Q| 1.098, Q>fp16 0
+[ 171.8m] layer 15: dropped 1048576 non-finite activation rows from statistics
+[ 172.2m] diag layer 15: act max 0, non-finite rows 262144, max|Q| 0.7693, Q>fp16 0
+[ 173.1m] layer 16: dropped 1048576 non-finite activation rows from statistics
+[ 173.5m] diag layer 16: act max 0, non-finite rows 262144, max|Q| 0.9187, Q>fp16 0
+[ 174.3m] layer 17: dropped 1048576 non-finite activation rows from statistics
+[ 174.7m] diag layer 17: act max 0, non-finite rows 262144, max|Q| 0.8831, Q>fp16 0
+[ 175.6m] layer 18: dropped 1048576 non-finite activation rows from statistics
+[ 176.0m] diag layer 18: act max 0, non-finite rows 262144, max|Q| 0.8936, Q>fp16 0
+[ 176.9m] layer 19: dropped 1048576 non-finite activation rows from statistics
+[ 177.3m] diag layer 19: act max 0, non-finite rows 262144, max|Q| 1.008, Q>fp16 0
+[ 178.2m] layer 20: dropped 1048576 non-finite activation rows from statistics
+[ 178.6m] diag layer 20: act max 0, non-finite rows 262144, max|Q| 1.232, Q>fp16 0
+[ 179.4m] layer 21: dropped 1048576 non-finite activation rows from statistics
+[ 179.9m] diag layer 21: act max 0, non-finite rows 262144, max|Q| 0.7878, Q>fp16 0
+[ 180.7m] layer 22: dropped 1048576 non-finite activation rows from statistics
+[ 181.1m] diag layer 22: act max 0, non-finite rows 262144, max|Q| 0.7117, Q>fp16 0
+[ 182.0m] layer 23: dropped 1048576 non-finite activation rows from statistics
+[ 182.4m] diag layer 23: act max 0, non-finite rows 262144, max|Q| 0.6362, Q>fp16 0
+[ 183.3m] layer 24: dropped 1048576 non-finite activation rows from statistics
+[ 183.7m] diag layer 24: act max 0, non-finite rows 262144, max|Q| 0.7174, Q>fp16 0
+[ 184.6m] layer 25: dropped 1048576 non-finite activation rows from statistics
+[ 185.0m] diag layer 25: act max 0, non-finite rows 262144, max|Q| 0.8855, Q>fp16 0
+[ 185.9m] layer 26: dropped 1048576 non-finite activation rows from statistics
+[ 186.3m] diag layer 26: act max 0, non-finite rows 262144, max|Q| 0.8374, Q>fp16 0
+[ 187.2m] layer 27: dropped 1048576 non-finite activation rows from statistics
+[ 187.6m] diag layer 27: act max 0, non-finite rows 262144, max|Q| 1.035, Q>fp16 0
+[ 204.2m] DONE default_b3_g128_n128 {'wikitext2': nan, 'c4': nan} 56.2 min
+[ 267.8m] DONE fp_bNone_gNone_nNone_fp32 {'wikitext2': 6.833, 'c4': 11.881} 63.6 min
+[ 269.5m] diag layer 0: act max 8.785, non-finite rows 0, max|Q| 0.6214, Q>fp16 0
+[ 270.1m] diag layer 1: act max 39.92, non-finite rows 0, max|Q| 0.6566, Q>fp16 0
+[ 270.9m] diag layer 2: act max 40.8, non-finite rows 0, max|Q| 0.6291, Q>fp16 0
+[ 271.7m] diag layer 3: act max 9562, non-finite rows 0, max|Q| 0.791, Q>fp16 0
+[ 272.4m] diag layer 4: act max 1.156e+04, non-finite rows 0, max|Q| 1.108, Q>fp16 0
+[ 273.2m] diag layer 5: act max 1.167e+04, non-finite rows 0, max|Q| 0.6672, Q>fp16 0
+[ 273.9m] diag layer 6: act max 1.181e+04, non-finite rows 0, max|Q| 0.7785, Q>fp16 0
+[ 274.7m] diag layer 7: act max 1.188e+04, non-finite rows 0, max|Q| 0.718, Q>fp16 0
+[ 275.4m] diag layer 8: act max 1.194e+04, non-finite rows 0, max|Q| 0.7345, Q>fp16 0
+[ 276.2m] diag layer 9: act max 1.209e+04, non-finite rows 0, max|Q| 0.71, Q>fp16 0
+[ 277.0m] diag layer 10: act max 1.213e+04, non-finite rows 0, max|Q| 0.7837, Q>fp16 0
+[ 277.7m] diag layer 11: act max 1.233e+04, non-finite rows 0, max|Q| 0.8191, Q>fp16 0
+[ 278.5m] diag layer 12: act max 1.245e+04, non-finite rows 0, max|Q| 1.057, Q>fp16 0
+[ 279.3m] diag layer 13: act max 1.249e+04, non-finite rows 0, max|Q| 0.8052, Q>fp16 0
+[ 280.0m] diag layer 14: act max 1.251e+04, non-finite rows 0, max|Q| 1.095, Q>fp16 0
+[ 280.8m] diag layer 15: act max 1.253e+04, non-finite rows 0, max|Q| 0.7767, Q>fp16 0
+[ 281.5m] diag layer 16: act max 1.254e+04, non-finite rows 0, max|Q| 0.9519, Q>fp16 0
+[ 282.3m] diag layer 17: act max 1.254e+04, non-finite rows 0, max|Q| 0.886, Q>fp16 0
+[ 283.1m] diag layer 18: act max 1.253e+04, non-finite rows 0, max|Q| 0.8999, Q>fp16 0
+[ 283.8m] diag layer 19: act max 1.252e+04, non-finite rows 0, max|Q| 1.043, Q>fp16 0
+[ 284.6m] diag layer 20: act max 1.246e+04, non-finite rows 0, max|Q| 1.231, Q>fp16 0
+[ 285.3m] diag layer 21: act max 1.245e+04, non-finite rows 0, max|Q| 0.7614, Q>fp16 0
+[ 286.1m] diag layer 22: act max 1.244e+04, non-finite rows 0, max|Q| 0.7261, Q>fp16 0
+[ 286.9m] diag layer 23: act max 1.242e+04, non-finite rows 0, max|Q| 0.6488, Q>fp16 0
+[ 287.6m] diag layer 24: act max 1.238e+04, non-finite rows 0, max|Q| 0.7176, Q>fp16 0
+[ 288.4m] diag layer 25: act max 1.216e+04, non-finite rows 0, max|Q| 0.8911, Q>fp16 0
+[ 289.1m] diag layer 26: act max 2615, non-finite rows 0, max|Q| 2.071, Q>fp16 0
+[ 289.9m] diag layer 27: act max 4901, non-finite rows 0, max|Q| 1.035, Q>fp16 0
+[ 351.7m] DONE default_b3_g128_n16_fp32 {'wikitext2': 8.921, 'c4': 14.031} 83.9 min
+[ 351.7m] ALL DONE

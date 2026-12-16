@@ -48,12 +48,15 @@ per‑channel. A negative CPU result
 (Granite, 3 bit, 64 sequences: CV loses to 1%) is reported in `docs/RESEARCH.md` and `docs/HANDOFF.md`.
 Qwen2.5‑7B (dense, 1 seed): at 3 bit / 16 sequences Stein+CV closes 36% of the GPTQ‑1% gap to FP16 on WikiText‑2
 (8.940 → 8.189; FP16 6.833) and 32% on C4; CV picks damping 0.75 for `down_proj` (d = 18944). At 128 sequences
-GPTQ‑1% diverged (NaN, cause not yet diagnosed) while CV gave 8.052. At 4 bit per‑channel / 16 sequences:
+GPTQ‑1% gave NaN in fp16 (all of layer‑3 `down_proj` became non‑finite; fp32 compute gives 8.163) while CV gave 8.052. At 4 bit per‑channel / 16 sequences:
 GPTQ‑1% 8.052, CV 7.718, Stein+CV 7.700 (WikiText‑2; on C4 Stein+CV 12.860 is slightly worse than CV 12.844). Details in `docs/HANDOFF.md` §5.3; the
 fp32 diagnostic rerun and the two missing 4‑bit runs (jobs `qcal-qwen7b-fp32`, `qcal-qwen7b-4bit`) are described in §5.4.
 
 Caveat found afterwards: the CV grid tops out at rel = 0.75 and 97–98% of OLMoE matrices at 16 sequences hit that
-ceiling, so a fixed large-damping baseline is still missing (`experiments/results/cv_damping_analysis.txt`).
+ceiling (`experiments/results/cv_damping_analysis.txt`). **Negative result for CV (41 test cases, `docs/HANDOFF.md` §5.6):**
+a single fixed damping rel = 1.0 beats CV in 8/11 configurations on WikiText‑2 (6/11 on C4), so the end‑to‑end gain
+comes mostly from using much larger damping than 1%, not from CV's per‑matrix adaptivity. Stein+CV still beats the
+best fixed damping (picked in hindsight) in 8/11 configurations on WikiText‑2.
 
 Run on Kaggle (credentials stay in the Kaggle CLI config, never in the repo):
 
