@@ -27,3 +27,15 @@ Cập nhật lần cuối: 16/12/2026.
 14. Trước khi đánh FAIL phải (i) **soát lại code thật kĩ** (tìm bug, kiểm đơn vị, kiểm định nghĩa chỉ số) và (ii) thử **ít nhất một thiết lập thí nghiệm khác**. Một ý tưởng có thể fail trong thiết lập này nhưng thành công trong thiết lập khác.
 15. Hướng cho kết quả hơi tiêu cực thì **thử nghiệm thêm / biến thể nhỏ** (đổi phạm vi áp dụng, đổi chỉ số, đổi baseline, đổi tham số), ghi các biến thể vào hàng đợi và chạy luôn ở lượt sau.
 16. Khi đưa kết quả lên repo: đọc lại **lịch sử ghi chép thật** (transcript/log), không chỉ dựa vào trí nhớ; đưa cả kết quả tích cực lẫn tiêu cực, giả thuyết, suy luận, hướng tiếp theo.
+
+## Kiểm chứng và tái lập (thêm 16/12/2026, rút từ các lỗi ở audit D8–D9 của CASS-Q)
+17. **Mọi con số ghi vào tài liệu phải tính lại được bằng máy** từ dữ liệu thô: thêm một dòng claim vào script kiểm
+    (CASS-Q: `scripts/verify_claims.py`; GPTQ: `experiments/summarize_results.py` + quy trình đối chiếu ở `docs/HANDOFF.md` §13) và chạy nó trước commit.
+    Tổng số (checks, test case) phải **tính xong rồi mới viết**, không ước.
+18. Mỗi file kết quả phải có **lệnh chính xác** sinh ra nó (REPRODUCE.md hoặc mục tương đương) kèm phiên bản môi trường,
+    nguồn dữ liệu + checksum, seed. Khi một cờ CLI được dùng để thu hẹp thí nghiệm (`--layers`, `--quants`…), kiểm tra
+    output có ghi lại cờ đó (code có thật sự tôn trọng nó không).
+19. Mỗi kết quả "mới" phải được đối chiếu prior art **trước khi** gọi là đóng góp (tìm cả bài cùng hiện tượng, không chỉ
+    cùng phương pháp). Ghi nhãn rõ: mới / đã có (trích dẫn) / chưa kiểm.
+20. Rà đầy đủ = trích tự động từ transcript các tin nhắn của mình, đối chiếu số/thuật ngữ với repo, rà file kết quả còn
+    nằm ngoài repo (scratchpad); không rà bằng cách đọc lại cảm tính.
