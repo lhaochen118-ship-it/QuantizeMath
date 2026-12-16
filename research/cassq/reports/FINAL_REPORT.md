@@ -1,0 +1,138 @@
+# CASS-Q — Final report (execution of the V2 research specification)
+
+Date: 16/12/2026. Branch `research/cassq-v1`. Everything ran on a 4-core CPU with 15 GB RAM and no GPU.
+
+## 0. One-paragraph verdict
+
+The certificates are **valid** everywhere they were tested: **0 violations in 194 993 920 certificate checks**, counted mechanically by `scripts/count_checks.py`
+(§2). On the real Mamba2 SSD scan they are **tight for states**: 3.5–4.7× the observed error for deterministic
+rounding and ~9× for stochastic rounding. They are **loose for outputs** (46–115×) and **topology-sensitive**
+(up to 3× between prefix networks, while the true error is the same). The mathematics of T1/T2 is not new: it is
+prefix-product perturbation analysis. The one candidate contribution, the SR certificate, needed four versions.
+v1 and v2 blew up to 1e67 and 1e138 (CE-02, CE-03). v3b is a realised-variance Bernstein bound that is valid,
+run-time computable, and ≤ 11.2× observed in every synthetic configuration. But close prior art exists
+(DAG martingales for SR, arXiv 2411.13601; Bernstein bounds for rounding, 2404.12556), so its novelty is
+incremental. Decay-aware bit allocation saves a median 50 % of bits against the strictest uniform baseline, but
+only for the prefill→decode final-state handoff. **Pre-registered criteria: 5 PASS (1, 2, 5, 6, 7), 2 FAIL (3, 4).
+Of 13 sub-predictions, 9 were correct and 4 wrong.**
+
+## 1. What was built
+
+| Module | Content |
+|---|---|
+| `cassq/model` | affine summaries (scalar-decay and matrix algebras), 11 synthetic recurrence families, HF Mamba2 adapter (scan capture, fp64 parity ~1e-16, chunk and token leaves, chunked SSD forward with injectable boundary states) |
+| `cassq/scan` | scan DAGs: sequential, Kogge–Stone, Sklansky, Brent–Kung, Blelloch, left/right/balanced/random reductions, chunked; optimal-tree DP (T6) |
+| `cassq/quant` | INT RN/SR with absmax scales (fp32 rounded up), fp32/bf16/fp16 casts, fail-closed static scales; continuous allocator (KKT bisection = cvxpy = SLSQP) and exact integer branch-and-bound |
+| `cassq/bounds` | T1-c node certificate with suffix gains, T2 depth bound, T3 discrepancy, T5 readout, **T7 v3/v3b** |
+| `cassq/runtime` | prefill DAG evaluation, decode chain with O(1)-per-step T1-chain and T7 recursions |
+| `tests/` | 282 tests (M01–M14, T6, T7), all passing |
+
+## 2. Test cases, positive vs negative
+
+"Check" = one (output, head) comparison of a certificate against the observed error, or one token output for T5.
+
+| group | checks | violations | positive / negative outcome |
+|---|---|---|---|
+| unit tests | 282 tests | 0 failures | positive |
+| Wave 1 synthetic, 4 sweeps × 864 configs | 1 098 688 | 0 | validity positive; matrix families negative (cert/obs ~3e7) |
+| Wave 2 MAIN 130m (states + readout), current | 145 152 + 33 030 144 | 0 | states positive; readout loose (negative) |
+| Wave 2 MAIN 130m, first run (v2 SR, superseded) | 145 152 + 33 030 144 | 0 | — |
+| Wave 2 TOPO | 570 240 + 35 389 440 | 0 | topology criterion negative |
+| Wave 2 decode | 9 437 184 | 0 | positive (no √T growth) |
+| Wave 2 T3 | 4 608 | 0 | positive |
+| 370m MAIN (states + readout) | 193 536 + 44 040 192 | 0 | replication positive |
+| scale groups g ∈ {64, 32, 16} (130m MAIN) | 5 × (20 736 + 4 718 592) = 23 696 640 | 0 | A2 hypothesis negative (still > 1e-2) |
+| 8K tokens (130m, 1 window) | 3 × (19 008 + 4 718 592) = 14 212 800 | 0 | positive (ratios unchanged at 4× length) |
+| **total** | **194 993 920** | **0** | |
+
+Pre-registered criteria (D4) vs outcome:
+
+| # | criterion | prediction(s) | outcome | prediction correct? |
+|---|---|---|---|---|
+| 1 | validity: 0 violations | 0 and 0 | 0 everywhere | ✔ |
+| 2 | usefulness: median r ≤ 10 | chunk PASS (3–10) | 3.48 | ✔ |
+| | | decode RN FAIL (r ~ √T > 10) | r ≈ 6, flat in t: **PASS** | ✘ (better than predicted) |
+| | | T7 keeps r < 10 in both | chunk SR 9.15 (p90 10.2), decode SR 8.16 | ✔ |
+| 3 | rel. cert ≤ 1e-2 everywhere at 2K | INT8 chunk PASS | rel cert 0.043 median, 0 % of groups pass | ✘ |
+| | | INT4 FAIL | FAIL | ✔ |
+| | | bf16 decode PASS | rel cert 0.022 median: FAIL | ✘ |
+| 4 | topology < 2× | PASS | up to 2.4× (INT8) and 3.0× (bf16): **FAIL** | ✘ |
+| 5 | Δppl: INT8 < 0.1 %, bf16 < 0.1 %, INT4 > 1 % | all three | +0.026 %, +0.001 %, +3.2 % | ✔ ✔ ✔ |
+| 6 | allocation saves ≥ 30 % | PASS | median 50 % vs strictest baseline (44/48 ≥ 30 %) | ✔ |
+| 7 | 370m reproduces 1–3 | yes | same outcomes as 130m on 1, 2, 3 (including the criterion-3 failure) | ✔ |
+
+## 3. Positive findings
+1. Validity holds at scale: 0 violations in ~1.95e8 checks across 9 topologies, 11 synthetic families, 2 real
+   models, 8 number formats, chunk and token level.
+2. State certificates on Mamba2 are within 3.5× (INT8 RN) to 4.7× (bf16) of the true error, with p90 ≤ 6.7.
+3. The decode chain's certificate/observed ratio does not grow with sequence length (r ≈ 6–8 from t = 256 to
+   2048).
+4. T7 v3b is valid, run-time computable and needs no caps. It tightens the SR certificates from 24.7 (INT8) and
+   157 (INT4, tail 1e8) to ~9, and has the lightest decode tail (max 12 vs 195).
+5. Prefill/decode consistency (T3) is certified at 4–9× the true discrepancy.
+6. Final-state bit allocation over scan nodes saves 50 % (target 1e-2) and 59 % (target 1e-3) of bits against
+   the strictest uniform baseline.
+7. Quality: INT8 boundary states cost +0.026 % ppl. An INT8 state cache is ~12 % of the bytes of exact replay
+   (analytic estimate only).
+
+## 4. Negative findings
+1. **No new theorem in T1/T2.** They are prefix-product perturbation analysis (Mathias 1995 likely covers the
+   core; full text not read).
+2. **T7 novelty is incremental** given arXiv 2411.13601 and 2404.12556.
+3. The **output bound is loose** (46–115×), and **INT8 per-row** states cannot meet a 1e-2 relative-state
+   target. That target is also a poor proxy for ppl.
+4. **Topology sensitivity** of deterministic certificates: up to 3×, with identical true errors.
+5. **Matrix / non-normal recurrences:** the certificates are useless (cert/obs up to 5.7e14). The scope is limited
+   to scalar/diagonal decays.
+6. Allocation helps only the final-state handoff. It is not a prefill speedup, and at 1e-3 fp32 decays make half
+   the cases infeasible.
+7. **No hardware result:** no low-bit kernel, no GPU timing, no speed claim.
+8. The first T7 versions (v1, v2) were wrong in practice (geometric blow-up). This was caught by the synthetic
+   sweep, not by a proof.
+
+## 5. Honest acceptance assessment
+- **Top venue (NeurIPS/ICML/ICLR main track): low, ~5–10 %.** The theory is classical or incremental, there are
+  no kernels or speedups, and one model family was tested on CPU.
+- **Workshop (efficient ML / numerical methods for ML): reasonable, ~40–60 %,** as "certified bounded
+  prefill/decode consistency for SSM state caches, with a run-time SR certificate".
+- **Numerical-analysis venue (SISC/IMA JNA): possible only after** the full-text prior-art reads (Mathias 1995;
+  arXiv 2411.13601). It would need T7 v3b to be shown genuinely distinct, plus the lower-bound/tightness theorem
+  (NEXT_RUNS C2).
+- What would most raise the odds: NEXT_RUNS A3 (vLLM replay vs certified INT8 cache on GPU: memory and latency),
+  A2 (finer scale groups meeting 1e-2), C4 (a tight output bound), and C2 (tightness).
+
+## 6. Paper outline (if pursued; workshop version)
+1. Problem: prefill/decode inconsistency in SSM serving (vLLM RFC #55524); exact replay costs ~2× memory.
+2. Background: affine scans; the node-defect decomposition (credited to prefix-product analysis).
+3. Certificates: T1-c with suffix gains; T3 consistency; T7 v3b (run-time SR certificate, predictable scales,
+   realised-variance Bernstein bound). CE-02/CE-03 explain why caps fail.
+4. Experiments: Wave 1 validity/tightness; Mamba2 130m/370m state, decode and readout certificates; topology;
+   ppl; allocation for the handoff.
+5. Limitations: everything in §4. No hardware.
+
+## 7. Replication and scale runs
+
+**370m (2 windows × 2048, 48 layers × 32 heads), chunk 256, sequential.**
+
+| quant | state checks / viol. | cert/obs | r median | rel cert median | rel obs median | y-bound/obs | frac ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|
+| int8_rn | 27 648 / 0 | 3.48 | 3.48 | 0.041 | 0.012 | 44.4 | 0 |
+| int4_rn | 27 648 / 0 | 3.59 | 3.65 | 0.75 | 0.21 | 50.1 | 0 |
+| int8_sr (T7 v3b) | 27 648 / 0 | 8.82 | 8.94 | 0.15 | 0.017 | 108 | 0 |
+| bf16 | 27 648 / 0 | 4.72 | 4.67 | 0.0078 | 0.0017 | 58.7 | 0.85 |
+| fp16 | 27 648 / 0 | 4.74 | 4.68 | 0.00098 | 0.00021 | 58.3 | 1.00 |
+
+These match 130m to two digits (int6_rn and int4_sr are in RESULTS_SUMMARY). Criterion 7: PASS.
+
+**8K tokens (130m, 1 window, 32 chunks):** int8_rn cert/obs 3.49 and rel cert 0.044; int8_sr 9.03; bf16 4.74,
+frac 0.78. No degradation with 4× length.
+
+**Scale groups (A2, 130m MAIN):** the median rel cert of INT8 is 0.043 (g = 128), 0.036 (64), 0.030 (32) and
+0.024 (16). frac ≤ 1e-2 = 0 for all g. The INT8 group-size hypothesis is **rejected**. The observed error at
+g = 16 (0.0067) would meet the target, but the certificate (3.6×) does not.
+
+**Engineering findings during the runs:**
+- The framework's chunked scan casts to fp32 inside an fp64 model (1.2e-6 relative effect on captured inputs).
+- The fp64 capture first needed ~9–14 GB because B and C were materialised per head and the framework reference
+  scan builds an (l, l, h, n) tensor. Stride-0 views plus a lean capture (our fp64 SSD) cut the peak to
+  ~4.4–7.4 GB. Two OOM kills happened before this fix (370m and 8K, first attempts); both were re-run.

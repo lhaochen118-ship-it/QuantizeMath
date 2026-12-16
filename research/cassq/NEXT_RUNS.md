@@ -5,7 +5,16 @@ cost. Items come from things observed while running Waves 0–2 (see reports/), 
 
 ## A. Directions that most affect whether a paper exists
 
-### A1. Run-time T7 caps (open item O3). Highest priority.
+### A1. Run-time T7 caps (open item O3). **DONE this batch: T7 v3/v3b (no caps at all, run-time).**
+Kept below for the record. Its follow-up is A1' (next item).
+
+### A1'. Full-text check of T7 v3b against arXiv 2411.13601 and 2404.12556 (new, top priority)
+- Decide whether "predictable realised quantization scales + Hilbert-space suffix-weighted increments +
+  realised-variance supermartingale" is new. If 2411.13601 already has predictable-variance bounds on DAGs, drop
+  the novelty claim and keep T7 v3b only as a tool.
+- Also verify the Pinelis step inequality at page level (O4).
+
+### A1 (original text)
 - **Hypothesis.** The T7 v2 stopped-martingale caps can be computed from implemented values alone (ĥ plus a
   certified bound on |ĥ − h|), without the exact fp64 reference, and stay within 2× of the shadow-mode caps.
 - **Why.** Shadow-mode caps use exact values, so today T7 is an *analysis* tool, not a deployable certificate.
@@ -26,6 +35,13 @@ cost. Items come from things observed while running Waves 0–2 (see reports/), 
 - **Procedure.** Add a `group` parameter to `IntQuantizer` (scale per g contiguous elements; the bound becomes
   Σ_groups). Sweep g ∈ {128, 64, 32, 16} in the `cert` MAIN setting.
 - **Success:** a frac_heads ≥ 0.9 configuration with total bits/elt ≤ 9.
+- **Outcome (run this batch, `cert_130m_2048_groups.jsonl`): FAIL.** Median rel cert at g = 128/64/32/16 is
+  0.043/0.036/0.030/0.024, and frac_heads = 0 for every g. The observed error at g = 16 is 0.0067 (median), but
+  the certificate is still 3.6× that. The gain in g is only ~g^0.3, not g^0.5: absmax scales of small groups
+  remain dominated by outliers.
+- **New A2'.** Scale along the *value* axis P (one scale per (p, all n), as in LoReS) instead of along N. Or try
+  per-head static scales calibrated on the decay-weighted absmax. Or relax the target to the ppl-relevant one: the
+  INT8 g128 state error of 1.2 % costs only +0.026 % ppl.
 
 ### A3. Certified vs exact replay: a memory/latency table on GPU (Kaggle)
 - **Why.** The spec's Wave 4 gate. This project has no low-bit scan kernel, so only an analytic memory account
@@ -67,6 +83,18 @@ cost. Items come from things observed while running Waves 0–2 (see reports/), 
   factors, which matters only if A1 succeeds.
 - **C4.** A readout bound (T5) that avoids the ‖C‖·exp(cum) product per token. The measured y-bound/obs is ~46×
   (median). Use the actual chunk-local output operator norm instead of the factorised bound.
+
+## E. New directions found in this batch
+- **E1. A topology-robust deterministic certificate.** Certificates differ by up to 3× across prefix networks
+  while true errors are identical. Try a "correlated-error" bound that treats the rounding at successive
+  Kogge–Stone levels of the same leaf jointly, or just use T7 v3b, which already varies only 1.3×.
+- **E2. ppl-aware target.** Calibrate which certified relative state error corresponds to Δppl < 0.1 %. Wave 2
+  suggests ~5e-2 is harmless. Then re-run the allocation with that target.
+- **E3. Decode at 8K/32K with T7 v3b** (r was flat up to 2048; confirm it at longer contexts). Needs the
+  memory-light capture, which now exists (B/C expand views + lean capture: 130m/2048 dropped from ~9 GB to
+  ~4.4 GB peak).
+- **E4. Kaggle batch.** 1.3b/2.7b models, 32K contexts, and the vLLM replay comparison (A3). These are the only
+  items that need more compute than this 15 GB CPU host. Run them all in one Kaggle batch.
 
 ## D. Already run, with outcomes (so they are not re-queued)
 

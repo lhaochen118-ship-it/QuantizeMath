@@ -90,8 +90,12 @@ def ssm_inputs(module, x, B, C, dt_raw):
     dt = F.softplus(dt_raw[0].to(DT) + module.dt_bias.to(DT))
     dt = torch.clamp(dt, min=lo, max=hi)
     xs = x[0].to(DT).reshape(T, H, P)
-    Bs = B[0].to(DT).reshape(T, G, N).repeat_interleave(H // G, dim=1)
-    Cs = C[0].to(DT).reshape(T, G, N).repeat_interleave(H // G, dim=1)
+    if G == 1:   # stride-0 view instead of an (T,H,N) copy (memory: 2*T*H*N*8 bytes per layer)
+        Bs = B[0].to(DT).reshape(T, 1, N).expand(T, H, N)
+        Cs = C[0].to(DT).reshape(T, 1, N).expand(T, H, N)
+    else:
+        Bs = B[0].to(DT).reshape(T, G, N).repeat_interleave(H // G, dim=1)
+        Cs = C[0].to(DT).reshape(T, G, N).repeat_interleave(H // G, dim=1)
     A = -torch.exp(module.A_log.to(DT))
     D = module.D.to(DT)
     return xs, Bs, Cs, dt, A, D

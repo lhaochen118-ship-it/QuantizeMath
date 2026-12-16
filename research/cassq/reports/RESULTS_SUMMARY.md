@@ -58,6 +58,16 @@ checks: 274672; certificate violations: **0**; fail-closed / errored configurati
 | scalar | int8_rn | 144 | 8.65 | 455 | 10.1 | – |
 | scalar | int8_sr | 144 | 9.56 | 11.2 | 3.9 | 1.15 |
 
+## Chunk-level prefill certificates — `wave2/cert_130m_2048_groups.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 130m | 2048 | 256 | sequential | int8_rn_g64 | T1 | 20736 | 0 | 4718592 | 0 | 3.5 | 3.49 | 4.84 | 0.0363 | 0.171 | 0.0105 | 46.1 | 0 |
+| 130m | 2048 | 256 | sequential | int8_rn_g32 | T1 | 20736 | 0 | 4718592 | 0 | 3.53 | 3.52 | 4.91 | 0.0298 | 0.124 | 0.00852 | 46.7 | 0 |
+| 130m | 2048 | 256 | sequential | int8_rn_g16 | T1 | 20736 | 0 | 4718592 | 0 | 3.59 | 3.58 | 4.99 | 0.0238 | 0.101 | 0.0067 | 48.1 | 0 |
+| 130m | 2048 | 256 | sequential | int6_rn_g16 | T1 | 20736 | 0 | 4718592 | 0 | 3.6 | 3.6 | 4.97 | 0.0974 | 0.413 | 0.0269 | 49 | 0 |
+| 130m | 2048 | 256 | sequential | int8_sr_g32 | T7v3b delta=1e-06 | 20736 | 0 | 4718592 | 0 | 9.87 | 10.1 | 11.6 | 0.12 | 0.334 | 0.0121 | 122 | 0 |
+
 ## Chunk-level prefill certificates — `wave2/cert_130m_2048_main.jsonl`
 
 | size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
@@ -69,6 +79,18 @@ checks: 274672; certificate violations: **0**; fail-closed / errored configurati
 | 130m | 2048 | 256 | sequential | int4_sr | T7 delta=1e-06 | 20736 | 0 | 4718592 | 0 | 157 | 160 | 1.1e+08 | 50.1 | 3.86e+08 | 0.3 | 2.57e+03 | 0 |
 | 130m | 2048 | 256 | sequential | bf16 | T1 | 20736 | 0 | 4718592 | 0 | 4.74 | 4.67 | 6.63 | 0.00781 | 0.0322 | 0.0017 | 59.7 | 0 |
 | 130m | 2048 | 256 | sequential | fp16 | T1 | 20736 | 0 | 4718592 | 0 | 4.74 | 4.66 | 6.68 | 0.000978 | 0.00486 | 0.000214 | 59 | 0 |
+
+## Chunk-level prefill certificates — `wave2/cert_130m_2048_main_v3.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 130m | 2048 | 256 | sequential | int8_rn | T1 | 20736 | 0 | 4718592 | 0 | 3.48 | 3.48 | 4.83 | 0.0429 | 0.237 | 0.0123 | 45.9 | 0 |
+| 130m | 2048 | 256 | sequential | int6_rn | T1 | 20736 | 0 | 4718592 | 0 | 3.49 | 3.5 | 4.78 | 0.176 | 0.973 | 0.0495 | 47.1 | 0 |
+| 130m | 2048 | 256 | sequential | int4_rn | T1 | 20736 | 0 | 4718592 | 0 | 3.57 | 3.65 | 6.06 | 0.778 | 4.31 | 0.21 | 52.2 | 0 |
+| 130m | 2048 | 256 | sequential | int8_sr | T7v3b delta=1e-06 | 20736 | 0 | 4718592 | 0 | 9.05 | 9.15 | 10.2 | 0.159 | 0.503 | 0.0175 | 111 | 0 |
+| 130m | 2048 | 256 | sequential | int4_sr | T7v3b delta=1e-06 | 20736 | 0 | 4718592 | 0 | 9.18 | 9.31 | 10.4 | 2.76 | 6.23 | 0.3 | 115 | 0 |
+| 130m | 2048 | 256 | sequential | bf16 | T1 | 20736 | 0 | 4718592 | 0 | 4.74 | 4.67 | 6.63 | 0.00781 | 0.0322 | 0.0017 | 59.7 | 0.787 |
+| 130m | 2048 | 256 | sequential | fp16 | T1 | 20736 | 0 | 4718592 | 0 | 4.74 | 4.66 | 6.68 | 0.000978 | 0.00486 | 0.000214 | 59 | 1 |
 
 ## Chunk-level prefill certificates — `wave2/cert_130m_2048_topo.jsonl`
 
@@ -89,6 +111,42 @@ checks: 274672; certificate violations: **0**; fail-closed / errored configurati
 | 130m | 2048 | 64 | blelloch | int8_rn | T1 | 38016 | 0 | 2359296 | 0 | 3.51 | 3.51 | 7.02 | 0.0452 | 0.389 | 0.013 | 49 | 0 |
 | 130m | 2048 | 64 | blelloch | int8_sr | T7v3 delta=1e-06 | 38016 | 0 | 2359296 | 0 | 52.7 | 52.3 | 59 | 0.933 | 2.56 | 0.0185 | 596 | 0 |
 | 130m | 2048 | 64 | blelloch | bf16 | T1 | 38016 | 0 | 2359296 | 0 | 4.8 | 4.75 | 9.37 | 0.00781 | 0.0642 | 0.00179 | 62.6 | 0 |
+
+## Chunk-level prefill certificates — `wave3/cert_130m_8192_8k.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 130m | 8192 | 256 | sequential | int8_rn | T1 | 19008 | 0 | 4718592 | 0 | 3.49 | 3.48 | 4.45 | 0.0435 | 0.539 | 0.0125 | 47.4 | 0 |
+| 130m | 8192 | 256 | sequential | int8_sr | T7v3b delta=1e-06 | 19008 | 0 | 4718592 | 0 | 9.03 | 9.24 | 10.2 | 0.161 | 0.627 | 0.0178 | 111 | 0 |
+| 130m | 8192 | 256 | sequential | bf16 | T1 | 19008 | 0 | 4718592 | 0 | 4.74 | 4.62 | 5.98 | 0.00781 | 0.0848 | 0.00171 | 63.8 | 0.781 |
+
+## Chunk-level prefill certificates — `wave3/cert_370m_2048_main.jsonl`
+
+| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 370m | 2048 | 256 | sequential | int8_rn | T1 | 27648 | 0 | 6291456 | 0 | 3.48 | 3.48 | 4.47 | 0.0414 | 0.281 | 0.012 | 44.4 | 0 |
+| 370m | 2048 | 256 | sequential | int6_rn | T1 | 27648 | 0 | 6291456 | 0 | 3.49 | 3.49 | 4.49 | 0.17 | 1.15 | 0.0487 | 45.7 | 0 |
+| 370m | 2048 | 256 | sequential | int4_rn | T1 | 27648 | 0 | 6291456 | 0 | 3.59 | 3.65 | 5.41 | 0.751 | 5.09 | 0.205 | 50.1 | 0 |
+| 370m | 2048 | 256 | sequential | int8_sr | T7v3b delta=1e-06 | 27648 | 0 | 6291456 | 0 | 8.82 | 8.94 | 10 | 0.153 | 0.531 | 0.0171 | 108 | 0 |
+| 370m | 2048 | 256 | sequential | int4_sr | T7v3b delta=1e-06 | 27648 | 0 | 6291456 | 0 | 8.93 | 9.09 | 10.2 | 2.68 | 7.41 | 0.297 | 111 | 0 |
+| 370m | 2048 | 256 | sequential | bf16 | T1 | 27648 | 0 | 6291456 | 0 | 4.72 | 4.67 | 5.88 | 0.00781 | 0.0337 | 0.00168 | 58.7 | 0.846 |
+| 370m | 2048 | 256 | sequential | fp16 | T1 | 27648 | 0 | 6291456 | 0 | 4.74 | 4.68 | 5.85 | 0.00098 | 0.00422 | 0.000212 | 58.3 | 1 |
+
+## Token-level decode chain — `wave2/decode_130m_2048.jsonl`
+
+| quant | cert | (window, layer) | checks | viol. | cert/obs med | r_head@256 | r_head@512 | r_head@1024 | r_head@2048 | rel cert final med | rel obs final med | T3 viol. | T3 bound/disc med |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| bf16 | T1-chain | 48 | 2359296 | 0 | 7.84 | 7.94 | 7.96 | 7.44 | 7.65 | 0.0218 | 0.00283 | 0 | 5.45 |
+| fp16 | T1-chain | 48 | 2359296 | 0 | 7.84 | 7.69 | 7.55 | 7.34 | 7.69 | 0.00273 | 0.000355 | 0 | 3.79 |
+| int8_rn | T1-chain | 48 | 2359296 | 0 | 5.95 | 5.72 | 5.78 | 5.77 | 5.94 | 0.101 | 0.0193 | 0 | 8.13 |
+| int8_sr | T7v3b delta=1e-06 | 48 | 2359296 | 0 | 8.16 | 8.11 | 8.11 | 7.87 | 8.16 | 0.231 | 0.0276 | 0 | 8.76 |
+
+## Decay-aware allocation over scan nodes — `wave2/alloc_130m_2048.jsonl`
+
+| target rel | (window, layer) | alloc meets target | avg bits alloc | uniform (per layer, CHOICES) | saving | uniform per head (CHOICES) | saving | uniform per head (all ints) | saving (strictest) | frac ≥ 30 % (strictest) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0.001 | 48 | 25/48 | 7.64 | 16 | 0.638 | 16 | 0.612 | 14.4 | 0.55 | 42/48 |
+| 0.01 | 48 | 48/48 | 6.38 | 14.2 | 0.575 | 12.2 | 0.512 | 11.3 | 0.5 | 44/48 |
 
 ## Perplexity — `wave2/ppl_130m_2048.jsonl` (WikiText-2 test)
 

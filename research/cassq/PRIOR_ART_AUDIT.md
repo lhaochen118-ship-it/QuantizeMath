@@ -75,3 +75,27 @@ empirical/systems claims backed by valid certificates:
 3. T7, if the run-time caps (O3) can be made computable without the exact reference.
 
 Whether these hold is decided by Waves 2–3. See `reports/WAVE2_REPORT.md`.
+
+## 5. Addendum (16/12/2026, after T7 v3/v3b): prior art on stochastic-rounding concentration
+
+Searched: "stochastic rounding variance probabilistic error bound Bernstein martingale"; "stochastic rounding
+error analysis Freedman Bernstein inequality martingale". Abstract-level only.
+
+| Work | Content (abstract-level) | Overlap with T7 v3b |
+|---|---|---|
+| El Arar, Sohier, de Oliveira Castro, Petit, *Stochastic rounding variance and probabilistic bounds: a new approach*, arXiv 2207.10321 (SISC 2023) | variance lemma + Bienaymé–Chebyshev for SR; inner product, Horner | variance-based SR bounds are known (Chebyshev, i.e. polynomial tails) |
+| El Arar et al., *Bounds on non-linear errors for variance computation with SR*, arXiv 2304.05177 (SISC 2024) | variance route and Azuma–Hoeffding martingale route; pairwise summation gives a log(n)·u-type bound | martingale + tree-shaped (pairwise) computations under SR are known |
+| de Oliveira Castro et al., *Error analysis of sum-product algorithms under stochastic rounding*, arXiv 2411.13601 (2024, rev. 2025) | **errors in computation DAGs form a martingale**; recursive bound on the increments; Azuma–Hoeffding; Doob–Meyer split into martingale + predictable drift | **high**: the DAG-martingale structure of T7 is already there for floating-point SR. **MUST READ** |
+| *Bias- and variance-aware probabilistic rounding error analysis*, arXiv 2404.12556 | Bernstein inequality with the first two moments of rounding errors, assuming *independent* errors | the variance-adaptive (Bernstein) idea is known for independent errors |
+| Connolly, Higham, Mary (SISC 2021) | Azuma for SR in recursive summation / inner products | the base result |
+
+**Revised novelty of T7 v3b: incremental.** Martingale structure on DAGs (2411.13601) and Bernstein-type
+variance-aware SR bounds (2404.12556) both exist. What remains specific to CASS-Q:
+1. SR of *quantized summaries*, whose scale (absmax/q_max) depends on earlier errors. CE-02/CE-03 show why a
+   naive cap fails. The fix is to use the *predictable realised* scale.
+2. Vector-valued (Hilbert-space, dimension-free) increments, weighted by certified suffix gains of a scan DAG.
+3. A run-time computable, realised-variance bound (supermartingale + Ville + λ-grid). It needs no prior bound on
+   the increments.
+
+Whether (1)–(3) are new needs a full-text read of 2411.13601 and 2404.12556. Until then, T7 v3b should be
+presented as "a careful application/adaptation", not as new probability theory.
