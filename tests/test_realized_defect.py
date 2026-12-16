@@ -57,3 +57,22 @@ def test_col_quantizer_roundtrip_bound():
     r = ColIntQuantizer(8, 16)(x)
     assert bool((torch.linalg.vector_norm(r.value - x, dim=-1) <= r.bound).all())
     assert bool((r.realized <= r.bound).all())
+
+
+def test_rank1_quantizer_bound_valid():
+    import torch
+    from cassq.quant.summary_quantizer import Rank1IntQuantizer, IntQuantizer
+    g = torch.Generator().manual_seed(3)
+    H, P, N = 6, 16, 32
+    for bits in (8, 4):
+        for grp in (None, 8):
+            # value channels with outliers (rank-1-ish structure)
+            x = (torch.randn(H, P, N, dtype=torch.float64, generator=g)
+                 * torch.logspace(0, 2, P, dtype=torch.float64)[None, :, None]).reshape(H, -1)
+            x[0] = 0
+            r = Rank1IntQuantizer(bits, N, grp)(x)
+            err = (r.value - x).norm(dim=-1)
+            assert bool((err <= r.bound).all()) and bool((r.realized <= r.bound).all())
+            assert bool((err <= r.realized * (1 + 1e-12) + 1e-300).all())
+            if bits == 4 and grp is None:
+                assert err.sum() < (IntQuantizer(4, N)(x).value - x).norm(dim=-1).sum()

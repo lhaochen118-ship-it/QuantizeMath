@@ -37,7 +37,7 @@ from cassq.model import mamba2_adapter as ma
 from cassq.model.affine_summary import ScalarDecayAlgebra, Summary
 from cassq.quant.bit_allocator import allocate_single
 from cassq.quant.integer_allocator import branch_and_bound
-from cassq.quant.summary_quantizer import ColIntQuantizer, FloatQuantizer, IntQuantizer, NodePolicy
+from cassq.quant.summary_quantizer import ColIntQuantizer, Rank1IntQuantizer, FloatQuantizer, IntQuantizer, NodePolicy
 from cassq.runtime.decode import prob_cert, run_decode
 from cassq.runtime.prefill import evaluate, exact_values
 from cassq.scan import topology as tp
@@ -51,6 +51,11 @@ def qpolicy(name, N, gen):
     if name.startswith("int") and name.endswith("_col"):   # one scale per state column (value axis)
         bits, mode = int(name[3:name.index("_")]), name.split("_")[1]
         q = ColIntQuantizer(bits, N, mode, generator=gen)
+        return NodePolicy(leaf_b=q, node_b=q, leaf_A=FloatQuantizer("fp32"), node_A=FloatQuantizer("fp32")), q
+    if name.startswith("int") and "_r1" in name:          # rank-1 (column x row) scales, e.g. int4_rn_r1_g32
+        bits = int(name[3:name.index("_")])
+        grp = name.partition("_g")[2]
+        q = Rank1IntQuantizer(bits, N, int(grp) if grp else None)
         return NodePolicy(leaf_b=q, node_b=q, leaf_A=FloatQuantizer("fp32"), node_A=FloatQuantizer("fp32")), q
     if name.startswith("int"):
         base, _, grp = name.partition("_g")            # e.g. int8_rn_g32: scale per 32 elements

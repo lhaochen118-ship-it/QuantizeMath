@@ -170,3 +170,32 @@ caveat: informative, verdict **PASS** as a tool. On near-unit chains, determinis
 (≈ 8.7) are about equally tight. Natural next step: a combined certificate (realized deterministic + v3b
 concentration over the RN defects, *treated as unknown signs*) is NOT valid, because RN defects are not random.
 Keep the two separate.
+
+## D7 (16/12/2026): Kaggle `cassq-ppl` result, the column-axis miss, and a new direction R2 (rank-1 scales)
+**cassq-ppl** (`runs/kaggle/ppl/`). 370m, 2048 × 8 windows, exact 14.0441: int8_rn −0.005 %, int8_rn_g32 −0.001 %,
+int6_rn +0.23 %, int4_rn +2.57 %, bf16 +0.001 %. 130m extra, 2048 × 16 windows, exact 21.2436 (wave2): int8_rn_g32 +0.003 %,
+int8_rn_col **+0.15 %**, int5_rn +0.94 %, int6_rn_g32 +0.11 %, int4_rn_g32 +1.02 %, int4_rn_col **+7.6 %**.
+P6 graded: **MOSTLY PASS**. Misses: int8_col (> 0.03 %), int5 (+0.94 % vs ≈ 0.5 % predicted), and int4_col (much worse
+than per-row).
+
+**Code review of the col miss (rule 14):** state layout is (P, N) row-major (`mamba2_adapter.py`, `reshape(H,P,N)`).
+ColIntQuantizer transposes correctly. Groups are of size P (64), versus N (128) for per-row. No bug. Diagnostic
+`scripts/col_axis_diag.py` (`runs/kaggle/col_diag/col_axis_130m.jsonl`, end-of-window states, 24 layers): outlier
+ratio max/median of axis absmax is 6.8 along P (value channels) and 10.4 along N. End-state relative error: int8 row
+0.0111 / col 0.0118 / g32 0.0082; int4 row 0.193 / col 0.191 / g32 0.138. Both axes carry outliers, so neither
+single-axis grouping is right. Grouping along P is worse on chunk summaries b = Σ w x Bᵀ, where x outlier channels
+dominate whole columns.
+
+**Variation (rule 15): R2, rank-1 two-sided scales** (`Rank1IntQuantizer`, names `int{b}_rn_r1[_gNN]`): divide by
+c_n = sqrt(column absmax), RN-quantize rows, multiply back. Certified entrywise bound |e_pn| ≤ s_{p,g} c_n / 2 plus
+an fp64 slack of 4u. Test: `tests/test_realized_defect.py::test_rank1_quantizer_bound_valid`.
+- End-state error: int8 0.0046 (row 0.0111), int8 r1_g32 0.0037; int4 0.086 (row 0.193), int4 r1_g32 0.066.
+- **ppl 130m, 16 windows** (`runs/kaggle/col_diag/ppl_130m_2048_r1.jsonl`): int8_rn_r1 +0.007 %, int4_rn_r1 **+0.73 %**,
+  int4_rn_r1_g32 **+0.58 %**. Compare int4_rn +3.23 % and int4_rn_g32 +1.02 %. INT4 degradation is 5.6× smaller than
+  per-row.
+- **Certificate** (`cert_130m_2048_r1.jsonl`; 1 window, layers 0/6/12/18, sequential + Kogge–Stone, state-only +
+  realized): 23 834 880 checks, **0 violations**, cert/obs 1.0. Median relative certificate: int4 row 0.21 → r1 0.085 →
+  r1_g32 0.064. int8_r1 frac(1e-2) 0.73–0.97.
+- Overhead: N extra scales per head (128 per 64×128 state, +1.6 % at fp16 for int8 with g = N).
+- Verdict: **PASS (promising, single model)**. Next: 370m/780m ppl, decode chains with r1, and r1 with SR (needs a
+  v3b variance with the c_n weights: p(1−p)s²c_n²).

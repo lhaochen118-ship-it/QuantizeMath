@@ -149,6 +149,37 @@ class ColIntQuantizer:
         return QResult(val, r.bound, stochastic=r.stochastic, sr_var=r.sr_var, sr_max=r.sr_max, realized=rl)
 
 
+class Rank1IntQuantizer:
+    """Two-sided (rank-1) scaling of the (P, N) state of each head: divide by
+    c_n = sqrt(column absmax over P), quantize rows (groups of g along N) with
+    dynamic absmax RN, multiply back. Defect e_pn = (q(y) - y)_pn c_n, so
+    |e_pn| <= s_{p,g}/2 * c_n entrywise; the fp64 divide/multiply round-off is
+    covered by an extra 4u||x|| + 4u*bound slack. Realized defect as usual."""
+
+    def __init__(self, bits, N, group=None, mode="rn"):
+        assert mode == "rn", "rank-1 scaling implemented for RN only"
+        self.N, self.bits, self.mode = N, bits, mode
+        self.group = group or N
+        self.name = f"int{bits}_rn_r1" + (f"_g{group}" if group else "")
+
+    def __call__(self, x):
+        H, d = x.shape
+        P, N, g = d // self.N, self.N, self.group
+        h = x.reshape(H, P, N)
+        c = h.abs().amax(1, keepdim=True).sqrt()
+        c = torch.where(c > 0, c, torch.ones_like(c))
+        y = (h / c).reshape(H, P, N // g, g)
+        s = absmax_scale(y, self.bits)[..., None]
+        safe = torch.where(s > 0, s, torch.ones_like(s))
+        q = torch.round(y / safe).clamp(-qmax(self.bits), qmax(self.bits))
+        val = (torch.where(s > 0, q * s, torch.zeros_like(y)).reshape(H, P, N) * c).reshape(H, d)
+        ent = (0.5 * s.expand_as(y)).reshape(H, P, N) * c
+        u = 2.0 ** -53
+        bound = torch.linalg.vector_norm(ent.reshape(H, -1), dim=-1) * (1 + 4 * u) \
+            + 4 * u * torch.linalg.vector_norm(x, dim=-1)
+        return QResult(val, bound, realized=torch.minimum(bound, realized_norm(val, x)))
+
+
 class Identity:
     name = "none"
 

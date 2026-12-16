@@ -100,3 +100,10 @@ Kept below for the record. Its follow-up is A1' (next item).
 
 See reports/WAVE1_REPORT.md and reports/WAVE2_REPORT.md. Topology robustness, INT8/INT4/bf16/fp16 certificates
 at 2048, decode chain, ppl at 2048 (130m), integer and continuous allocation, and 370m MAIN are done.
+
+## R2: rank-1 scales (added after D7; run in the next batch)
+- R2a: ppl 370m/780m/1.3b, 2048 × 8: `--ppl_cfgs exact_fp64,int4_rn,int4_rn_g32,int4_rn_r1,int4_rn_r1_g32,int8_rn_r1,int6_rn_r1`.
+- R2b: decode 8K with `int4_rn_r1_g32` and `--defect realized`: does r(t) stay flat?
+- R2c: SR variant `int4_sr_r1` (implement sr_var = Σ p(1−p) s² c_n², sr_max = max s c_n max(p, 1−p)) and T7 v3b.
+- R2d: power-of-two c_n (shift-only dequant) and c_n from a calibration window (static), with a fail-closed check.
+- R2e: GPU cost of r1 dequant in `scripts/gpu_cache_bench.py` (one extra broadcast multiply).
