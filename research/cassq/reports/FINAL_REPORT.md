@@ -119,6 +119,18 @@ Pre-registered criteria (D4) vs outcome:
    ppl; allocation for the handoff.
 5. Limitations: everything in §4. No hardware.
 
+**Plan update after D7–D9 (recommended framing).** "Run-time certificates for quantized SSM state caches", positioned
+*on top of* existing schemes rather than as a new quantizer:
+- (a) certificates (T1-c, T1-chain, T7 v3b, realized-defect R1) that are valid for any scan topology: 593.5 M checks,
+  0 violations, on Mamba2 130m → 1.3b and 2K → 32K;
+- (b) certified versions of the state-cache schemes practitioners use: per-row / g32 INT8, bf16, SR, and Q-Mamba-style
+  decoupled (rank-1) scales (Lemma R2; int4_r1_g32 Δppl +0.26–0.58 % on 3 sizes);
+- (c) certified prefill/decode consistency (T3) as an alternative to exact replay. Here, the next experiment is R3: the
+  ReplaySSM regime with a low-precision checkpoint plus a short replay buffer.
+Missing for a full paper: a fused kernel or vLLM numbers (A3), a tightness theorem (C2), other scan models (B4),
+the Q-Mamba DSQ formula as a baseline (R2g), and the readout bound (C4). Workshop-ready now; main-track needs A3 + C2
+at minimum.
+
 ## 7. Replication and scale runs
 
 **370m (2 windows × 2048, 48 layers × 32 heads), chunk 256, sequential.**

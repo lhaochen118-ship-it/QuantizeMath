@@ -42,6 +42,11 @@ plus an alternative setup before any FAIL, variations for mildly negative result
 5. Then: put *all* results of this chat on the repo (hypotheses, reasoning, directions, next work, findings,
    experiments), complete, by re-reading the records, so that another chat can evaluate them and propose next
    steps. This file is the answer to that request.
+6. Later the same day: "Kiểm tra lại xem còn sót gì ko?" (three times, with the complaint that every check turned up
+   new errors) → self-audits D8 (13 errors) and D9 (13 errors), `scripts/verify_claims.py`, rules 17–20 in `docs/RULES.md`.
+7. "Phải làm đầy đủ hết … để 1 khung chat khác đọc và đánh giá, đưa ra hướng phát triển tiếp theo và sau này reproduce,
+   kiểm chứng code, viết paper nếu cần. Những thông tin khác ko liên quan, thì ko cần up lên." → `REPRODUCE.md`, the
+   paper-plan update (FINAL_REPORT §6), the completeness audit in §10 below, and the removal of irrelevant files.
 
 Security: credentials (HF token, Kaggle tokens) exist only in the container (`chmod 600`) and are never written
 to the repo. Kaggle account names are not written to the repo either. Two greps run before every commit (see
@@ -285,3 +290,27 @@ At batch 32: 1.97 / 2.85 / 5.27 / 7.34 / 88 ms. P7: INT8 step 3.15× / 2.68× fp
 - `scripts/`: `run_synthetic.py`, `run_model_eval.py` (`--scope`, `--defect`, `_gNN`, `_col` quant names),
   `gpu_cache_bench.py`, `summarize_cassq.py`, `count_checks.py`, `col_axis_diag.py` (row/col/g32/rank-1 state error on real states; quant names `_r1`, `_r1_gNN`).
 - `kaggle/make_cassq_kernels.py`.
+
+
+## 10. Completeness audit for this handoff (16/12/2026, rule 20)
+Done mechanically, not by re-reading from memory:
+1. Every assistant message of the session (170 text blocks, 14–16/12/2026, both the GPTQ and CASS-Q lines) was
+   extracted from the transcript. Every number in them was compared with the text of both branches after thousands
+   separators were normalized. Two misses: one was a tokenization artefact (both totals are present in D9 #13). The
+   other, the GPTQ calibration seeds 1 and 2, is present in `docs/HANDOFF.md` §5.2b on the GPTQ branch.
+2. Identifiers (arXiv ids, P/R/E/C ids, CE ids, quoted code terms) were checked the same way. The only items missing
+   are, on purpose: Kaggle account names (never written to the repo), commit hashes (in git history), progress bars.
+   "A2b" (GPTQ fixed-damping baseline) was later run and is documented in GPTQ `docs/HANDOFF.md` §5.6 under that name.
+3. Scratchpad files that are not in the repo, by category:
+   - Kaggle kernel folders/metadata: account-specific, rebuilt by the builder scripts.
+   - Copies of papers (arXiv 2610.18139, 2609.31560, Zenodo 24281200): cited, not redistributed.
+   - Smoke and quick tests (`smoke/`, `w2test/`, `syn_quick.jsonl`, `fake.jsonl`): superseded by the full runs.
+   - Draft notes (`assessment.md`, `results_section.md`, `e5b.md`, `sum.md`): superseded by `docs/RESEARCH.md`,
+     `experiments/results/summary.md` and `reports/RESULTS_SUMMARY.md`.
+   - HF cache, and the session's own transcript extracts.
+   - The GPTQ Kaggle logs in the scratchpad are the raw JSON-stream form of the kernel stdout already in GPTQ
+     `experiments/results/kaggle/*_kernel_stdout.log`. Two were checked line by line: the counts of DONE/diag/layer lines
+     are identical.
+   None of these carries a result that is absent from the repo.
+4. Numbers: `python scripts/verify_claims.py`, 91/91 claims match the raw files. Checks:
+   `python scripts/count_checks.py`, 593 540 432, 0 violations. Tests: 776 pass.
