@@ -37,7 +37,7 @@ from cassq.model import mamba2_adapter as ma
 from cassq.model.affine_summary import ScalarDecayAlgebra, Summary
 from cassq.quant.bit_allocator import allocate_single
 from cassq.quant.integer_allocator import branch_and_bound
-from cassq.quant.summary_quantizer import FloatQuantizer, IntQuantizer, NodePolicy
+from cassq.quant.summary_quantizer import ColIntQuantizer, FloatQuantizer, IntQuantizer, NodePolicy
 from cassq.runtime.decode import prob_cert, run_decode
 from cassq.runtime.prefill import evaluate, exact_values
 from cassq.scan import topology as tp
@@ -48,6 +48,10 @@ DATA = os.environ.get("CASSQ_DATA", "/tmp/claude-0/s/557519446265/scratchpad/dat
 
 
 def qpolicy(name, N, gen):
+    if name.startswith("int") and name.endswith("_col"):   # one scale per state column (value axis)
+        bits, mode = int(name[3:name.index("_")]), name.split("_")[1]
+        q = ColIntQuantizer(bits, N, mode, generator=gen)
+        return NodePolicy(leaf_b=q, node_b=q, leaf_A=FloatQuantizer("fp32"), node_A=FloatQuantizer("fp32")), q
     if name.startswith("int"):
         base, _, grp = name.partition("_g")            # e.g. int8_rn_g32: scale per 32 elements
         bits, mode = int(base[3:-3]), base[-2:]
@@ -122,7 +126,12 @@ def cmd_cert(a):
                     for qn in quants:
                         gen = torch.Generator().manual_seed(1000 * wi + li)
                         pol, q = qpolicy(qn, N, gen)
-                        res = evaluate(dag, ALG, lv, pol, shadow=False)
+                        if a.scope == "outputs":          # quantize only the scan outputs (stored states)
+                            outset = set(dag.outputs.values())
+                            f32 = FloatQuantizer("fp32")
+                            sel = lambda nd, q=q, outset=outset, f32=f32: q if nd.id in outset else f32
+                            pol = NodePolicy(leaf_b=sel, node_b=sel, leaf_A=f32, node_A=f32)
+                        res = evaluate(dag, ALG, lv, pol, shadow=False, defect=a.defect)
                         sr = "_sr" in qn
                         certs = certify_outputs(dag, ALG, res, Hs, sr_mode="v3b")   # T7 v3b (run-time, Bernstein)
                         obs = observed_errors(dag, ALG, res, st)
@@ -156,6 +165,7 @@ def cmd_cert(a):
     with open(os.path.join(a.out, f"cert_{a.size}_{a.seqlen}{a.tag}.jsonl"), "w") as f:
         for (chunk, top, qn), g in agg.items():
             f.write(json.dumps(dict(size=a.size, seqlen=a.seqlen, windows=len(wins), chunk=chunk, topology=top, quant=qn,
+                                    scope=a.scope, defect=a.defect,
                                     certificate="T7v3b delta=%g" % DELTA if "_sr" in qn else "T1",
                                     violations=g["viol"], checks=g["checks"], y_violations=g["yviol"], y_checks=g["ychecks"],
                                     cert_over_obs=stats(g["ratio"]), r_head=stats(g["r_head"]),
@@ -170,7 +180,7 @@ def cmd_decode(a):
     nl = model.config.num_hidden_layers
     layers_sel = list(range(nl)) if a.layers == "all" else [int(x) for x in a.layers.split(",")]
     quants = a.quants.split(",")
-    prog = Prog(os.path.join(a.out, f"decode_{a.size}_{a.seqlen}.progress"), len(wins) * len(layers_sel) * len(quants))
+    prog = Prog(os.path.join(a.out, f"decode_{a.size}_{a.seqlen}{a.tag}.progress"), len(wins) * len(layers_sel) * len(quants))
     rows = []
     for wi, ids in enumerate(wins):
         layers = capture_layers(model, ids)
@@ -189,7 +199,8 @@ def cmd_decode(a):
                 gen = torch.Generator().manual_seed(7 + wi * 100 + li)
                 _, q = qpolicy(qn, N, gen)
                 bnd = [min(c * a.chunk, T) - 1 for c in range(1, lv.A.shape[0])]
-                out = run_decode(leaf, T, torch.zeros(H, P * N, dtype=torch.float64), q, FloatQuantizer("fp32"), g=N)
+                out = run_decode(leaf, T, torch.zeros(H, P * N, dtype=torch.float64), q, FloatQuantizer("fp32"), g=N,
+                                 defect=a.defect)
                 sr = qn.endswith("_sr")
                 cert = prob_cert(out, DELTA) if sr else out["det"]
                 obs = out["obs"]
@@ -202,7 +213,7 @@ def cmd_decode(a):
                 EP = certP[lv.A.shape[0] - 1].det
                 ED = cert[-1]
                 tq = [int(T * f) - 1 for f in (0.125, 0.25, 0.5, 1.0)]
-                rows.append(dict(size=a.size, seqlen=T, window=wi, layer=li, quant=qn,
+                rows.append(dict(size=a.size, seqlen=T, window=wi, layer=li, quant=qn, defect=a.defect,
                                  certificate="T7v3b delta=%g" % DELTA if sr else "T1-chain",
                                  violations=int((obs > cert).sum()), checks=int(obs.numel()),
                                  cert_over_obs=stats((cert[m] / obs[m]).tolist()),
@@ -213,7 +224,7 @@ def cmd_decode(a):
                                  t3_violations=int((disc > EP + ED).sum()),
                                  t3_bound_over_disc=stats(((EP + ED) / disc.clamp_min(1e-300)).tolist())))
                 prog.step()
-    with open(os.path.join(a.out, f"decode_{a.size}_{a.seqlen}.jsonl"), "w") as f:
+    with open(os.path.join(a.out, f"decode_{a.size}_{a.seqlen}{a.tag}.jsonl"), "w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
 
@@ -351,7 +362,7 @@ def cmd_ppl(a):
     model, tok = load(a, torch.float32)
     wins = windows_for(a, tok)
     cfgs = a.ppl_cfgs.split(",")
-    prog = Prog(os.path.join(a.out, f"ppl_{a.size}_{a.seqlen}.progress"), len(cfgs))
+    prog = Prog(os.path.join(a.out, f"ppl_{a.size}_{a.seqlen}{a.tag}.progress"), len(cfgs))
     rows = []
     for cfg in cfgs:
         t0 = time.time()
@@ -375,7 +386,7 @@ def cmd_ppl(a):
             fn = make_scan_fn(a.chunk, factory)
         p = ppl(model, wins, fn)
         rows.append(dict(size=a.size, seqlen=a.seqlen, windows=len(wins), chunk=a.chunk, cfg=cfg, ppl=p, sec=time.time() - t0))
-        with open(os.path.join(a.out, f"ppl_{a.size}_{a.seqlen}.jsonl"), "a") as f:
+        with open(os.path.join(a.out, f"ppl_{a.size}_{a.seqlen}{a.tag}.jsonl"), "a") as f:
             f.write(json.dumps(rows[-1]) + "\n")
         prog.step()
 
@@ -386,6 +397,8 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--size", default="130m")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--scope", default="all", choices=["all", "outputs"])
+    ap.add_argument("--defect", default="bound", choices=["bound", "realized"])
     ap.add_argument("--seqlen", type=int, default=2048)
     ap.add_argument("--windows", type=int, default=4)
     ap.add_argument("--chunks", default="256,64")

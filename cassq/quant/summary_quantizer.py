@@ -19,6 +19,16 @@ import torch
 from .scales import DT, FORMATS, absmax_scale, qmax
 
 
+def realized_norm(val, x):
+    """Certified upper bound on ||val - x|| (per head) from the fp64 computation:
+    fl(a - b) = (a - b)(1 + d), |d| <= u, and the 2-norm of d terms carries
+    relative error <= gamma_{d+2}; (1 + gamma_{d+4}) covers both."""
+    flat = (val - x).reshape(x.shape[0], -1)
+    k = flat.shape[-1] + 4
+    u = 2.0 ** -53
+    return torch.linalg.vector_norm(flat, dim=-1) * (1 + k * u / (1 - k * u))
+
+
 class CertificateFailure(RuntimeError):
     """Raised when a certificate cannot be issued (fail closed)."""
 
@@ -30,6 +40,7 @@ class QResult:
     stochastic: bool = False     # True: defect is conditionally mean-zero
     sr_var: Optional[torch.Tensor] = None   # (H,) sum_i p_i(1-p_i) s_i^2: conditional variance of the SR defect
     sr_max: Optional[torch.Tensor] = None   # (H,) max_i s_i max(p_i, 1-p_i): entrywise range of the SR defect
+    realized: Optional[torch.Tensor] = None # (H,) certified bound on the ACTUAL ||q(x) - x|| (run-time computable)
 
 
 class IntQuantizer:
@@ -87,7 +98,7 @@ class IntQuantizer:
         bound = torch.sqrt(rb.sum(-1)) + clip_excess
         if self.mode == "sr":
             return QResult(val, bound, stochastic=True, sr_var=sr_var, sr_max=sr_max)
-        return QResult(val, bound)
+        return QResult(val, bound, realized=torch.minimum(bound, realized_norm(val, x)))
 
     def noise_cap(self, row_absmax_cap: torch.Tensor) -> torch.Tensor:
         """Deterministic cap on ||defect|| given caps on per-row absmax
@@ -112,7 +123,30 @@ class FloatQuantizer:
         u, eta = self.spec["u"], self.spec["eta"]
         flat = x.reshape(x.shape[0], -1)
         bound = u * torch.linalg.vector_norm(flat, dim=-1) + eta * flat.shape[-1] ** 0.5
-        return QResult(y, bound)
+        return QResult(y, bound, realized=torch.minimum(bound, realized_norm(y, x)))
+
+
+class ColIntQuantizer:
+    """Integer quantizer with one scale per state COLUMN: the (P, N) state of a
+    head is grouped along P (value axis) instead of along N. Same certified
+    bound (the 2-norm is permutation invariant)."""
+
+    def __init__(self, bits, N, mode="rn", generator=None):
+        self.N, self.mode = N, mode
+        self.inner = None
+        self.bits, self.gen = bits, generator
+        self.name = f"int{bits}_{mode}_col"
+
+    def __call__(self, x):
+        H, d = x.shape
+        P = d // self.N
+        if self.inner is None:
+            self.inner = IntQuantizer(self.bits, P, self.mode, generator=self.gen)
+        xt = x.reshape(H, P, self.N).transpose(1, 2).reshape(H, d)
+        r = self.inner(xt)
+        val = r.value.reshape(H, self.N, P).transpose(1, 2).reshape(H, d)
+        rl = None if r.realized is None else r.realized
+        return QResult(val, r.bound, stochastic=r.stochastic, sr_var=r.sr_var, sr_max=r.sr_max, realized=rl)
 
 
 class Identity:

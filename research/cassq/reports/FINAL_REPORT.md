@@ -136,3 +136,17 @@ g = 16 (0.0067) would meet the target, but the certificate (3.6×) does not.
 - The fp64 capture first needed ~9–14 GB because B and C were materialised per head and the framework reference
   scan builds an (l, l, h, n) tensor. Stride-0 views plus a lean capture (our fp64 SSD) cut the peak to
   ~4.4–7.4 GB. Two OOM kills happened before this fix (370m and 8K, first attempts); both were re-run.
+
+## 8. Re-grading under the new verdict scale (D6, 16/12/2026; user rule: FAIL only when clearly bad)
+
+| # | old verdict | code review | alternative setup tried | new verdict |
+|---|---|---|---|---|
+| 3 (INT8 ≤ 1e-2) | FAIL | no bug; certificate double-counts nearly idempotent leaf + node quantization | state-only scope + realized defects: INT8 g32 meets 1e-2 for 71–100 % of heads, bf16 100 % (3-layer diagnostic; full run in Kaggle `cassq-setups`) | **PARTIAL** (PASS in the realized setup) |
+| 4 (topology < 2×) | FAIL | no bug; worst-case terms from intermediate nodes add almost no real error | state-only scope: Kogge–Stone vs sequential 1.04× | **PASS** (state-only) / PARTIAL (all-nodes worst case) |
+| A2 (scale groups) | FAIL | no bug; absmax ~ sqrt(2 ln g) explains the slow gain | realized defects: g = 32 meets the target | **PARTIAL → PASS (realized)** |
+| T7 v1/v2 | FAIL | not a bug: caps compound geometrically | v3, v3b | stays FAIL (superseded by v3b, PASS) |
+| matrix families | negative | not a bug: H and κ norm products | — (O1 queued) | FAIL for this scope |
+
+Updated summary: **criteria 1, 2, 4, 5, 6, 7 PASS; 3 PARTIAL**. A new candidate tool was found while
+re-examining: the realized-defect certificate (R1 in HANDOFF §3), with an explicit caveat that it is near-trivial
+when decays vanish.

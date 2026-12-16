@@ -112,3 +112,42 @@ Not done (no hardware path), stated now so the metric cannot be changed later:
    - `decode`, which started after the change.
    `cert_topo` started before the change, so its int8_sr rows use v3 (Azuma); this is marked in the report.
    The criterion-1 budget is unchanged.
+
+## D6 — 16/12/2026 · New verdict scale (user rule) + re-examination of earlier FAILs + Kaggle batch pre-registration
+
+**Verdict scale (from now on; the user asked for a lower FAIL threshold).**
+- PASS: meets the criterion.
+- PARTIAL: misses it only mildly (within ~3× of target), or meets it in a reasonable alternative setup.
+- NOT YET: inconclusive or setup-dependent; variations are queued.
+- FAIL: reserved for directions that are *clearly* bad after (i) a careful code review and (ii) at least one
+  alternative setup. Examples: T7 v1/v2 (1e67, 1e138), certificates for non-normal matrices (1e14).
+
+**Re-examination of the D4 FAILs (code reviewed; no bug found; diagnostic on 130m layers 0/8/12/16/23):**
+- *Criterion 3 (INT8 at 1e-2) and criterion 4 (topology):* at chunk level most heads have decays ≈ 0, so an
+  output node ≈ its last leaf. Quantizing the leaf summary and then the node is then almost *idempotent* (same
+  absmax, same grid): the true error does not add up, but the certificate counts both defects.
+  - Quantizing only the scan *outputs* (the stored states, i.e. the state-cache setting) halves the certificate:
+    cert/obs 3.5 → 1.75, and makes Kogge–Stone and sequential agree within 1.04× (was 2.4–3×).
+  - A run-time "realized defect" certificate (local defect = certified ‖q(x) − x‖, known when x is quantized,
+    instead of the worst case s/2 per entry) gives cert/obs ≈ 1.0 at chunk level.
+  - With realized defects, INT8 with groups of 32 meets 1e-2 for 71–100 % of heads, and bf16 for 100 %.
+  - Verdict change: criterion 3 FAIL → PARTIAL (setup-dependent); criterion 4 FAIL → PASS in the state-only
+    setup / PARTIAL in the all-nodes worst-case setup.
+- *A2 (scale groups):* not a bug. An absmax over g entries shrinks only like sqrt(2 ln g), which matches the
+  measured ~g^0.3. Verdict FAIL → PARTIAL: with realized defects g = 32 meets the target.
+- Caveat written down *before* the Kaggle results: cert/obs ≈ 1 is partly trivial. When decays are tiny the
+  boundary error *is* the last quantization defect, which the quantizer knows. The realized certificate is
+  informative only when many defects propagate (near-unit decays, decode chains). Watch the decode `_real` runs.
+
+**Kaggle batch (kernels cassq-long / -big / -setups / -ppl / -gpubench) — predictions:**
+- P1: 0 violations everywhere (all setups, 32K, 780m, 1.3b).
+- P2: 32K chunk-level cert/obs is the same as at 2K/8K (int8_rn 3.5 ± 0.2; realized/outputs ≈ 1.0–1.3).
+- P3: 780m/1.3b reproduce the 130m/370m numbers within 10 % (int8_rn cert/obs 3.5; int8_sr 8.5–9.5).
+- P4: the 8K decode r(t) stays flat (median ≤ 10) for int8_rn and bf16. The realized-defect decode certificate
+  is 2–4× tighter than the bound version but **not** ≈ 1, because errors accumulate along the chain.
+- P5: state-only + realized: INT8 g32 has frac(1e-2) ≥ 0.7 on MAIN (4 windows); int8_rn_col is no better than
+  g32.
+- P6: ppl 370m: INT8 +< 0.1 %, INT4 > 1 %. 130m extra: int8_rn_g32 and int8_rn_col +< 0.03 %; int5_rn ≈ +0.5 %;
+  int4_rn_g32 < int4_rn (+3.2 %).
+- P7 (GPU micro-benchmark, PyTorch-level): an INT8 cache step costs 1.5–3× an fp32 step without a fused kernel;
+  the certificate adds ≤ 30 %. One replay of 255 tokens costs ≥ 20 fp32 decode steps.

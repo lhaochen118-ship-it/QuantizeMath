@@ -20,7 +20,7 @@ from ..quant.summary_quantizer import Identity
 
 
 def run_decode(leaf_fn, T, h0, state_q, decay_q=None, g=None, record_every=1,
-               shadow_sr_caps=None, delta_caps=None, sr_form="bernstein"):
+               shadow_sr_caps=None, delta_caps=None, sr_form="bernstein", defect="bound"):
     """leaf_fn(t) -> (a_t (H,), b_t (H,d)) exact fp64 token map, t = 0..T-1.
 
     Returns dict of per-recorded-step tensors (steps, H): observed error,
@@ -49,7 +49,7 @@ def run_decode(leaf_fn, T, h0, state_q, decay_q=None, g=None, record_every=1,
         a, b = leaf_fn(t)
         qa = decay_q(a[:, None])
         ah = qa.value[:, 0]
-        dA = qa.bound                                   # >= |a^ - a|
+        dA = qa.realized if (defect == "realized" and qa.realized is not None) else qa.bound   # >= |a^ - a|
         x = ah[:, None] * hh + b
         fp = gamma(2) * (ah.abs() * torch.linalg.vector_norm(hh, dim=-1)
                          + torch.linalg.vector_norm(b, dim=-1))
@@ -59,7 +59,7 @@ def run_decode(leaf_fn, T, h0, state_q, decay_q=None, g=None, record_every=1,
         # min(a priori Hb, a posteriori ||h^_{t-1}|| + |error_{t-1}| bound)
         Huse = Hb if stochastic else torch.minimum(Hb, (torch.linalg.vector_norm(hh, dim=-1) + det) * (1 + 4 * U64))
         # SR: E[q(x)|past] = fl(x/s) s, a deterministic bias <= u ||x|| (in det)
-        loc = qr.bound if not stochastic else U64 * torch.linalg.vector_norm(x, dim=-1) * (1 + 1e-12)
+        loc = (qr.realized if (defect == "realized" and qr.realized is not None) else qr.bound) if not stochastic else U64 * torch.linalg.vector_norm(x, dim=-1) * (1 + 1e-12)
         det = (ah.abs() * det + dA * Huse + fp + loc) * (1 + 4 * U64)
         if stochastic:
             if sr_form == "bernstein":    # per-entry steps, predictable variance (T7 v3b)

@@ -1,6 +1,6 @@
 # Quy tắc làm việc (do người dùng đặt; phiên sau phải tuân theo)
 
-Cập nhật lần cuối: 15/12/2026.
+Cập nhật lần cuối: 16/12/2026.
 
 ## Giao tiếp
 1. **Hạn chế in nội dung ra màn hình.** Không in log dài, không dán bảng thô, không thuật lại từng bước.
@@ -21,3 +21,9 @@ Cập nhật lần cuối: 15/12/2026.
 10. Trước mỗi commit: quét token (`grep -rIl -E "KGAT_|hf_[A-Za-z0-9]{20,}" . --exclude-dir=.git`; chỉ được khớp `docs/HANDOFF.md` và file này, vì chúng chứa mẫu grep) và quét tên tài khoản (phải rỗng).
 11. Mọi kết quả, kể cả âm, đều được đưa lên repo kèm dữ liệu gốc; dự đoán viết **trước** khi có kết quả; số liệu trong tài liệu được đối chiếu tự động với file kết quả (`docs/HANDOFF.md` mục 13).
 12. Branch: `claude/gptq-calibration-minimax-free-probability`; không tạo PR khi chưa được yêu cầu.
+
+## Đánh giá kết quả (thêm 16/12/2026 theo yêu cầu người dùng)
+13. **Hạ ngưỡng FAIL.** Thang đánh giá: PASS · PARTIAL (lệch nhẹ, hoặc đạt ở một thiết lập hợp lý khác) · NOT YET (chưa kết luận / phụ thuộc thiết lập) · FAIL. Chỉ đánh **FAIL** khi hướng đó cho kết quả *thực sự quá tiêu cực*.
+14. Trước khi đánh FAIL phải (i) **soát lại code thật kĩ** (tìm bug, kiểm đơn vị, kiểm định nghĩa chỉ số) và (ii) thử **ít nhất một thiết lập thí nghiệm khác**. Một ý tưởng có thể fail trong thiết lập này nhưng thành công trong thiết lập khác.
+15. Hướng cho kết quả hơi tiêu cực thì **thử nghiệm thêm / biến thể nhỏ** (đổi phạm vi áp dụng, đổi chỉ số, đổi baseline, đổi tham số), ghi các biến thể vào hàng đợi và chạy luôn ở lượt sau.
+16. Khi đưa kết quả lên repo: đọc lại **lịch sử ghi chép thật** (transcript/log), không chỉ dựa vào trí nhớ; đưa cả kết quả tích cực lẫn tiêu cực, giả thuyết, suy luận, hướng tiếp theo.

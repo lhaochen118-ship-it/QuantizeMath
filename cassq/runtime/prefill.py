@@ -41,7 +41,10 @@ def leaf_summary(leaves: Summary, i: int) -> Summary:
 
 
 def evaluate(dag, alg, leaves: Summary, policy: NodePolicy = None,
-             shadow: bool = True) -> EvalResult:
+             shadow: bool = True, defect: str = "bound") -> EvalResult:
+    """defect="realized": the deterministic local defect of RN/float
+    quantizers is the certified bound on the ACTUAL ||q(x) - x|| (known at
+    run time, when x is quantized) instead of the worst case s/2 per entry."""
     policy = policy or NodePolicy()
     vals, recs = [], []
     for nd in dag.nodes:
@@ -60,10 +63,11 @@ def evaluate(dag, alg, leaves: Summary, policy: NodePolicy = None,
         v = Summary(ra.value, rb.value)
         vals.append(v)
         rec = NodeRecord(
-            EA_bound=ra.bound + fpA,
+            EA_bound=(ra.realized if (defect == "realized" and ra.realized is not None) else ra.bound) + fpA,
             # SR: E[q(x)|past] = fl(x/s) s; deterministic bias <= u ||x|| (kept in eb_det)
             eb_det=fpb + ((2.0 ** -53) * (1 + 1e-12) * torch.linalg.vector_norm(base.b.reshape(base.b.shape[0], -1), dim=-1)
-                          if rb.stochastic else rb.bound),
+                          if rb.stochastic else
+                          (rb.realized if (defect == "realized" and rb.realized is not None) else rb.bound)),
             eb_sr=rb.bound if rb.stochastic else torch.zeros_like(rb.bound),
             stochastic=rb.stochastic,
             sr_var=rb.sr_var, sr_max=rb.sr_max,
