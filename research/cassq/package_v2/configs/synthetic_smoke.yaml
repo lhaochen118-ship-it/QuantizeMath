@@ -1,0 +1,11 @@
+project: QuantizeMath-CASSQ
+mode: synthetic_smoke
+dtype_reference: float64
+seed: 7
+dimension: 3
+sequence_lengths: [8, 16, 32, 64]
+topologies: [left, right, balanced]
+quantization_bits: [2, 4, 8, 16]
+target_discrepancy: 0.01
+fail_on_clipping: true
+fail_on_missing_suffix_bound: true

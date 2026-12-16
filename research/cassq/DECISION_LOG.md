@@ -1,0 +1,114 @@
+# CASS-Q — Decision log
+
+Entries are append-only and in time order (UTC dates). Each entry records what was decided, why,
+and what evidence would reverse it.
+
+## D0 — 15/12/2026 · Package received, branch created
+- Input: `QuantizeMath_CASSQ_Research_Execution_V2.zip`. Its contents are kept verbatim in `research/cassq/package_v2/`;
+  the specification is also at `research/cassq/SPECIFICATION.md`.
+- Branch `research/cassq-v1` was created from `origin/main` (tree `838af7e`, README only), as the package asks.
+  The earlier GPTQ work stays on `claude/gptq-calibration-minimax-free-probability` and is not mixed in.
+- The user's standing working rules are in `docs/RULES.md`, copied from the GPTQ branch. In particular: do not stop
+  to ask for research decisions. Where the specification says "request a research decision", the decision is made
+  here, with reasons, and work continues.
+
+## D1 — 16/12/2026 · Wave 0 novelty verdict: PARTIAL OVERLAP, continue with a narrowed claim
+See `PRIOR_ART_AUDIT.md`.
+- The specification's own kill criterion 1 is "the central node-defect theorem is already established in prior
+  work". Our finding is that T1 is not a new theorem:
+  - An affine map is the augmented matrix [[A, b], [0, 1]], so a scan of affine maps is a prefix product of
+    matrices.
+  - Error analysis of parallel-prefix *matrix products* is classical. Mathias (SIAM J. Sci. Comput. 16(4), 1995)
+    gives error bounds for parallel-prefix partial products. Its full text could not be obtained (SIAM returned
+    403), so the exact form of its theorems is **unverified**.
+  - T1 itself is the exact telescoping (perturbation) identity for a product evaluated along a tree. This is a
+    standard device in backward/forward error analysis (Higham, Ch. 3).
+- No source we found applies this to *quantized* scan summaries in recurrent LMs, or uses suffix weights for
+  precision allocation, or for a prefill/decode certificate. Sources checked: LoReS, DAMP, STEPQuant, LinQuant,
+  SSDi8, Quamba(2), Q-Mamba, Preserving-Updates, the vLLM exact-replay RFC/PRs, ScanWeaver.
+- Decision: do NOT claim T1 or T2 as new mathematics. Treat C1/C2 as "classical tool, new application". Continue
+  Waves 1–2, because the specification's other kill criteria (T1 false, certificate useless, no benefit over
+  replay) are empirical and cheap to test. Also add one candidate contribution that is new in this setting:
+  **T7**, a stochastic-rounding concentration certificate that removes the linear-in-node-count slack of the
+  deterministic bound (see PROOF_LEDGER).
+- Reverse if: the Mathias full text (or another paper) already contains a suffix-weighted, topology-specific
+  bound for quantized summaries together with an allocation. That would kill C2 as well.
+
+## D2 — 16/12/2026 · Certificate semantics
+- Run-time (deterministic) certificate = T1 corollary. It is computed from:
+  - quantities the implementation holds: the realised quantization scales, the implemented (rounded) transition
+    values, and the fp64 composition-rounding bounds;
+  - an a priori state bound H, computed from exact leaf maps via H_k = ||A_k|| H_{k-1} + ||b_k||.
+  No exact state is used.
+- T7 certificate = deterministic part + sqrt(2 ln(2/δ))·B. Here B uses caps computed from fp64 exact node values,
+  so it is an **offline / shadow-mode** certificate. Reason: Pinelis' Hilbert-space Azuma bound needs
+  deterministic caps. A run-time version would need predictable caps plus a peeling argument; this is listed as
+  open item O3.
+- An observed error is never reported as a bound.
+
+## D3 — 16/12/2026 · Test-design error preserved
+- `CE-01` (`counterexamples/CE-01_leaf_envelope.md`): the max leaf decay is not a valid suffix envelope under bf16
+  node rounding. The test was wrong, T2 is unaffected. Kept as a lesson.
+
+## D4 — 16/12/2026 · Wave 2 pre-registration (written BEFORE any Mamba2 certificate run)
+Model, data and protocol:
+- Mamba2-130m (`AntonV/mamba2-130m-hf`) on the main set; Mamba2-370m for replication.
+- Data: WikiText-2 raw test, windows of 512 / 2048 / 8192 tokens.
+- fp64 forward to capture the exact scan inputs of every layer; certificates in fp64 (CPU).
+
+Main validation set ("MAIN"):
+- 130m, 4 windows × 2048 tokens, all 24 layers × 24 heads, chunk 256.
+- Chunk summaries and inter-chunk states quantized INT8 RN, per row of N = 128.
+- Decays in fp32. Topology `sequential`, i.e. Mamba2's own state passing.
+
+Pre-registered criteria and predictions:
+1. **Validity:** zero violations of every deterministic certificate, over all checks
+   (layer × head × output × window × config). For T7 at δ = 1e-6 per check: at most δ·N + 3 violations.
+   *Prediction: 0 and 0.*
+2. **Usefulness gate (spec Wave 2):** per (layer, head, window) define r = max_t cert_t / max_t obs_t; PASS if
+   median r ≤ 10 on MAIN, with the full distribution reported.
+   *Prediction: PASS for chunk-level prefill (few nodes per output, median r in 3–10). FAIL for the token-level
+   decode chain with RN state rounding: r grows roughly like √T, and r > 10 at T = 2048. The T7 SR certificate
+   keeps r < 10 in both.*
+3. **Nontrivial configuration meets target:** target = certified relative boundary-state error
+   cert/||h|| ≤ 1e-2 for every layer, head and boundary at 2048 tokens.
+   *Prediction: INT8 chunk states PASS; INT4 FAIL; bf16 decode state PASS at 2K, but the certificate grows with T.*
+4. **Topology:** at chunk level (≤ 33 leaves) the certificate differs by < 2× across sequential / Brent–Kung /
+   Blelloch / Kogge–Stone / Sklansky, and observed errors are of the same order.
+5. **Quality:** Δppl versus the exact fp64 scan, on WikiText-2 test (2048-token windows): INT8 RN boundaries
+   < 0.1 %; bf16 boundaries < 0.1 %; INT4 RN boundaries > 1 %.
+6. **Decay-aware allocation** (final-state certificate, chunk 64, 2048 tokens): at the same certified target,
+   allocating bits over scan nodes by suffix gain saves ≥ 30 % of chunk-state bits compared with the cheapest
+   uniform bit-width meeting the target.
+7. **Replication:** 370m reproduces criteria 1–3.
+
+Not done (no hardware path), stated now so the metric cannot be changed later:
+- Wave 4 speed/memory gates need a low-bit scan kernel, which this project does not have. Only an analytic memory
+  account versus exact replay will be reported. No speed claim.
+
+## D5 — 16/12/2026 · Changes made after the D4 pre-registration (disclosed)
+1. **T7 v2 → v3.** Synthetic run 2 showed that the v2 probabilistic caps compound geometrically (CE-03). T7 was
+   re-derived as a realized-variance supermartingale bound (PROOF_LEDGER, T7 v3). It needs no caps and is
+   computable at run time.
+   - The Wave 2 `cert_main` run had already started with v2 code. Its SR rows (`int8_sr`, `int4_sr`) are kept
+     but marked **superseded**.
+   - SR is re-run with v3 under tag `_main_srv3`.
+   - `cert_topo` and `decode` started after the change and use v3.
+   - Criterion 1's δ budget is unchanged (δ = 1e-6 per check).
+2. **Allocation baselines.** A smoke test (256 tokens) showed that the pre-registered baseline ("cheapest uniform
+   width", chosen per layer from CHOICES = {4, 5, 6, 8, 10, 12, 16}) is inflated by the coarse grid (10 → 12) and
+   by taking the maximum over heads. Two stricter baselines were added *before* the 2048-token alloc run:
+   - (b) cheapest uniform width per head, from CHOICES;
+   - (c) cheapest uniform width per head, from all integers 4..16.
+   Criterion 6 is reported against all three; **the verdict uses (c), the strictest**.
+3. **Run splitting.** For CPU/RAM reasons (~9 GB per fp64 capture, 15 GB in total), Wave 2 cert was split into
+   MAIN (chunk 256, sequential, 4 windows, all quants) and TOPO (chunk 64, 5 prefix topologies, 2 windows;
+   int8_rn, int8_sr, bf16). These are exactly the settings pre-registered for criteria 1–3 and criterion 4.
+4. **T7 v3 → v3b (Bernstein form).** Synthetic run 3 (v3) showed that v3 is valid and finite but ~5× *looser*
+   than treating SR defects deterministically (median srdet/cert ≈ 0.2) at T ≤ 256. v3b uses the predictable
+   per-entry SR variance and is provably never looser than v3. All later SR model results use v3b:
+   - `cert_main_v3` (re-run of MAIN with all quants);
+   - `cert_groups`;
+   - `decode`, which started after the change.
+   `cert_topo` started before the change, so its int8_sr rows use v3 (Azuma); this is marked in the report.
+   The criterion-1 budget is unchanged.

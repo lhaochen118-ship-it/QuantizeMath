@@ -1,0 +1,15 @@
+ID,Test,Construction,PASS condition
+M01,Affine associativity,Random FP64 affine maps,Both parenthesizations agree within 1e-10 relative tolerance
+M02,Noncommutativity,Random non-degenerate affine maps,Swapping operands changes output
+M03,Node defect decomposition,Inject matrix/vector residuals at every tree node,Exact contribution sum matches root-state error within 1e-9
+M04,Suffix gain,Compare right-sibling path product with direct propagation,Agreement within 1e-9
+M05,Balanced-tree bound,Complete binary tree with uniform contraction,Observed error never exceeds T2 bound
+M06,Near-unit decay,rho=0.9999 and rho=1 stress cases,Bound weakens correctly; no false uniform-contraction claim
+M07,Quantizer local defect,Exhaustive values on calibrated grid,All defects within declared norm bound
+M08,Clipping/overflow,Inputs outside calibrated range,Fail closed or include a verified clipping term
+M09,Topology stress,Left/right/balanced/Blelloch/Brent-Kung,All outputs below their own certificates
+M10,Prefill/decode discrepancy,"Same tokens, different schedules",Observed discrepancy <= E_prefill + E_decode
+M11,All-prefix outputs,Compare every prefix with FP64 reference,Every prefix satisfies its certificate
+M12,Continuous allocator,Synthetic convex optimization,Feasible and KKT residual within tolerance
+M13,Integer allocator,Up to 8 groups; exhaustive oracle,DP/branch-and-bound matches exhaustive optimum
+M14,Mamba2 adapter parity,Extract recurrence from actual implementation,FP64 adapter matches framework reference within 1e-8 relative error

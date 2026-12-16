@@ -1,0 +1,30 @@
+[
+ {
+  "size": "130m",
+  "layers": 24,
+  "H": 24,
+  "P": 64,
+  "N": 128,
+  "G": 1,
+  "chunk": 256,
+  "state_fp32_MiB": 18.0,
+  "state_bf16_MiB": 9.0,
+  "state_int8_g128_MiB": 4.640625,
+  "state_int8_g32_MiB": 5.0625,
+  "exact_replay_MiB": 39.1981201171875
+ },
+ {
+  "size": "370m",
+  "layers": 48,
+  "H": 32,
+  "P": 64,
+  "N": 128,
+  "G": 1,
+  "chunk": 256,
+  "state_fp32_MiB": 48.0,
+  "state_bf16_MiB": 24.0,
+  "state_int8_g128_MiB": 12.375,
+  "state_int8_g32_MiB": 13.5,
+  "exact_replay_MiB": 102.5361328125
+ }
+]

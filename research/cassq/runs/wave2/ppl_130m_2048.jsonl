@@ -1,0 +1,9 @@
+{"size": "130m", "seqlen": 2048, "windows": 16, "chunk": 256, "cfg": "framework_fp32", "ppl": 21.24363188614404, "sec": 290.8364772796631}
+{"size": "130m", "seqlen": 2048, "windows": 16, "chunk": 256, "cfg": "exact_fp64", "ppl": 21.243631499617205, "sec": 272.5155735015869}
+{"size": "130m", "seqlen": 2048, "windows": 16, "chunk": 256, "cfg": "int8_rn", "ppl": 21.24925859856692, "sec": 270.5270094871521}
+{"size": "130m", "seqlen": 2048, "windows": 16, "chunk": 256, "cfg": "int6_rn", "ppl": 21.28175710479646, "sec": 291.7182011604309}
+{"size": "130m", "seqlen": 2048, "windows": 16, "chunk": 256, "cfg": "int4_rn", "ppl": 21.92979081415529, "sec": 268.7037863731384}
+{"size": "130m", "seqlen": 2048, "windows": 16, "chunk": 256, "cfg": "int8_sr", "ppl": 21.251991768137085, "sec": 284.8493540287018}
+{"size": "130m", "seqlen": 2048, "windows": 16, "chunk": 256, "cfg": "int4_sr", "ppl": 23.09632020781003, "sec": 306.6801187992096}
+{"size": "130m", "seqlen": 2048, "windows": 16, "chunk": 256, "cfg": "bf16", "ppl": 21.24381827321364, "sec": 274.5029845237732}
+{"size": "130m", "seqlen": 2048, "windows": 16, "chunk": 256, "cfg": "fp16", "ppl": 21.24361271210637, "sec": 274.70276713371277}
