@@ -140,3 +140,11 @@ you write a new number into a document.
   observed errors at the round-off level.
 - Before D9 the integer RN bound lacked a u‖x‖ term (≤ 3e-14 relative; Lemma Q-RN). Re-runs with current code give
   bounds larger by at most that amount.
+
+## 11. API notes for transformers 5.27.1 (learned while running)
+- A Mamba2 forward with `use_cache=True` returns a `DynamicCache`. The SSM state is read with
+  `cache.get_recurrent_state(layer_idx)`, shape (batch, heads, headdim P, d_state N). The older
+  `cache.ssm_states[layer]` attribute does not exist (AttributeError in the first `col_axis_diag.py` attempt).
+- `mamba_ssm` and `causal_conv1d` are absent on CPU and on our Kaggle images. transformers falls back to its PyTorch
+  reference (correct but slow), and the chunked SSD path then casts to fp32 internally. That is why the lean capture
+  uses our own fp64 scan (`cassq/eval/fp64_reference.py`).

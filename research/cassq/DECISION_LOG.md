@@ -331,3 +331,12 @@ Findings and fixes:
    commit.
 5. (b), (c) and the GPTQ web queries found nothing missing. `tests/helpers.py` is a test utility; `experiments/explorations/t1–t8.py`
    are documented as a range.
+
+## D11 (16/12/2026): fourth completeness audit
+New angles (no transcript text printed):
+- user requests ↔ records;
+- numbers and ids in internal reasoning blocks;
+- every error type in tool outputs since the CASS-Q start;
+- whether each Kaggle job's outputs were downloaded.
+Result: no missing result. One useful engineering note added (REPRODUCE §11: the transformers 5.27 cache API and the
+fp32 cast of the fallback SSD path). HANDOFF §1 item 8 and §10 item 6 record this pass.

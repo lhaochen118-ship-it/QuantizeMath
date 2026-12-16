@@ -47,6 +47,7 @@ plus an alternative setup before any FAIL, variations for mildly negative result
 7. "Phải làm đầy đủ hết … để 1 khung chat khác đọc và đánh giá, đưa ra hướng phát triển tiếp theo và sau này reproduce,
    kiểm chứng code, viết paper nếu cần. Những thông tin khác ko liên quan, thì ko cần up lên." → `REPRODUCE.md`, the
    paper-plan update (FINAL_REPORT §6), the completeness audit in §10 below, and the removal of irrelevant files.
+8. The same request repeated twice more, plus "Kiểm tra lại 1 lần nữa xem bạn có bỏ sót gì nữa ko?" (twice) → audits D10 and D11.
 
 Security: credentials (HF token, Kaggle tokens) exist only in the container (`chmod 600`) and are never written
 to the repo. Kaggle account names are not written to the repo either. Two greps run before every commit (see
@@ -317,3 +318,10 @@ Done mechanically, not by re-reading from memory:
 5. Third pass (D10): subagent reports, ad-hoc analysis outputs, code-to-doc coverage, stale summaries, and the full web
    search log. It found and fixed one unrecorded prior-art paper (GPTQ line: MaCa, arXiv 2602.07465), the missing CASS-Q
    search log (`PRIOR_ART_AUDIT.md` §8), stale TL;DR rows, and the missing open-item status in PROOF_LEDGER.
+6. Fourth pass (D11): each of the user's 21 messages (plus the mid-turn instructions) was matched to its record in a
+   HANDOFF §1 or in RULES: all present. Numbers and ids in my 100 non-empty internal reasoning blocks were checked
+   against the repo; nothing new appeared, only a tokenization artefact and a GPU-placement detail that is already in GPTQ HANDOFF §7.2.
+   Every error type raised during the CASS-Q phase (OOM ×6, solver, grad, import, API, value/type errors in my own
+   snippets) was checked: each is documented (WAVE1_REPORT incident table, D8/D9, REPRODUCE §3) or was a
+   throw-away typo. The one new useful item, the transformers 5.27 cache API, went into REPRODUCE §11.
+   All 6 CASS-Q Kaggle kernels have their outputs in `runs/kaggle/`.
