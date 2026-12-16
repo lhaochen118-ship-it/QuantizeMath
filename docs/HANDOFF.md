@@ -415,6 +415,9 @@ Thứ tự ưu tiên; mỗi mục ghi job cần thêm vào `make_kernels.py`. B�
 - [Keung] arXiv:2610.18139 (abstract, mở đầu).
 - [Bar73] Baranchik, Ann. Statist. 1(2), 1973, doi:10.1214/aos/1176342368.
 - [AVELIN] báo cáo kỹ thuật (trang web), đọc qua subagent "Fetch closest prior-art pages".
+- Cùng subagent đó (14/12/2026) còn đọc trang abstract của hai bài; chỉ GLoRA từng được ghi, MaCa bị sót và được bổ sung ở lượt rà ngày 16/12/2026:
+  - [GLoRA] arXiv:2606.01412 (Zhang & Saab, 05/2026), GPTQ + low-rank: thay ‖X‖_F² bằng phần dư hạng r. Không bàn in-sample/out-of-sample.
+  - [MaCa] arXiv:2602.07465, *On the Importance of a Multi-Scale Calibration for Quantization* (Son, Seong, Kim, Jang, Jeon; ICASSP 2026). Hessian "length-aware" ghép nhiều độ dài chuỗi, coi mỗi chuỗi là một mẫu độc lập; thử trên Qwen3, Gemma3, LLaMA3. Abstract không bàn in-sample/out-of-sample, damping hay n/d, nên **không trùng** Định lý 1–4. Chỉ liên quan gián tiếp tới ý "đơn vị calibration độc lập" của [ChenYeh]. Chưa đọc toàn văn.
 
 **Mối liên hệ cần lưu ý cho phiên sau:** hệ số $\frac{n-1}{n-1-p}$ của Định lý 1 cùng họ với công thức phương sai ngoài mẫu của danh mục minimum‑variance (Kan–Zhou) — truy vấn 5 được dùng để kiểm điều này; reviewer có thể chỉ ra mối liên hệ, nên trích dẫn khi viết bài.
 

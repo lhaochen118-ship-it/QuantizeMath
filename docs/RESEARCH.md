@@ -719,6 +719,7 @@ Các mức này là phán đoán, không phải thống kê.
 - [Qronos] S. Zhang, H. Zhang, I. Colbert, R. Saab. *Qronos.* ICLR 2026*. arXiv:2505.11695.
 - [MR‑GPTQ] V. Egiazarian et al. *Bridging the Gap Between Promise and Performance for Microscaling FP4 Quantization.* ICLR 2026. arXiv:2509.23202.
 - [GLoRA] S. Zhang, R. Saab. *GPTQ‑intrinsic LoRA.* arXiv:2606.01412 (2026).
+- [MaCa] S. Son, I. Seong, J. Kim, H. Jang, Y. Jeon. *On the Importance of a Multi-Scale Calibration for Quantization.* arXiv:2602.07465, ICASSP 2026. (Chỉ đọc abstract; không trùng kết quả của bài này.)
 - [MoEQuant] arXiv:2505.03804 (2025). [EAQuant] arXiv:2506.13329 (2025). Venue chưa đối chiếu.
 - [Calib] M. Williams, N. Aletras. *On the Impact of Calibration Data in Post‑training Quantization and Pruning.* arXiv:2311.09755. Venue chưa đối chiếu trong phiên này.
 - Bối cảnh (theo nhánh trước của repo)*: SpinQuant (ICLR 2025), HIGGS (NAACL 2025), Scaling Laws for Precision (ICLR 2025), KIVI (ICML 2024), KVQuant (NeurIPS 2024), YAQA (ICML 2026), TurboQuant (ICLR 2026), ConQuR (NeurIPS 2026), QuaRot (arXiv:2404.00456), QuIP# (arXiv:2402.04396), QTIP (arXiv:2406.11235).
