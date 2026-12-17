@@ -1,4 +1,6 @@
 # HANDOFF — Toàn bộ trạng thái nghiên cứu để một phiên khác tiếp tục
+**17/12/2026 · V4.1** [Kết quả theo byte](BUDGET_RESULTS.md). Không lặp V4. Tiếp theo kiểm bit dấu trên kiến trúc khác, đối chứng residual cùng byte và kernel.
+
 
 Tài liệu này gom **mọi** thông tin hữu ích từ phiên làm việc đã tạo ra branch
 `claude/gptq-calibration-minimax-free-probability`: yêu cầu ban đầu, các quyết định và lý do, giả thuyết, suy luận,

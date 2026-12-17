@@ -63,7 +63,7 @@ def attention(x, w, p):
     b, t, d = x.shape
     q, k, v = (
         (x @ w[p + ".query_key_value.weight"].T + w[p + ".query_key_value.bias"])
-        .reshape(b, t, 4, 3, 32)
+        .reshape(b, t, d // 32, 3, 32)
         .transpose(3, 0, 2, 1, 4)
     )
     phi = np.arange(t)[:, None] * 10000.0 ** (-np.arange(4) / 4)
@@ -87,7 +87,7 @@ def forward(tokens, w, replace=None, score=True):
         p = f"layers.{i}."
         attn = attention(ln(x, w, p + "input_layernorm"), w, p + "attention")
         h = ln(x, w, p + "post_attention_layernorm")
-        features.append(h.reshape(-1, 128))
+        features.append(h.reshape(-1, h.shape[-1]))
         W = w[p + "mlp.dense_h_to_4h.weight"] if replace is None else replace[i]
         z = h @ W.T + w[p + "mlp.dense_h_to_4h.bias"]
         z = 0.5 * z * (1 + erf(z / np.sqrt(2)))

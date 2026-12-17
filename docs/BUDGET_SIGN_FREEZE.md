@@ -1,0 +1,3 @@
+# V4.1 · thăm dò sau khi nhìn MSE Alice V4
+
+Đối chứng g5 có 5×1024 bit dấu bằng 0 trên scale FP16 không âm. Giữ nguyên mọi mã và độ lớn của g5 từ cache, thêm phép quay sau refit. Biểu diễn bằng 16×120 hệ số Cayley ternary (2 bit) cộng 64 hệ số tỷ lệ FP16. Tốn 4864 trên 5120 bit dấu, không đổi chiều dài. So g5 đã ghi sẵn. Dự đoán mức giảm nhỏ, yêu cầu thắng 24/36 trở lên và median MSE giảm ít nhất 0,5% trên mỗi sách, PPL thắng ít nhất 3/4. Đây là phép thăm dò ở cùng dữ liệu, không thay endpoint gốc. Kiểm phục hồi bit-exact toàn bộ g5 sau xóa dấu. Mỗi nhóm 30 hệ số chọn scale tối ưu least squares cho ternary bằng sắp xếp và duyệt độ dài support.

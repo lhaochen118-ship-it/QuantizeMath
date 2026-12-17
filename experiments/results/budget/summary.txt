@@ -1,0 +1,63 @@
+['3.12.16', '2.3.5', '1.17.0', '0.21.4']
+payloads 216
+3 g1 100356 bytes 602136 six matrices
+3 g2 102404 bytes 614424 six matrices
+3 compact1 102404 bytes 614424 six matrices
+3 g5 108548 bytes 651288 six matrices
+3 compact4 108548 bytes 651288 six matrices
+3 dense1 108548 bytes 651288 six matrices
+4 g1 133124 bytes 798744 six matrices
+4 g2 135172 bytes 811032 six matrices
+4 compact1 135172 bytes 811032 six matrices
+4 g5 141316 bytes 847896 six matrices
+4 compact4 141316 bytes 847896 six matrices
+4 dense1 141316 bytes 847896 six matrices
+Alice
+dense1 g1 36 /36 median% 1.428 by bit [(18, 2.098), (18, 1.015)]
+dense1 g5 0 /36 median% -44.252 by bit [(0, -36.506), (0, -46.211)]
+compact1 g2 0 /36 median% -13.915 by bit [(0, -11.328), (0, -15.283)]
+compact4 g5 0 /36 median% -4.924 by bit [(0, -4.308), (0, -5.746)]
+compact4 dense1 36 /36 median% 26.821 by bit [(18, 23.949), (18, 27.994)]
+3.compact1 67.728
+3.compact4 64.138
+3.dense1 67.724
+3.g1 67.974
+3.g2 67.123
+3.g5 62.288
+4.compact1 53.754
+4.compact4 53.027
+4.dense1 53.754
+4.g1 53.823
+4.g2 53.486
+4.g5 53.788
+fp 51.475
+Frankenstein
+dense1 g1 36 /36 median% 1.61 by bit [(18, 2.14), (18, 1.045)]
+dense1 g5 0 /36 median% -43.924 by bit [(0, -36.491), (0, -46.401)]
+compact1 g2 0 /36 median% -13.658 by bit [(0, -11.382), (0, -14.994)]
+compact4 g5 0 /36 median% -5.14 by bit [(0, -4.052), (0, -5.55)]
+compact4 dense1 36 /36 median% 26.985 by bit [(18, 23.823), (18, 28.06)]
+3.compact1 90.301
+3.compact4 85.472
+3.dense1 90.3
+3.g1 90.754
+3.g2 90.696
+3.g5 84.237
+4.compact1 73.046
+4.compact4 70.49
+4.dense1 73.047
+4.g1 73.01
+4.g2 71.645
+4.g5 71.536
+fp 67.945
+PPL wins dense1 g1 3 /4
+PPL wins dense1 g5 1 /4
+PPL wins compact1 g2 1 /4
+PPL wins compact4 g5 2 /4
+Alice sign vs g5 36 0.9343 0.5442 1.6323
+3. 62.2256 62.2878 seq wins 4
+4. 53.744 53.7876 seq wins 6
+Frankenstein sign vs g5 36 1.0405 0.4893 2.4825
+3. 84.2612 84.2372 seq wins 5
+4. 71.4804 71.5361 seq wins 6
+sign PPL wins 3 /4
