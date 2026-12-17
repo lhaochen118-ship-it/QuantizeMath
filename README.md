@@ -1,6 +1,8 @@
 # QuantizeMath · Minimax rotation and finite-grid feedback
 
-Latest: [V4 generalization and equal-byte tests](docs/BUDGET_RESULTS.md) · [paired results](experiments/results/budget/summary.txt).
+Latest · Direction 1 · [Bounded-condition minimax proofs](docs/BOUNDED_THEORY.md) · [V5 results and execution spec](docs/BOUNDED_RESULTS.md) · [Audited numbers](experiments/results/bounded/summary.txt). Run `python experiments/bounded_audit.py` from the repository root with NumPy.
+
+[V4 generalization and equal-byte tests](docs/BUDGET_RESULTS.md) · [paired results](experiments/results/budget/summary.txt).
 
 Branch `research/minimax-rotation-feedback`. Start with the [V3 findings and execution notes](docs/QuantizeMath_V3.md), [minimax paper draft](docs/QuantizeMath_Research.md), [second proof of T2](docs/rotation_proof_audit.md) and [execution specification](docs/Research_Execution_Specification.md).
 

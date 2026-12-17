@@ -1,4 +1,6 @@
 # HANDOFF — Toàn bộ trạng thái nghiên cứu để một phiên khác tiếp tục
+**17/12/2026 · Hướng 1, V5.2** [Lý thuyết B1–B6](BOUNDED_THEORY.md) · [Kết quả và đặc tả](BOUNDED_RESULTS.md). Nhánh hiện tại `research/minimax-rotation-feedback`. Không lặp V5. Dùng audit từ dữ liệu đã lưu.
+
 **17/12/2026 · V4.1** [Kết quả theo byte](BUDGET_RESULTS.md). Không lặp V4. Tiếp theo kiểm bit dấu trên kiến trúc khác, đối chứng residual cùng byte và kernel.
 
 
@@ -321,6 +323,9 @@ Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ
 Xem [bản nghiên cứu](QuantizeMath_Research.md) và [đặc tả thực thi](Research_Execution_Specification.md). Ưu tiên kiểm độc lập T2 và đối chiếu các định lý ước lượng shape. Conjecture 1 có lời giải dựa vào Dicker §8.2 và Baranchik khi d ≥ 4, xem T5, không tuyên bố là kết quả thống kê mới. Không dùng định lý đó cho ridge. Trạng thái thử nghiệm mới ở `experiments/results/rotation/audit.txt`. Cả kết quả âm được giữ. Chưa mở GPU cho rotation do không qua G4. Nếu mở Stein, xử lý khác biệt CPU/GPU khi n ≤ p và chạy S20 trước. Danh sách bên dưới là hàng đợi cũ.
 
 ### Hàng đợi chạy đồng loạt (lần chạy tiếp theo chạy tất cả cùng lúc, không cần hỏi; theo `docs/RULES.md`)
+
+**Hướng 1, sau V5.2.** Xem [đặc tả](BOUNDED_RESULTS.md). Ưu tiên phản biện độc lập phép cắt prior B3, đối chiếu DRQ và thử chọn mã theo chứng chỉ toàn ma trận trước nominal trên checkpoint khác. Chỉ chạy các cell mới. Phân biệt chứng chỉ tại tâm với coverage trên target thật.
+
 Thứ tự ưu tiên; mỗi mục ghi job cần thêm vào `make_kernels.py`. Bỏ mục nào đã có kết quả trong repo.
 1. **CV với lưới mở rộng** rel ∈ {…, 1, 3, 10} (ưu tiên cao hơn sau 5.6: tối ưu ≈ 1.0 nằm trên trần 0.75) (thêm tham số `rels` cho job; hiện `RELS` cố định trong `qcal_e2e_gpu.py`) trên OLMoE @16 (3 seed) và Qwen @16. Lý do: 5.5 (kẹt trần).
 2. **Stein + damping cố định 1.0** (method mới `stein_fixed`) — **ưu tiên số 1 sau 5.6**: Stein là thành phần duy nhất còn thắng fixed tốt nhất (8/11 WT2); bỏ chi phí CV.

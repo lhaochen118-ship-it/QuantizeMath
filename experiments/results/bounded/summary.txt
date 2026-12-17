@@ -1,0 +1,35 @@
+Action/vertices 508 OK, projection/RTN 1016 OK. Bayes 6 OK, max |z| 1.043.
+Ridge original 5 / 6
+h=4 anisotropic n=65536 mean 11.99118 SE 0.01782 vs 12.75748 pass=False
+h=4 anisotropic n=1048576 mean 12.57455 SE 0.01901 vs 12.75748 pass=True
+Proxy certified 24/24. Finite positive worst gap 40/48.
+Minimum test condition 64515.1, outside even 1.02 * (1 + 256/0.01).
+V5     rel   K   method     Alice | Frankenstein   (positive = lower loss)
+          1   4 proxy      0/6 (0 ties) -2.103% | 0/6 (0 ties) -2.318%
+          1   4 finite     0/12 (0 ties) -2.295% | 0/12 (0 ties) -2.862%
+          1   4 cal-gate   0/12 (12 ties) +0.000% | 0/12 (12 ties) +0.000%
+          1  16 proxy      0/6 (4 ties) +0.000% | 0/6 (4 ties) +0.000%
+          1  16 finite     1/12 (8 ties) +0.000% | 1/12 (8 ties) +0.000%
+          1  16 cal-gate   0/12 (11 ties) +0.000% | 0/12 (11 ties) +0.000%
+       0.01   4 proxy      3/6 (0 ties) +1.221% | 3/6 (0 ties) +0.396%
+       0.01   4 finite     8/12 (0 ties) +1.313% | 8/12 (0 ties) +0.749%
+       0.01   4 cal-gate   0/12 (12 ties) +0.000% | 0/12 (12 ties) +0.000%
+       0.01  16 proxy      1/6 (0 ties) -0.088% | 0/6 (0 ties) -0.146%
+       0.01  16 finite     5/12 (0 ties) -0.179% | 3/12 (0 ties) -0.351%
+       0.01  16 cal-gate   0/12 (12 ties) +0.000% | 0/12 (12 ties) +0.000%
+V5.1  MSE wins, ties, median reduction. PPL wins in the final column.
+strong   changed 8494/12288   aggregate certificates 12/12
+ vs sign       12/12 (0 ties) +1.296% | 12/12 (0 ties) +1.005% | 2/4
+nominal   changed 12280/12288   aggregate certificates 0/12
+ vs sign       12/12 (0 ties) +3.112% | 11/12 (0 ties) +2.898% | 4/4
+endpoints   changed 6178/12288   aggregate certificates 12/12
+ vs sign       12/12 (0 ties) +1.412% | 12/12 (0 ties) +1.374% | 2/4
+robust   changed 3516/12288   aggregate certificates 12/12
+ vs sign       12/12 (0 ties) +1.066% | 12/12 (0 ties) +1.121% | 3/4
+ vs strong     4/12 (0 ties) -0.107% | 3/12 (0 ties) -0.076% | 3/4
+ vs nominal    3/12 (0 ties) -2.167% | 2/12 (0 ties) -1.988% | 2/4
+ vs endpoints  0/12 (0 ties) -0.464% | 1/12 (0 ties) -0.419% | 4/4
+alice 3 PPL sign/strong/nominal/endpoints/robust 62.2256 62.3093 60.3590 62.0951 62.0896
+alice 4 PPL sign/strong/nominal/endpoints/robust 53.7440 53.8872 53.3858 53.8615 53.7653
+frank 3 PPL sign/strong/nominal/endpoints/robust 84.2612 83.8517 84.0891 84.1683 83.9090
+frank 4 PPL sign/strong/nominal/endpoints/robust 71.4804 71.4165 71.4084 71.5764 71.3643

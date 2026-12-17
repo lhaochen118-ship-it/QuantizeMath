@@ -27,7 +27,7 @@ def pack(raw, R):
     return raw[:3] + bytes([3]) + raw[4:-10240] + v.tobytes()
 
 
-def unpack(buf):
+def unpack(buf, *, return_rotation=False):
     assert buf[2:4] == bytes([5, 3])
     v = np.frombuffer(buf[-10240:], dtype="<u2")
     meta = np.packbits((v >> 15).astype("u1"), bitorder="little").tobytes()
@@ -47,4 +47,6 @@ def unpack(buf):
         blocks.append(cayley(h - h.T))
     R = block_diag(*blocks)
     np.testing.assert_allclose(R.T @ R, np.eye(256), atol=1e-10)
+    if return_rotation:
+        return M @ R, orig, R
     return M @ R, orig
