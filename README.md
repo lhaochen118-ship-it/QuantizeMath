@@ -1,4 +1,20 @@
-# QuantizeMath — branch `claude/gptq-calibration-minimax-free-probability`
+# QuantizeMath · Minimax rotation and finite-grid feedback
+
+Branch `research/minimax-rotation-feedback`. Start with the [V3 findings and execution notes](docs/QuantizeMath_V3.md), [minimax paper draft](docs/QuantizeMath_Research.md), [second proof of T2](docs/rotation_proof_audit.md) and [execution specification](docs/Research_Execution_Specification.md).
+
+The finite-grid pilot tests six MLP up projections of Pythia-14M. Code refinement explains most of the gain over strongly damped GPTQ. The smaller incremental gain from block rotations, storage costs and negative findings are in the [paired audit](experiments/results/rotation3/summary.txt). The Gaussian minimax guarantee uses different assumptions. See [working rules](docs/RULES.md) before scheduling experiments. No model download is needed to check the saved results.
+
+```bash
+export PYTHONPATH=. OPENBLAS_NUM_THREADS=1
+python experiments/rotation_audit.py --repo
+python experiments/finite_smoke.py
+python experiments/finite_audit.py
+```
+
+---
+
+## Earlier work on GPTQ calibration
+
 
 **The price of calibration: an exact theory (minimax, free probability, Stein) of GPTQ‑type second‑order quantization.**
 

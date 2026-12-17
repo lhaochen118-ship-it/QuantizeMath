@@ -310,6 +310,10 @@ Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ
 
 ## 8. Hướng tiếp theo (xếp theo lợi ích / chi phí)
 
+### Cập nhật mới nhất · 17/12/2026 · V3.2
+
+Đọc [V3](QuantizeMath_V3.md), [audit T2](rotation_proof_audit.md), [quy tắc 21–24](RULES.md) và [số đã đối chiếu](../experiments/results/rotation3/summary.txt). Nhánh hiện hành là `research/minimax-rotation-feedback`. Không chạy lại các benchmark đã có số hợp lệ. Hàng đợi mới ưu tiên cùng ngân sách byte giữa matched và block16, Procrustes khối hẹp có tối ưu theo metric, model và corpus chưa dùng. Các ghi chép bên dưới là lịch sử. Không áp cổng dừng của V1 cho thiết kế khác hoặc coi V3 như một định lý cho ridge.
+
 ### 17/12/2026 · Học phép quay từ calibration
 
 Xem [bản nghiên cứu](QuantizeMath_Research.md) và [đặc tả thực thi](Research_Execution_Specification.md). Ưu tiên kiểm độc lập T2 và đối chiếu các định lý ước lượng shape. Conjecture 1 có lời giải dựa vào Dicker §8.2 và Baranchik khi d ≥ 4, xem T5, không tuyên bố là kết quả thống kê mới. Không dùng định lý đó cho ridge. Trạng thái thử nghiệm mới ở `experiments/results/rotation/audit.txt`. Cả kết quả âm được giữ. Chưa mở GPU cho rotation do không qua G4. Nếu mở Stein, xử lý khác biệt CPU/GPU khi n ≤ p và chạy S20 trước. Danh sách bên dưới là hàng đợi cũ.
