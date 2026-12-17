@@ -1,0 +1,3 @@
+# Freeze v2 · phân tích thăm dò sau v1
+
+Kết quả v1 cho thấy trội plug-in cùng ridge nhỏ, nhưng yếu trước fixed1. Cả proxy chung bước cũng yếu. Thử đúng một cấu hình damping mạnh đã có trong repo. Dùng các đoạn calibration mới 16384, 20480, 24576, chấm 8192 token ngay TRƯỚC phần chấm v1. Không coi đây là corpus độc lập. Cùng n và bit. Bốn đối chứng là fixed1, Hadamard + fixed1, plug-in GMD rel=1, corrected rel=1. Thêm trung bình hai metric corrected xuôi và đảo thứ tự, chuẩn hoá determinant rồi GMD. Dự đoán plug-in rel=1 đánh bại corrected rel=1 ở ít nhất 12/18 cell vì mô hình Wishart không còn đúng, symmetrization cải thiện corrected ở ít nhất 12/18 cell. So từng ứng viên với fixed1 và Hadamard. Không thay tiêu chí hoặc mở GPU từ v2.

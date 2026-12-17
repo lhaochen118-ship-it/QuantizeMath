@@ -1,0 +1,7 @@
+# Freeze v1 · 2026-12-17 · d84d8ab
+
+Trước khi chạy thuật toán. Không điều chỉnh tiêu chí theo dữ liệu. Không chạy lại S1–S8.
+
+1. Gaussian iid, d=8, n=14,24, mỗi cặp dùng 16000 lần độc lập, seed 813. Bốn phân hoạch [8], [3,5], [1,3,4], [1]*8. Hai covariance I và AR(0.8). Từng trung bình (corrected, plug-in) phải khớp công thức trong 6 SE + 1e-10. Corrected thắng trung bình ghép cặp ở tất cả phân hoạch có khối rộng hơn 1. Singleton trùng. Tại n=d+1 chỉ kiểm biểu thức và moment, không dùng SE.
+2. Kiểm ngoài giả định. Pythia-14m, MLP up layer 0, Tiny Shakespeare, n=160,256,512 token liên tiếp, offsets 0,4096,8192, giữ 8192 token cuối để chấm. d=128, một rotation full, ridge rel=0.01, 3 và 4 bit đối xứng absmax từng hàng không dither. So corrected với plug-in cùng ridge, GPTQ fixed 0.01 và 1, RTN, Hadamard + GPTQ 0.01. Dự đoán rủi ro cao, corrected thắng plug-in ở ít nhất 4/6 cell n=160 theo MSE đầu ra, không dự đoán thắng fixed. Biến thể định trước là khối 32 với feedback xuyên khối. Chỉ coi tín hiệu thực tế đủ để nâng cấp khi full thắng plug-in và cả hai fixed ở ít nhất 12/18 cell đồng thời, trung vị giảm ít nhất 2% so với tốt nhất trong ba đối chứng, không có NaN. Không dùng biến thể thay endpoint chính.
+3. Chẩn đoán thêm khi tín hiệu yếu. Đo proxy chung bước, proxy với scale thật, clipping và tỷ số actual/proxy. Nếu thua do scale hoặc ridge, ghi kết quả âm. Không mở GPU theo hậu nghiệm.

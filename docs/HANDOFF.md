@@ -310,6 +310,10 @@ Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ
 
 ## 8. Hướng tiếp theo (xếp theo lợi ích / chi phí)
 
+### 17/12/2026 · Học phép quay từ calibration
+
+Xem [bản nghiên cứu](QuantizeMath_Research.md) và [đặc tả thực thi](Research_Execution_Specification.md). Ưu tiên kiểm độc lập T2 và đối chiếu các định lý ước lượng shape. Conjecture 1 có lời giải dựa vào Dicker §8.2 và Baranchik khi d ≥ 4, xem T5, không tuyên bố là kết quả thống kê mới. Không dùng định lý đó cho ridge. Trạng thái thử nghiệm mới ở `experiments/results/rotation/audit.txt`. Cả kết quả âm được giữ. Chưa mở GPU cho rotation do không qua G4. Nếu mở Stein, xử lý khác biệt CPU/GPU khi n ≤ p và chạy S20 trước. Danh sách bên dưới là hàng đợi cũ.
+
 ### Hàng đợi chạy đồng loạt (lần chạy tiếp theo chạy tất cả cùng lúc, không cần hỏi; theo `docs/RULES.md`)
 Thứ tự ưu tiên; mỗi mục ghi job cần thêm vào `make_kernels.py`. Bỏ mục nào đã có kết quả trong repo.
 1. **CV với lưới mở rộng** rel ∈ {…, 1, 3, 10} (ưu tiên cao hơn sau 5.6: tối ưu ≈ 1.0 nằm trên trần 0.75) (thêm tham số `rels` cho job; hiện `RELS` cố định trong `qcal_e2e_gpu.py`) trên OLMoE @16 (3 seed) và Qwen @16. Lý do: 5.5 (kẹt trần).

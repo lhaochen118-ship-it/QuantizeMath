@@ -1,0 +1,31 @@
+MC mean checks 32 max z 1.976 paired wins 12 ties 4
+n=d+1 2 1.73205 2.0
+n=d+1 8 3.07888 16.02262
+n=d+1 32 3.03029 206.76533
+n=d+1 128 2.84356 3099.6582
+n=d+1 512 2.76068 48622.2305
+n=d+1 4096 2.72564 3089989.2207
+pilot.json ['3.12.16', '2.3.5', '1.17.0', '0.21.4'] 340240
+correct plug mse_rel 18 /18 gain% 20.8 wins by n [6, 6, 6]
+correct fixed01 mse_rel 0 /18 gain% -6.47 wins by n [0, 0, 0]
+correct fixed1 mse_rel 0 /18 gain% -60.98 wins by n [0, 0, 0]
+correct rtn mse_rel 6 /18 gain% -14.11 wins by n [0, 0, 6]
+correct32 plug32 mse_rel 17 /18 gain% 1.59 wins by n [6, 5, 6]
+correct fixed1 common 0 /18 gain% -50.84 wins by n [0, 0, 0]
+primary 0 -60.98
+pilot2.json ['3.12.16', '2.3.5', '1.17.0', '0.21.4'] 340240
+plug1 correct1 mse_rel 14 /18 gain% 7.89 wins by n [6, 6, 2]
+sym1 correct1 mse_rel 17 /18 gain% 6.42 wins by n [6, 6, 5]
+sym1 fixed1 mse_rel 1 /18 gain% -2.65 wins by n [0, 0, 1]
+sym1 had1 mse_rel 6 /18 gain% -0.59 wins by n [1, 3, 2]
+correct1 fixed1 mse_rel 0 /18 gain% -10.28 wins by n [0, 0, 0]
+plug1 fixed1 mse_rel 0 /18 gain% -2.05 wins by n [0, 0, 0]
+fixed 41 rel=1 pairs 11 wins [8, 6]
+shift n28_r0.0 [16] raw vs expected % -0.04 white z -0.497
+shift n28_r0.0 [4, 4, 4, 4] raw vs expected % -0.04 white z -0.436
+shift n28_r0.7 [16] raw vs expected % 26.72 white z -0.394
+shift n28_r0.7 [4, 4, 4, 4] raw vs expected % 23.24 white z -0.17
+shift n48_r0.0 [16] raw vs expected % -0.0 white z -0.138
+shift n48_r0.0 [4, 4, 4, 4] raw vs expected % -0.0 white z -0.136
+shift n48_r0.7 [16] raw vs expected % 23.52 white z 0.383
+shift n48_r0.7 [4, 4, 4, 4] raw vs expected % 20.84 white z 0.039
