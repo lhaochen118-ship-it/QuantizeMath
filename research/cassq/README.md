@@ -12,12 +12,13 @@ precision across scan nodes.
 1. `reports/FINAL_REPORT.md`: the verdict, positive/negative counts, and honest acceptance assessment.
 2. `PRIOR_ART_AUDIT.md`: what is already known (T1/T2 as mathematics are not new).
 3. `PROOF_LEDGER.md`: statements and proofs T0–T7 (T7 v3b is the candidate contribution), plus open items.
-4. `DECISION_LOG.md`: D0–D8, including the Wave 2 pre-registration (D4), every change after it (D5), the re-grading (D6),
-   the R2 rank-1 direction (D7) and the self-audit with all errors found and fixed (D8).
-5. `reports/WAVE1_REPORT.md`, `reports/WAVE2_REPORT.md`, `reports/WAVE3_4_STATUS.md`, `reports/KAGGLE_BATCH_REPORT.md`.
+4. `DECISION_LOG.md`: D0–D12, including the Wave 2 pre-registration (D4), every change after it (D5), the re-grading (D6),
+   the R2 rank-1 direction (D7), the self-audits with all errors found and fixed (D8–D11) and the Wave 5 code review (D12).
+5. `reports/WAVE1_REPORT.md`, `reports/WAVE2_REPORT.md`, `reports/WAVE3_4_STATUS.md`, `reports/KAGGLE_BATCH_REPORT.md`,
+   `reports/WAVE5_REPORT.md` (Wave 5 + 5b, 17/12/2026).
 6. `reports/RESULTS_SUMMARY.md`: a mechanical table of every run (`python scripts/summarize_cassq.py`).
 7. `counterexamples/`: CE-01..CE-03.
-8. `NEXT_RUNS.md`: the queue of directions for the next batch.
+8. `NEXT_RUNS.md`: the queue of directions for the next batch (latest: "Wave 6 queue").
 
 ## Code
 - `cassq/`: library (model adapter, scan DAGs, quantizers, bounds, allocators, runtime, eval).

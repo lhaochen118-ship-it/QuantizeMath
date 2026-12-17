@@ -1,0 +1,9 @@
+07:29:34 [1/4] start: python scripts/run_model_eval.py ppl /kaggle/working/out --seqlen 2048 --windows 16 --scope outputs --chunk 64 --ppl_cfgs int4_rn_r1_g32 --tag _r3v_c64_int4_rn_r1_g32
+07:29:34 [2/4] start: python scripts/run_model_eval.py ppl /kaggle/working/out --seqlen 2048 --windows 16 --scope outputs --chunk 64 --ppl_cfgs int8_rn --tag _r3v_c64_int8_rn
+07:29:34 [3/4] start: python scripts/run_model_eval.py ppl /kaggle/working/out --seqlen 2048 --windows 16 --scope outputs --chunk 16 --ppl_cfgs fp8s_e5m2_g32 --tag _r3v_c16_fp8s_e5m2_g32
+07:29:34 [4/4] start: python scripts/run_model_eval.py cert /kaggle/working/out --seqlen 2048 --windows 2 --chunks 16 --topologies sequential --quants fp8s_e4m3_g32,fp8s_e5m2_g32,int8_rn_r1_g32,int6_rn_r1_g32 --scope outputs --defect realized --tag _r3v
+07:44:04 [2/4] exit 0 after 870s
+07:44:34 [1/4] exit 0 after 900s
+07:48:34 [4/4] exit 0 after 1140s
+07:54:59 [3/4] exit 0 after 1525s
+07:54:59 ALL DONE

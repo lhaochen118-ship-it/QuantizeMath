@@ -1,0 +1,1 @@
+{"size": "130m", "seqlen": 2048, "windows": 16, "win_start": 0, "chunk": 16, "cfg": "int8_rn_r1_g32", "scope": "outputs", "ppl": 21.24130586602181, "sec": 1858.749836921692}

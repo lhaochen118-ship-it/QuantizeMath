@@ -1,0 +1,13 @@
+05:49:32 [1/6] start: python scripts/run_model_eval.py cert /kaggle/working/out --seqlen 32768 --windows 1 --chunks 256 --topologies sequential --layers 1,2,3,4 --quants int8_rn,int8_rn_g32,int8_sr,bf16 --tag _32k_L1-2-3-4
+05:49:32 [2/6] start: python scripts/run_model_eval.py cert /kaggle/working/out --seqlen 32768 --windows 1 --chunks 256 --topologies sequential --layers 1,2,3,4 --quants int8_rn,int8_rn_g32,bf16 --scope outputs --defect realized --tag _32k_L1-2-3-4_outreal
+06:00:52 [2/6] exit 0 after 680s
+06:00:52 [3/6] start: python scripts/run_model_eval.py cert /kaggle/working/out --seqlen 32768 --windows 1 --chunks 256 --topologies sequential --layers 5,7,8,9 --quants int8_rn,int8_rn_g32,int8_sr,bf16 --tag _32k_L5-7-8-9
+06:01:52 [1/6] exit 0 after 740s
+06:01:52 [4/6] start: python scripts/run_model_eval.py cert /kaggle/working/out --seqlen 32768 --windows 1 --chunks 256 --topologies sequential --layers 5,7,8,9 --quants int8_rn,int8_rn_g32,bf16 --scope outputs --defect realized --tag _32k_L5-7-8-9_outreal
+06:12:57 [3/6] exit 0 after 725s
+06:12:57 [4/6] exit 0 after 665s
+06:12:57 [5/6] start: python scripts/run_model_eval.py cert /kaggle/working/out --seqlen 32768 --windows 1 --chunks 256 --topologies sequential --layers 10,11,13,14 --quants int8_rn,int8_rn_g32,int8_sr,bf16 --tag _32k_L10-11-13-14
+06:12:57 [6/6] start: python scripts/run_model_eval.py cert /kaggle/working/out --seqlen 32768 --windows 1 --chunks 256 --topologies sequential --layers 10,11,13,14 --quants int8_rn,int8_rn_g32,bf16 --scope outputs --defect realized --tag _32k_L10-11-13-14_outreal
+06:24:02 [6/6] exit 0 after 665s
+06:24:47 [5/6] exit 0 after 710s
+06:24:47 ALL DONE

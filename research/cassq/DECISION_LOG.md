@@ -340,3 +340,38 @@ New angles (no transcript text printed):
 - whether each Kaggle job's outputs were downloaded.
 Result: no missing result. One useful engineering note added (REPRODUCE §11: the transformers 5.27 cache API and the
 fp32 cast of the fallback SSD path). HANDOFF §1 item 8 and §10 item 6 record this pass.
+
+## D12 (17/12/2026): Wave 5 code review before the batch (user: "không được sót bất cứ chỗ nào chưa tối ưu hoặc lỗi")
+Found while preparing Wave 5:
+1. **Rigor gap, SR (tiny).** The `torch.rand` fp64 granularity (2^-53) was not covered in the SR mean, variance or range.
+   Fixed (Lemma SR-grain). `sr_bias` is now a QResult field used by prefill and decode, and ColIntQuantizer passes it
+   through. The effect is ≤ 1e-16 relative: no verdict can change.
+2. **Latent bug, decode.** SR detection used `qn.endswith("_sr")`, which would silently treat `int4_sr_r1_g32` as
+   deterministic. It now uses the quantizer's `mode`. No past result is affected: all earlier SR names ended in `_sr`.
+3. **Waste.** `cmd_cert` computed `exact_values(dag, …)` for every topology and never used it. Removed.
+4. **Waste / fairness.** Extending a run to more windows recomputed windows 0..k−1. Added `--win_start`, with seeds tied
+   to the absolute window index; for win_start = 0 the seeds are identical to the old ones.
+5. **Robustness.** One CertificateFailure (fail closed, e.g. the FP8 range) killed a whole multi-quantizer command. It is
+   now counted per quantizer (`failed_closed_layer_windows`; ppl rows get `ppl = null`).
+6. **Throughput.** The Kaggle runner ran commands sequentially with 4 torch threads on small tensors. It now runs `par`
+   processes, each with `cpu // par` threads. Jobs are split so that peak RAM stays below 30 GB: the 8K all-layer
+   decode gets one kernel per quantizer, and 32K runs 2 processes of 4 layers each. Twelve kernels were spread over the
+   4 accounts.
+7. **Output hygiene.** Kernel outputs included the extracted code tree (`cq/`). The runner now deletes it at the end.
+   The first Wave 5 kernels still contain it, and only `out/` and `progress.log` are copied to the repo.
+8. **FP8 casts saturate in torch** (e4m3fn: 500 → 448, no inf), so an isfinite check alone would have produced invalid
+   certificates. FloatQuantizer now checks the range explicitly for every format.
+9. **Reporting bug (pre-existing): mislabelled decode tables.** `summarize_cassq.py` printed the decode r_head columns
+   as @256/512/1024/2048 for every file. In the 8K tables the values were really at 1024/2048/4096/8192. The header
+   now follows the recorded positions. The numbers in HANDOFF and the reports were taken from the raw files and were
+   not affected (verify_claims).
+10. **Reporting gaps.** The summarizer crashed on a fail-closed ppl row (`ppl = null`) and left an empty file. It did
+    not show the scope / defect / window start of cert files, or the A4 file, and it printed "–" for ppl files whose
+    exact reference lives in another file. All fixed: the reference file is now named in the table.
+
+### D12 outcome
+Wave 5 and Wave 5b results are in `reports/WAVE5_REPORT.md`.
+- Grades over 19 test cases: 12 PASS, 6 mildly negative, 1 negative, 0 FAIL.
+- The mildly negative R3a result (INT8 checkpoints every 16 tokens: +0.28 % ppl) was re-tested per rule 15. With
+  rank-1 scales it becomes −0.011 %. The direction is therefore PASS in that setup.
+- New total: 848 577 944 checks, 0 violations. 1184 tests pass.

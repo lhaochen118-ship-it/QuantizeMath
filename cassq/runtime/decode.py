@@ -59,7 +59,7 @@ def run_decode(leaf_fn, T, h0, state_q, decay_q=None, g=None, record_every=1,
         # min(a priori Hb, a posteriori ||h^_{t-1}|| + |error_{t-1}| bound)
         Huse = Hb if stochastic else torch.minimum(Hb, (torch.linalg.vector_norm(hh, dim=-1) + det) * (1 + 4 * U64))
         # SR: E[q(x)|past] = fl(x/s) s, a deterministic bias <= u ||x|| (in det)
-        loc = (qr.realized if (defect == "realized" and qr.realized is not None) else qr.bound) if not stochastic else U64 * torch.linalg.vector_norm(x, dim=-1) * (1 + 1e-12)
+        loc = (qr.realized if (defect == "realized" and qr.realized is not None) else qr.bound) if not stochastic else (qr.sr_bias if qr.sr_bias is not None else U64 * torch.linalg.vector_norm(x, dim=-1) * (1 + 1e-12))
         det = (ah.abs() * det + dA * Huse + fp + loc) * (1 + 4 * U64)
         if stochastic:
             if sr_form == "bernstein":    # per-entry steps, predictable variance (T7 v3b)

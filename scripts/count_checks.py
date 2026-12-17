@@ -9,6 +9,8 @@ for p in sorted(glob.glob(os.path.join(ROOT, "**", "*.jsonl"), recursive=True)):
         r = json.loads(l)
         n += r.get("n_checks", 0) + r.get("checks", 0) + r.get("y_checks", 0)
         v += r.get("violations", 0) + r.get("y_violations", 0)
+        if r.get("violations_best") is not None:  # Wave 5 A4: second (H_mode=best) certificate on the same checks
+            n += r["n_checks"]; v += r["violations_best"]
         if "t3_violations" in r:
             n += 24; v += r["t3_violations"]       # one T3 check per head (24 heads) per (window, layer, quant)
     if n:

@@ -65,16 +65,42 @@ for path in sorted(glob.glob(os.path.join(ROOT, "wave1", "synthetic_run*.jsonl")
         P(f"| {k[0]} | {k[1]} | {len(v)} | {f(np.median(v))} | {f(v.max())} | {f(np.median(gn[k])) if gn[k] else '–'} | {f(np.median(gd[k])) if gd[k] else '–'} |")
     P("")
 
+# ---------------------------------------------------------------- Wave 5 A4 (H_mode = best)
+for path in sorted(glob.glob(os.path.join(ROOT, "wave5", "synthetic_a4_*.jsonl"))):
+    R = rows(path)
+    P(f"## Wave 5 A4 — `{os.path.relpath(path, ROOT)}` ({len(R)} configurations)\n")
+    ok = [r for r in R if "error" not in r]
+    P(f"checks (a priori + best): {sum(r['n_checks'] * (2 if r.get('violations_best') is not None else 1) for r in ok)}; "
+      f"violations: **{sum(r['violations'] + (r.get('violations_best') or 0) for r in ok)}**; fail-closed configurations: {len(R) - len(ok)}\n")
+    g = defaultdict(list)
+    for r in ok:
+        if r.get("cert_over_obs_best"):
+            g[(r["alg"], r["family"], r["quant"], r["T"])].append(r)
+    P("| algebra | family | quant | T | configs | median cert/obs (a priori H) | median cert/obs (H_mode best) | max best/apriori |")
+    P("|---|---|---|---|---|---|---|---|")
+    for k in sorted(g):
+        L = g[k]
+        P(f"| {k[0]} | {k[1]} | {k[2]} | {k[3]} | {len(L)} | {f(np.median([r['cert_over_obs']['median'] for r in L]))} | "
+          f"{f(np.median([r['cert_over_obs_best']['median'] for r in L]))} | {f(max(r['best_over_apriori']['max'] for r in L))} |")
+    P("")
+
 # ---------------------------------------------------------------- cert
 for path in sorted(glob.glob(os.path.join(ROOT, "**", "cert_*.jsonl"), recursive=True)):
     R = rows(path)
     P(f"## Chunk-level prefill certificates — `{os.path.relpath(path, ROOT)}`\n")
-    P("| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 |")
-    P("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    r0 = R[0]
+    P(f"scope: {r0.get('scope', 'all')}; defect: {r0.get('defect', 'bound')}; layers: {r0.get('layers', 'all')}; "
+      f"windows: {r0.get('windows')} starting at {r0.get('win_start', 0)}\n")
+    P("| size | T | chunk | topology | quant | cert | state checks | viol. | y checks | y viol. | cert/obs med | r_head med | r_head p90 | rel cert med | rel cert max | rel obs med | y bound/obs med | frac heads rel cert ≤ 1e-2 | fail-closed |")
+    P("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in R:
+        if not r.get("cert_over_obs"):
+            P(f"| {r['size']} | {r['seqlen']} | {r['chunk']} | {r['topology']} | {r['quant']} | {r['certificate']} | {r['checks']} | {r['violations']} | "
+              f"{r['y_checks']} | {r['y_violations']} | – | – | – | – | – | – | – | – | {r.get('failed_closed_layer_windows', 0)} |")
+            continue
         P(f"| {r['size']} | {r['seqlen']} | {r['chunk']} | {r['topology']} | {r['quant']} | {r['certificate']} | {r['checks']} | {r['violations']} | "
           f"{r['y_checks']} | {r['y_violations']} | {f(med(r['cert_over_obs']))} | {f(med(r['r_head']))} | {f(med(r['r_head'], 'p90'))} | "
-          f"{f(med(r['rel_cert']))} | {f(med(r['rel_cert'], 'max'))} | {f(med(r['rel_obs']))} | {f(med(r['y_bound_over_obs']))} | {f(r['frac_heads_cert_rel_le_1e_2'])} |")
+          f"{f(med(r['rel_cert']))} | {f(med(r['rel_cert'], 'max'))} | {f(med(r['rel_obs']))} | {f(med(r['y_bound_over_obs']))} | {f(r['frac_heads_cert_rel_le_1e_2'])} | {r.get('failed_closed_layer_windows', 0)} |")
     P("")
 
 # ---------------------------------------------------------------- decode
@@ -84,8 +110,12 @@ for path in sorted(glob.glob(os.path.join(ROOT, "**", "decode_*.jsonl"), recursi
     g = defaultdict(list)
     for r in R:
         g[r["quant"]].append(r)
-    P("| quant | cert | (window, layer) | checks | viol. | cert/obs med | r_head@256 | r_head@512 | r_head@1024 | r_head@2048 | rel cert final med | rel obs final med | T3 viol. | T3 bound/disc med |")
-    P("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    # the r_head columns follow the recorded token positions (T/8, T/4, T/2, T); before Wave 5 the header was
+    # fixed at 256..2048, which mislabelled the 8K tables
+    ks0 = sorted(R[0]["r_head_at"], key=int)
+    P("| quant | cert | (window, layer) | checks | viol. | cert/obs med | " + " | ".join(f"r_head@{k}" for k in ks0) +
+      " | rel cert final med | rel obs final med | T3 viol. | T3 bound/disc med |")
+    P("|---|---|---|---|---|---|" + "---|" * len(ks0) + "---|---|---|---|")
     for q, L in g.items():
         def m(fn):
             v = [fn(r) for r in L if fn(r) is not None]
@@ -125,11 +155,25 @@ for path in sorted(glob.glob(os.path.join(ROOT, "**", "ppl_*.jsonl"), recursive=
     R = rows(path)
     P(f"## Perplexity — `{os.path.relpath(path, ROOT)}` (WikiText-2 test)\n")
     ref = next((r["ppl"] for r in R if r["cfg"] == "exact_fp64"), None)
-    P("| cfg | windows × T | ppl | Δ vs exact fp64 scan |")
-    P("|---|---|---|---|")
+    src = "same file"
+    if ref is None:          # same model, T, windows and start in another file (e.g. a run split over kernels)
+        k = (R[0]["size"], R[0]["seqlen"], R[0]["windows"], R[0].get("win_start", 0))
+        for p2 in sorted(glob.glob(os.path.join(ROOT, "**", "ppl_*.jsonl"), recursive=True)):
+            for r2 in rows(p2):
+                if r2["cfg"] == "exact_fp64" and (r2["size"], r2["seqlen"], r2["windows"], r2.get("win_start", 0)) == k:
+                    ref, src = r2["ppl"], "`" + os.path.relpath(p2, ROOT) + "`"
+                    break
+            if ref is not None:
+                break
+    P(f"reference exact fp64 ppl: {src if ref is not None else 'none found'}\n")
+    P("| cfg | scope | chunk | windows × T | ppl | Δ vs exact fp64 scan |")
+    P("|---|---|---|---|---|---|")
     for r in R:
+        if r["ppl"] is None:
+            P(f"| {r['cfg']} | {r.get('scope', 'all')} | {r.get('chunk', 256)} | {r['windows']} × {r['seqlen']} | failed closed | – |")
+            continue
         d = "–" if ref is None else "%+.3f %%" % (100 * (r["ppl"] / ref - 1))
-        P(f"| {r['cfg']} | {r['windows']} × {r['seqlen']} | {r['ppl']:.4f} | {d} |")
+        P(f"| {r['cfg']} | {r.get('scope', 'all')} | {r.get('chunk', 256)} | {r['windows']} × {r['seqlen']} | {r['ppl']:.4f} | {d} |")
     P("")
 
 print("# CASS-Q — mechanical results summary\n\nGenerated by `scripts/summarize_cassq.py` from `research/cassq/runs/`. "

@@ -1,0 +1,2 @@
+{"size": "130m", "seqlen": 2048, "windows": 16, "win_start": 0, "chunk": 256, "cfg": "int4_rn_r1lag_g32", "scope": "all", "ppl": 21.495006641534474, "sec": 612.1883134841919}
+{"size": "130m", "seqlen": 2048, "windows": 16, "win_start": 0, "chunk": 256, "cfg": "int4_sr_g32", "scope": "all", "ppl": 21.875565494796877, "sec": 673.6256799697876}

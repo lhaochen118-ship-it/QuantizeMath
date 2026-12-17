@@ -9,6 +9,10 @@ FORMATS = {
     "fp32": dict(dtype=torch.float32, u=2.0 ** -24, eta=2.0 ** -150, max=3.4028234663852886e38),
     "bf16": dict(dtype=torch.bfloat16, u=2.0 ** -8, eta=2.0 ** -134, max=3.3895313892515355e38),
     "fp16": dict(dtype=torch.float16, u=2.0 ** -11, eta=2.0 ** -25, max=65504.0),
+    # Wave 5 (R3a, FP8 checkpoints). e4m3fn has no inf and torch SATURATES out-of-range casts to +-448,
+    # so FloatQuantizer checks |x| <= max explicitly (fail closed) instead of relying on isfinite.
+    "fp8_e4m3": dict(dtype=torch.float8_e4m3fn, u=2.0 ** -4, eta=2.0 ** -10, max=448.0),
+    "fp8_e5m2": dict(dtype=torch.float8_e5m2, u=2.0 ** -3, eta=2.0 ** -17, max=57344.0),
 }
 
 

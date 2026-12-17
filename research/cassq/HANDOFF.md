@@ -1,6 +1,6 @@
 # CASS-Q — Handoff (everything from this chat, for a new session to evaluate and continue)
 
-Last updated: 16/12/2026. Branch: `research/cassq-v1`.
+Last updated: 17/12/2026 (Wave 5). Branch: `research/cassq-v1`.
 
 This file was written by re-reading the session's own records (transcript, run logs, result files), not from
 memory. A sibling research line on GPTQ damping lives on branch `claude/gptq-calibration-minimax-free-probability`
@@ -13,12 +13,13 @@ plus an alternative setup before any FAIL, variations for mildly negative result
 
 | Item | State |
 |---|---|
-| Library + tests | `cassq/` (scan DAGs, quantizers, certificates T1–T7, allocators, Mamba2 adapter), **776 tests pass** (765 + 11 package_v2 reference tests; `pytest` from the repo root). Every number quoted in this file and the reports is re-derived from raw data by `scripts/verify_claims.py` (D9) |
-| Validity | **0 violations in 593 540 432 certificate checks** (all waves + Kaggle batch incl. 8K decode + 32K local rerun + R2 runs); counted by `scripts/count_checks.py` (fixed in D8: it used to skip `runs/kaggle/`) |
+| Library + tests | `cassq/` (scan DAGs, quantizers, certificates T1–T7, allocators, Mamba2 adapter), **1184 tests pass** (incl. 11 package_v2 reference tests; 776 before Wave 5; `pytest` from the repo root). Every number quoted in this file and the reports is re-derived from raw data by `scripts/verify_claims.py` (D9) |
+| Validity | **0 violations in 848 577 944 certificate checks** (593 540 432 up to D9 + 255 037 512 in Wave 5: 32K on all 24 layers, 8K rank-1 decode, chunk-16 checkpoints, A4); counted by `scripts/count_checks.py` and re-checked by `scripts/verify_claims.py` (167 claims) |
 | Strongest positive | (a) T7 v3b: a run-time stochastic-rounding certificate, ≤ 11.2× observed in every synthetic configuration and ~9× on Mamba2; (b) realized-defect + state-only certificates: cert/obs ≈ 1.0–1.75 at chunk level, topology spread ≤ 1.05×; on decode chains the realized certificate is informative and flat to 8K (r ≈ 2.7–3.3 vs 6–8 worst-case); (c) final-state bit allocation saves a median 50 % of bits; (d) everything replicates from 130m to 1.3b and from 2K to 32K (P2/P3); (e) R2 certified two-sided scales: INT4 Δppl ≤ 0.6 % on 3 sizes |
 | Strongest negative | T1/T2 are classical (prefix-product perturbation analysis); T7 has close prior art (arXiv 2411.13601, 2404.12556); R2 and the two-axis outlier observation are prior art (Q-Mamba DSQ; also SSDi8); replay as an alternative is already engineered (ReplaySSM, L = 16); the chunk-level realized certificate is near-trivial (= last defect); INT8 does not reliably reach the 1e-2 certified target (P5: 0.52–0.66); readout bound 46–115× loose; matrix/non-normal recurrences hopeless; no fused kernel (unfused certificate overhead +39–55 % on T4) |
 | Pre-registered criteria (D4), re-graded under the new scale (D6) | 1 PASS · 2 PASS · 3 PARTIAL (setup-dependent; PASS for INT8 g32/bf16 with realized defects) · 4 PASS in the state-only setup / PARTIAL worst-case · 5 PASS · 6 PASS · 7 PASS |
 | Kaggle batch | all 6 kernels done (`cassq-long` 32K cert was OOM-killed on Kaggle and re-run locally after a fix, D9). Graded P1 PASS, P2 PASS (4 layers), P3 PASS, P4 PASS (2K + 8K), P5 MISS (mild), P6 MOSTLY PASS, P7 MIXED → `reports/KAGGLE_BATCH_REPORT.md`, D8–D9 |
+| Wave 5 (17/12) | `reports/WAVE5_REPORT.md`. 19 graded test cases: **12 PASS, 6 mildly negative, 1 negative, 0 FAIL**. Highlights: INT8 rank-1 g32 meets rel ≤ 1e-2 for 88 % of heads (closes P5); 1.3b int4-r1-g32 Δppl +0.24 % (per-row +1.51 %); rank-1 SR certified (Lemma R2c), +1.02 %; pow2 c_n free; **INT8-r1-g32 checkpoints every 16 tokens: −0.011 % ppl** (per-row INT8 +0.28 %; the compounding effect itself is prior art: Nemotron 3 Super/Ultra, ReplaySSM, PRIOR_ART_AUDIT §9); A4 H_mode=best: matrix cert/obs 3.1e7 → 108; 32K all layers 0 violations; C4 shown tight for norm-only information. Negative/mild: plain FP8-e4m3 fails closed (range), FP8-e5m2 +4 %, unfused GPU int4-r1 step 4–4.8× fp32. Code review D12: 10 findings (one tiny SR rigor gap, one latent SR-name bug, reporting bugs), all fixed. Next batch: NEXT_RUNS "Wave 6 queue" |
 | New this round | R2 rank-1 (two-sided) scales, int4_rn_r1_g32 Δppl: 130m +0.58 %, 370m +0.26 %, 780m +0.29 % (per-row +3.23 / +2.57 / +1.92 %), certified (Lemma R2), **but the scheme is prior art (Q-Mamba DSQ)**. Self-audits D8 (13 errors) and D9 (13 errors) fixed bookkeeping, a silently ignored `--layers` flag, the 32K OOM, and a tiny rigor gap in the RN bound (u‖x‖ term). `REPRODUCE.md` gives exact commands; `scripts/verify_claims.py` re-derives every quoted number |
 | Acceptance odds (honest) | top venue ~5–10 %; workshop ~40–60 %; see `reports/FINAL_REPORT.md` §5 |
 
@@ -48,6 +49,13 @@ plus an alternative setup before any FAIL, variations for mildly negative result
    kiểm chứng code, viết paper nếu cần. Những thông tin khác ko liên quan, thì ko cần up lên." → `REPRODUCE.md`, the
    paper-plan update (FINAL_REPORT §6), the completeness audit in §10 below, and the removal of irrelevant files.
 8. The same request repeated twice more, plus "Kiểm tra lại 1 lần nữa xem bạn có bỏ sót gì nữa ko?" (twice) → audits D10 and D11.
+9. (17/12) The same package was uploaded again (`…_V2_1.zip`, byte-identical to V2). Request: run the remaining
+   directions, apply every optimisation rule, and miss no unoptimised or buggy spot however small. Also: record the
+   rules in the repo (minimal output, a % bar, report positive/negative over N cases, write new directions to the
+   repo, don't ask, no token warnings, ask only about environment or extra accounts, don't rerun benchmarks that
+   already have numbers, a lower FAIL threshold, code review before any FAIL, variations for mild negatives, minimise
+   time with Kaggle CPU/GPU parallelism). Done: `docs/RULES.md` rules 21–23 (on both branches), code review D12,
+   Wave 5 + 5b (`reports/WAVE5_REPORT.md`), Wave 6 queue in `NEXT_RUNS.md`.
 
 Security: credentials (HF token, Kaggle tokens) exist only in the container (`chmod 600`) and are never written
 to the repo. Kaggle account names are not written to the repo either. Two greps run before every commit (see
@@ -285,12 +293,14 @@ At batch 32: 1.97 / 2.85 / 5.27 / 7.34 / 88 ms. P7: INT8 step 3.15× / 2.68× fp
 - `reports/FINAL_REPORT.md`: verdict and odds.
 - `reports/WAVE1_REPORT.md`, `reports/WAVE2_REPORT.md`, `reports/WAVE3_4_STATUS.md`.
 - `reports/KAGGLE_BATCH_REPORT.md`: Kaggle batch results and P1–P7 grades.
+- `reports/WAVE5_REPORT.md`: Wave 5 + 5b results and P8–P17, P13v grades.
 - `reports/RESULTS_SUMMARY.md`, `reports/CHECK_COUNTS.txt`: mechanical.
 - `PROOF_LEDGER.md`, `DECISION_LOG.md`, `PRIOR_ART_AUDIT.md`, `counterexamples/CE-0{1,2,3}`, `NEXT_RUNS.md`.
-- `runs/wave1|wave2|wave3|kaggle/`: raw JSON lines, progress, stdout.
+- `runs/wave1|wave2|wave3|wave5|kaggle/` (Wave 5 Kaggle: `kaggle/w5/<job>/`): raw JSON lines, progress, stdout tails.
 - `scripts/`: `run_synthetic.py`, `run_model_eval.py` (`--scope`, `--defect`, `_gNN`, `_col` quant names),
   `gpu_cache_bench.py`, `summarize_cassq.py`, `count_checks.py`, `col_axis_diag.py` (row/col/g32/rank-1 state error on real states; quant names `_r1`, `_r1_gNN`).
-- `kaggle/make_cassq_kernels.py`.
+- `kaggle/make_cassq_kernels.py` (parallel runner `par` since Wave 5). `scripts/verify_claims.py`: 167 mechanical claims.
+- New quantizers (Wave 5): `Rank1IntQuantizer(mode="sr", cmode="pow2"|"lag")`, `ScaledFloatQuantizer` (MXFP8 layout), FP8 formats in `FloatQuantizer` (explicit range check).
 
 
 ## 10. Completeness audit for this handoff (16/12/2026, rule 20)
@@ -325,3 +335,13 @@ Done mechanically, not by re-reading from memory:
    snippets) was checked: each is documented (WAVE1_REPORT incident table, D8/D9, REPRODUCE §3) or was a
    throw-away typo. The one new useful item, the transformers 5.27 cache API, went into REPRODUCE §11.
    All 6 CASS-Q Kaggle kernels have their outputs in `runs/kaggle/`.
+
+
+## 11. Wave 5 audit (17/12/2026)
+- Every Wave 5 number in WAVE5_REPORT, HANDOFF TL;DR and NEXT_RUNS is a `verify_claims.py` claim. Result: 167/167 OK.
+- All 13 Kaggle kernels show exit 0 for every command (`runs/kaggle/w5/*/progress.log`). Only `out/` and the progress
+  logs were copied; the code tree that the first kernels left in their output was not.
+- Local runs: `runs/wave5/` (A4 + A4 nonnormal variations, E2 allocation). No other Wave 5 result exists outside
+  the repo; the scratchpad holds only smoke tests (tiny configs, used to check that the code runs).
+- Predictions P8–P17 and P13v were committed in NEXT_RUNS before the results. The one exception is P17 (one smoke
+  configuration had been seen) and is stated there.

@@ -37,7 +37,7 @@ from cassq.model import mamba2_adapter as ma
 from cassq.model.affine_summary import ScalarDecayAlgebra, Summary
 from cassq.quant.bit_allocator import allocate_single
 from cassq.quant.integer_allocator import branch_and_bound
-from cassq.quant.summary_quantizer import ColIntQuantizer, Rank1IntQuantizer, FloatQuantizer, IntQuantizer, NodePolicy
+from cassq.quant.summary_quantizer import CertificateFailure, ColIntQuantizer, Rank1IntQuantizer, FloatQuantizer, IntQuantizer, NodePolicy, ScaledFloatQuantizer
 from cassq.runtime.decode import prob_cert, run_decode
 from cassq.runtime.prefill import evaluate, exact_values
 from cassq.scan import topology as tp
@@ -53,9 +53,16 @@ def qpolicy(name, N, gen):
         q = ColIntQuantizer(bits, N, mode, generator=gen)
         return NodePolicy(leaf_b=q, node_b=q, leaf_A=FloatQuantizer("fp32"), node_A=FloatQuantizer("fp32")), q
     if name.startswith("int") and "_r1" in name:          # rank-1 (column x row) scales, e.g. int4_rn_r1_g32
-        bits = int(name[3:name.index("_")])
+        # variants: int4_sr_r1_g32 (R2c), int4_rn_r1p2_g32 (pow2 c_n), int4_rn_r1lag_g32 (lagged c_n) (R2d)
+        bits, mode = int(name[3:name.index("_")]), name.split("_")[1]
+        tag = name.split("_")[2]
+        cmode = {"r1": "col", "r1p2": "pow2", "r1lag": "lag"}[tag]
         grp = name.partition("_g")[2]
-        q = Rank1IntQuantizer(bits, N, int(grp) if grp else None)
+        q = Rank1IntQuantizer(bits, N, int(grp) if grp else None, mode=mode, cmode=cmode, generator=gen)
+        return NodePolicy(leaf_b=q, node_b=q, leaf_A=FloatQuantizer("fp32"), node_A=FloatQuantizer("fp32")), q
+    if name.startswith("fp8s_"):                              # power-of-two scaled FP8, e.g. fp8s_e4m3_g128
+        fmt, _, grp = name.partition("_g")
+        q = ScaledFloatQuantizer(fmt.replace("fp8s_", "fp8_"), int(grp) if grp else N)
         return NodePolicy(leaf_b=q, node_b=q, leaf_A=FloatQuantizer("fp32"), node_A=FloatQuantizer("fp32")), q
     if name.startswith("int"):
         base, _, grp = name.partition("_g")            # e.g. int8_rn_g32: scale per 32 elements
@@ -86,7 +93,9 @@ class Prog:
 
 
 def windows_for(a, tok):
-    return tokens_from_parquet(tok, os.path.join(DATA, "wt2_test.parquet"), a.windows, a.seqlen)
+    """Windows win_start .. win_start+windows-1 (win_start > 0 extends an earlier run without recomputing it)."""
+    w = tokens_from_parquet(tok, os.path.join(DATA, "wt2_test.parquet"), a.win_start + a.windows, a.seqlen)
+    return w[a.win_start:]
 
 
 def load(a, dtype=torch.float64):
@@ -129,17 +138,23 @@ def cmd_cert(a):
                 cum = torch.cat([torch.cumsum(dt[s:s + chunk] * A, 0) for s in range(0, T, chunk)])
                 for top in tops:
                     dag = tp.prefix_scan(L, top)
-                    ex = exact_values(dag, ALG, lv)
                     for qn in quants:
-                        gen = torch.Generator().manual_seed(1000 * wi + li)
+                        gen = torch.Generator().manual_seed(1000 * (a.win_start + wi) + li)
                         pol, q = qpolicy(qn, N, gen)
                         if a.scope == "outputs":          # quantize only the scan outputs (stored states)
                             outset = set(dag.outputs.values())
                             f32 = FloatQuantizer("fp32")
                             sel = lambda nd, q=q, outset=outset, f32=f32: q if nd.id in outset else f32
                             pol = NodePolicy(leaf_b=sel, node_b=sel, leaf_A=f32, node_A=f32)
-                        res = evaluate(dag, ALG, lv, pol, shadow=False, defect=a.defect)
-                        sr = "_sr" in qn
+                        try:
+                            res = evaluate(dag, ALG, lv, pol, shadow=False, defect=a.defect)
+                        except CertificateFailure:     # fail closed (e.g. FP8 range): count it, do not crash the run
+                            g = agg.setdefault((chunk, top, qn), dict(viol=0, checks=0, yviol=0, ychecks=0, ratio=[], r_head=[],
+                                                                      relc=[], relo=[], yratio=[], meets1e2=0, groups=0))
+                            g["failed_closed"] = g.get("failed_closed", 0) + 1
+                            prog.step()
+                            continue
+                        sr = getattr(q, "mode", "") == "sr"
                         certs = certify_outputs(dag, ALG, res, Hs, sr_mode="v3b")   # T7 v3b (run-time, Bernstein)
                         obs = observed_errors(dag, ALG, res, st)
                         outs = sorted(obs)
@@ -172,12 +187,13 @@ def cmd_cert(a):
     with open(os.path.join(a.out, f"cert_{a.size}_{a.seqlen}{a.tag}.jsonl"), "w") as f:
         for (chunk, top, qn), g in agg.items():
             f.write(json.dumps(dict(size=a.size, seqlen=a.seqlen, windows=len(wins), chunk=chunk, topology=top, quant=qn,
-                                    scope=a.scope, defect=a.defect, layers=a.layers,
+                                    scope=a.scope, defect=a.defect, layers=a.layers, win_start=a.win_start,
                                     certificate="T7v3b delta=%g" % DELTA if "_sr" in qn else "T1",
                                     violations=g["viol"], checks=g["checks"], y_violations=g["yviol"], y_checks=g["ychecks"],
                                     cert_over_obs=stats(g["ratio"]), r_head=stats(g["r_head"]),
                                     rel_cert=stats(g["relc"]), rel_obs=stats(g["relo"]), y_bound_over_obs=stats(g["yratio"]),
-                                    frac_heads_cert_rel_le_1e_2=g["meets1e2"] / max(g["groups"], 1))) + "\n")
+                                    frac_heads_cert_rel_le_1e_2=g["meets1e2"] / max(g["groups"], 1),
+                                    failed_closed_layer_windows=g.get("failed_closed", 0))) + "\n")
 
 
 # ---------------------------------------------------------------- decode
@@ -203,12 +219,12 @@ def cmd_decode(a):
             certP = certify_outputs(dag, ALG, resP, exact_state_bounds(ALG, lv))
             leaf = ma.token_leaf_fn(xs, Bs, dt, A)
             for qn in quants:
-                gen = torch.Generator().manual_seed(7 + wi * 100 + li)
+                gen = torch.Generator().manual_seed(7 + (a.win_start + wi) * 100 + li)
                 _, q = qpolicy(qn, N, gen)
                 bnd = [min(c * a.chunk, T) - 1 for c in range(1, lv.A.shape[0])]
                 out = run_decode(leaf, T, torch.zeros(H, P * N, dtype=torch.float64), q, FloatQuantizer("fp32"), g=N,
                                  defect=a.defect)
-                sr = qn.endswith("_sr")
+                sr = getattr(q, "mode", "") == "sr"      # was qn.endswith("_sr"): missed int4_sr_r1* names
                 cert = prob_cert(out, DELTA) if sr else out["det"]
                 obs = out["obs"]
                 m = obs > 0
@@ -220,7 +236,7 @@ def cmd_decode(a):
                 EP = certP[lv.A.shape[0] - 1].det
                 ED = cert[-1]
                 tq = [int(T * f) - 1 for f in (0.125, 0.25, 0.5, 1.0)]
-                rows.append(dict(size=a.size, seqlen=T, window=wi, layer=li, quant=qn, defect=a.defect,
+                rows.append(dict(size=a.size, seqlen=T, window=a.win_start + wi, layer=li, quant=qn, defect=a.defect,
                                  certificate="T7v3b delta=%g" % DELTA if sr else "T1-chain",
                                  violations=int((obs > cert).sum()), checks=int(obs.numel()),
                                  cert_over_obs=stats((cert[m] / obs[m]).tolist()),
@@ -383,16 +399,29 @@ def cmd_ppl(a):
         else:
             def factory(li, cfg=cfg):
                 gen = torch.Generator().manual_seed(li)
-                pol, _ = qpolicy(cfg, 128, gen)
+                pol, q = qpolicy(cfg, 128, gen)
+                if a.scope == "outputs":             # quantize only the stored chunk states (state-only scope)
+                    f32 = FloatQuantizer("fp32")
+                    pol = None
 
-                def bf(lv):
+                def bf(lv, pol=pol, q=q):
                     dag = tp.prefix_scan(lv.A.shape[0], "sequential")
+                    if pol is None:
+                        outset = set(dag.outputs.values())
+                        f32 = FloatQuantizer("fp32")
+                        sel = lambda nd: q if nd.id in outset else f32
+                        pol = NodePolicy(leaf_b=sel, node_b=sel, leaf_A=f32, node_A=f32)
                     r = evaluate(dag, ALG, lv, pol, shadow=False)
                     return torch.stack([r.vals[dag.outputs[t]].b for t in range(lv.A.shape[0] - 1)])
                 return bf
             fn = make_scan_fn(a.chunk, factory)
-        p = ppl(model, wins, fn)
-        rows.append(dict(size=a.size, seqlen=a.seqlen, windows=len(wins), chunk=a.chunk, cfg=cfg, ppl=p, sec=time.time() - t0))
+        try:
+            p = ppl(model, wins, fn)
+        except CertificateFailure as e:          # fail closed: record instead of crashing the remaining cfgs
+            p = None
+            print("failed closed:", cfg, e)
+        rows.append(dict(size=a.size, seqlen=a.seqlen, windows=len(wins), win_start=a.win_start, chunk=a.chunk, cfg=cfg,
+                         scope=a.scope, ppl=p, sec=time.time() - t0))
         with open(os.path.join(a.out, f"ppl_{a.size}_{a.seqlen}{a.tag}.jsonl"), "a") as f:
             f.write(json.dumps(rows[-1]) + "\n")
         prog.step()
@@ -408,6 +437,7 @@ def main():
     ap.add_argument("--defect", default="bound", choices=["bound", "realized"])
     ap.add_argument("--seqlen", type=int, default=2048)
     ap.add_argument("--windows", type=int, default=4)
+    ap.add_argument("--win_start", type=int, default=0)
     ap.add_argument("--chunks", default="256,64")
     ap.add_argument("--chunk", type=int, default=256)
     ap.add_argument("--topologies", default=",".join(tp.PREFIX))

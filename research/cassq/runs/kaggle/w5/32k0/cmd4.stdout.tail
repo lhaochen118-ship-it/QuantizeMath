@@ -1,0 +1,2 @@
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  28%|██▊       | 61/218 [00:00<00:00, 594.40it/s]Loading weights:  69%|██████▉   | 151/218 [00:00<00:00, 766.39it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 793.30it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.

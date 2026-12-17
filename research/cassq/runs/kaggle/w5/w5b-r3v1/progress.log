@@ -1,0 +1,9 @@
+07:29:28 [1/4] start: python scripts/run_model_eval.py ppl /kaggle/working/out --seqlen 2048 --windows 16 --scope outputs --chunk 16 --ppl_cfgs int8_rn_g32 --tag _r3v_c16_int8_rn_g32
+07:29:28 [2/4] start: python scripts/run_model_eval.py ppl /kaggle/working/out --seqlen 2048 --windows 16 --scope outputs --chunk 16 --ppl_cfgs int8_rn_r1_g32 --tag _r3v_c16_int8_rn_r1_g32
+07:29:28 [3/4] start: python scripts/run_model_eval.py ppl /kaggle/working/out --seqlen 2048 --windows 16 --scope outputs --chunk 16 --ppl_cfgs fp8s_e4m3_g32 --tag _r3v_c16_fp8s_e4m3_g32
+07:29:28 [4/4] start: python scripts/run_model_eval.py ppl /kaggle/working/out --seqlen 2048 --windows 16 --scope outputs --chunk 16 --ppl_cfgs int6_rn_r1_g32 --tag _r3v_c16_int6_rn_r1_g32
+08:00:03 [1/4] exit 0 after 1835s
+08:00:53 [3/4] exit 0 after 1885s
+08:01:08 [2/4] exit 0 after 1900s
+08:01:28 [4/4] exit 0 after 1920s
+08:01:28 ALL DONE

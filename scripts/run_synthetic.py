@@ -7,7 +7,11 @@ writes one JSON line per configuration with the full ratio distribution
 summary. A violation of any deterministic certificate is a FAIL and is
 written to research/cassq/counterexamples/.
 
-usage: python scripts/run_synthetic.py OUT.jsonl [--quick]
+usage: python scripts/run_synthetic.py OUT.jsonl [--quick | --a4]
+--a4: NEXT_RUNS A4 (open item O1). Deterministic configs on all-prefix DAGs
+      (matrix + scalar families) also get the H_mode="best" certificate
+      (a posteriori ||h^|| + cert instead of the a priori norm-product H),
+      reported as cert_over_obs_best / best_over_apriori.
 """
 import json
 import math
@@ -70,6 +74,10 @@ def one(alg_name, fam, top, qname, T, seed, H=4, d=128, g=32):
     naive = certify_outputs(dag, alg, res, Hs, sr_caps=caps, naive=True, sr_mode=srm)
     obs = observed_errors(dag, alg, res, st)
     srdet = certify_outputs(dag, alg, res, Hs) if sr else None   # SR treated deterministically (sum of |terms|)
+    best = None
+    if not sr and top in tp.PREFIX:                               # A4: a posteriori incoming-state bound
+        best = certify_outputs(dag, alg, res, Hs, H_mode="best", sr_mode="det")
+    brat, bviol, b_over_a = [], 0, []
     rat, nrat, drat, viol, tot = [], [], [], 0, 0
     for t in obs:
         c = certs[t].prob(DELTA) if sr else certs[t].det
@@ -80,6 +88,10 @@ def one(alg_name, fam, top, qname, T, seed, H=4, d=128, g=32):
         rat += (c[ok] / o[ok]).tolist(); nrat += (cn[ok] / c[ok]).tolist()
         if sr:
             drat += (srdet[t].det[ok] / c[ok]).tolist()
+        if best is not None:
+            cb = best[t].det
+            bviol += int((o > cb).sum())
+            brat += (cb[ok] / o[ok]).tolist(); b_over_a += (cb[ok] / c[ok]).tolist()
     last = max(dag.outputs)
     t2, depth = t2_bound(dag, alg, res, Hs, dag.outputs[last])
     c_last = certs[last].prob(DELTA) if sr else certs[last].det
@@ -91,6 +103,9 @@ def one(alg_name, fam, top, qname, T, seed, H=4, d=128, g=32):
                 t2_over_t1_last=float((t2 / c_last).max()), depth_last=depth,
                 rel_cert_last=float((c_last / st_norm).max()),
                 rel_obs_last=float((obs[last] / st_norm).max()),
+                violations_best=bviol if best is not None else None,
+                cert_over_obs_best=stats(brat) if best is not None else None,
+                best_over_apriori=stats(b_over_a) if best is not None else None,
                 certificate=("T7%s delta=%g" % (os.environ.get("CASSQ_SR", "v3"), DELTA)) if sr else "T1 deterministic")
 
 
@@ -98,7 +113,18 @@ def main():
     out = sys.argv[1]
     quick = "--quick" in sys.argv
     grid = []
-    Ts = [64] if quick else [64, 256]
+    if "--a4" in sys.argv:
+        for seed in (0, 1, 2):
+            for fam in MATRIX_FAMILIES:
+                for top in tp.PREFIX:
+                    for q in ("bf16", "fp16"):
+                        grid.append(("matrix", fam, top, q, 64, seed))
+            for fam in SCALAR_FAMILIES:
+                for top in tp.PREFIX:
+                    for q in ("int4_rn", "int8_rn", "bf16"):
+                        grid.append(("scalar", fam, top, q, 256, seed))
+        quick = None
+    Ts = [] if quick is None else ([64] if quick else [64, 256])
     for T in Ts:
         for fam in SCALAR_FAMILIES:
             for top in TOPS:
@@ -108,7 +134,7 @@ def main():
             for top in TOPS:
                 for q in ("bf16", "fp16"):
                     grid.append(("matrix", fam, top, q, min(T, 64), 0))
-    for seed in (1, 2):           # extra seeds on a core subset
+    for seed in ((1, 2) if quick is not None else ()):           # extra seeds on a core subset
         for top in TOPS:
             for q in ("int4_rn", "int4_sr"):
                 grid.append(("scalar", "random", top, q, 64, seed))

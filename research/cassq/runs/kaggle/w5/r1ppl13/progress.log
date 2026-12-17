@@ -1,0 +1,5 @@
+05:49:46 [1/2] start: python scripts/run_model_eval.py ppl /kaggle/working/out --size 1.3b --seqlen 2048 --windows 4 --ppl_cfgs exact_fp64,int4_rn_r1_g32,int8_rn_r1 --tag _r1_a
+05:49:46 [2/2] start: python scripts/run_model_eval.py ppl /kaggle/working/out --size 1.3b --seqlen 2048 --windows 4 --ppl_cfgs int4_rn,int4_rn_g32 --tag _r1_b
+06:18:31 [2/2] exit 0 after 1725s
+06:27:06 [1/2] exit 0 after 2240s
+06:27:06 ALL DONE

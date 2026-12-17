@@ -1,0 +1,5 @@
+05:49:52 [1/2] start: python scripts/run_model_eval.py cert /kaggle/working/out --seqlen 2048 --windows 4 --win_start 4 --chunks 256 --topologies sequential --tag _main_v3_w4to7
+05:49:52 [2/2] start: python scripts/run_model_eval.py cert /kaggle/working/out --seqlen 2048 --windows 4 --win_start 4 --chunks 256 --topologies sequential --quants int8_rn,int8_rn_g32,int8_rn_col,bf16 --scope outputs --defect realized --tag _main_outreal_w4to7
+05:59:07 [2/2] exit 0 after 555s
+06:01:47 [1/2] exit 0 after 715s
+06:01:47 ALL DONE

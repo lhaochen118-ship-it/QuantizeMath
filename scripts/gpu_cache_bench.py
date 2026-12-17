@@ -10,7 +10,13 @@ and time an exact replay of a partial chunk (L = 255 tokens, chunked SSD from
 an fp32 boundary state, as in vLLM RFC 55524). Also reports state bytes per
 sequence per layer. Writes JSON lines to OUT.
 
-  python scripts/gpu_cache_bench.py OUT.jsonl [--quick]
+  python scripts/gpu_cache_bench.py OUT.jsonl [--quick] [--wave5]
+
+--wave5 (NEXT_RUNS R2e/R3b) times ONLY the configurations not measured before,
+plus the fp32 step as the in-session reference: int4 rank-1 g32 state
+(R2: per-(p, 32-group) scale times per-column c_n; one extra broadcast
+multiply), with and without the realized-defect certificate, and an exact
+replay of L = 16 tokens (ReplaySSM-style buffer) next to L = 255.
 """
 import json
 import sys
@@ -32,6 +38,18 @@ def timeit(fn, it, dev):
     if dev == "cuda":
         torch.cuda.synchronize()
     return (time.perf_counter() - t0) / it
+
+
+def q4r1(h, g=32):
+    """int4 rank-1 g32: c_n = sqrt(column absmax over P), row-group absmax scales on h / c."""
+    c = h.abs().amax(-2, keepdim=True).clamp_min(1e-30).sqrt()            # (B,H,1,N)
+    y = (h / c).unflatten(-1, (-1, g))                                    # (B,H,P,N/g,g)
+    s = y.abs().amax(-1, keepdim=True).clamp_min(1e-30) / 7
+    return torch.round(y / s).to(torch.int8), s, c
+
+
+def dq4r1(q, s, c):
+    return (q.float() * s).flatten(-2) * c
 
 
 def q8(x):
@@ -98,6 +116,49 @@ def main(out, quick):
                 hT = torch.exp(cum[:, -1])[..., None, None] * h32 + torch.einsum("bsh,bshp,bsn->bhpn", w, xs, Bs)
                 return y, hT
 
+            st["int4r1"] = list(q4r1(h32))
+
+            def step_int4r1(cert=False):
+                h = dq4r1(*st["int4r1"]) * a + dt * x * Bv
+                y = h @ Cv
+                st["int4r1"] = list(q4r1(h))
+                if cert:
+                    d_ = (dq4r1(*st["int4r1"]) - h).flatten(2).norm(dim=-1)
+                    det.mul_(a[..., 0, 0]).add_(d_)
+                return y
+
+            def make_replay(L):
+                xs = torch.randn(Bt, L, H, P, device=dev, generator=g)
+                Bs = torch.randn(Bt, L, N, device=dev, generator=g)
+                Cs = torch.randn(Bt, L, N, device=dev, generator=g)
+                dts = torch.rand(Bt, L, H, device=dev, generator=g) * 0.1
+                Al = -torch.rand(H, device=dev, generator=g)
+                mask = torch.tril(torch.ones(L, L, dtype=torch.bool, device=dev))[None, :, :, None]
+
+                def rp():
+                    cum = torch.cumsum(dts * Al, 1)
+                    seg = cum[:, :, None, :] - cum[:, None, :, :]
+                    Lm = torch.where(mask, torch.exp(seg.clamp(max=0)), torch.zeros_like(seg))
+                    G = torch.einsum("btn,bsn->bts", Cs, Bs)[..., None] * Lm
+                    y = torch.einsum("btsh,bsh,bshp->bthp", G, dts, xs)
+                    y = y + torch.einsum("btn,bhpn->bthp", Cs, h32) * torch.exp(cum)[..., None]
+                    w = torch.exp(cum[:, -1:, :] - cum) * dts
+                    hT = torch.exp(cum[:, -1])[..., None, None] * h32 + torch.einsum("bsh,bshp,bsn->bhpn", w, xs, Bs)
+                    return y, hT
+                return rp
+
+            if WAVE5:
+                r = dict(device=gpu, size=size, layers=nl, H=H, P=P, N=N, batch=Bt, wave=5,
+                         ms_step_fp32=1e3 * timeit(step_fp32, it, dev),
+                         ms_step_int4r1g32=1e3 * timeit(step_int4r1, it, dev),
+                         ms_step_int4r1g32_cert=1e3 * timeit(lambda: step_int4r1(True), it, dev),
+                         ms_replay_16=1e3 * timeit(make_replay(16), it, dev),
+                         ms_replay_255=1e3 * timeit(make_replay(255), max(3, it // 20), dev),
+                         bytes_state_seq_layer=dict(fp32=H * P * N * 4, int4r1g32=H * P * N // 2 + H * P * (N // 32) * 4 + H * N * 4),
+                         bytes_replay16_seq_layer=H * P * N * 4 + 16 * (H * P + 2 * N + H) * 2)
+                rows.append(r)
+                print(json.dumps(r), flush=True)
+                continue
             r = dict(device=gpu, size=size, layers=nl, H=H, P=P, N=N, batch=Bt,
                      ms_step_fp32=1e3 * timeit(step_fp32, it, dev),
                      ms_step_bf16=1e3 * timeit(step_bf16, it, dev),
@@ -112,6 +173,8 @@ def main(out, quick):
         for r in rows:
             f.write(json.dumps(r) + "\n")
 
+
+WAVE5 = "--wave5" in sys.argv
 
 if __name__ == "__main__":
     main(sys.argv[1], "--quick" in sys.argv)

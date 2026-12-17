@@ -170,3 +170,39 @@ Full-text reads via the web-fetch subagent, with outcomes:
 What a next session should search that was not searched: "certified" or "a posteriori" bounds for quantized KV/state
 caches in serving systems; Kahan-style compensated scans; interval or affine arithmetic for SSM inference; RWKV-7 and GLA
 state quantization (B4).
+
+
+## 9. Wave 5 prior-art labels (17/12/2026, rule 19)
+Two web searches, standard mode. Queries:
+- "Mamba SSM state checkpoint quantization requantization error accumulation replay low precision state cache";
+- "state space model hidden state cache quantization per-channel scaling decode error accumulation INT8 Mamba2".
+
+The new hits below were seen only as **search-result excerpts**. The full text was not read.
+- **Nemotron 3 Super** (arXiv 2604.12374) and **Nemotron 3 Ultra** (arXiv 2606.15007). These NVIDIA reports on hybrid
+  Mamba-Transformer models say that:
+  - state-cache quantization error **compounds over decode steps**;
+  - FP16 round-to-nearest has a recurrent rounding bias, and FP16 + stochastic rounding matches the FP32 cache;
+  - block-scaled INT8 + SR is close to FP32, while **FP8 E4M3 degrades accuracy**;
+  - **periodic checkpointing** (store and quantize the state every C steps, replay the cached inputs) was explored.
+- **ReplaySSM** (2610.13778; already in §7). Its argument is that periodic checkpointing still puts a quantized state
+  into the recurrence. Its fix: a high-precision checkpoint drives the recurrence, and a low-precision copy is used only
+  for outputs. **Correction to our own wording:** Wave 5 "R3a" quantizes the checkpoint that drives the recurrence. That
+  is the periodic-checkpointing regime of Nemotron 3 Ultra, the one ReplaySSM argues against. It is *not* ReplaySSM's
+  scheme. In ReplaySSM's scheme our certificate reduces to one realized read-copy defect per step (cert/obs ≈ 1,
+  already the state-only + realized setting).
+
+Labels for Wave 5 items:
+| item | label |
+|---|---|
+| error grows with requantization frequency (R3a: per-row INT8 +0.016 % → +0.28 %) | **prior art** (Nemotron 3 Super/Ultra, ReplaySSM) — our numbers only confirm it |
+| FP8-e4m3 state cache is worse than INT8 / fails closed on range | **prior art** in substance (Nemotron 3 Ultra: E4M3 degrades); the fail-closed certificate behaviour is ours |
+| SR helps state caches | **prior art** (Nemotron 3 Ultra FP16+SR, block INT8+SR); our certificate for SR (T7 v3b, Lemma R2c) is the addition |
+| rank-1 INT8 removes the frequent-checkpoint penalty (−0.011 % at chunk 16) | **not found** in the excerpts. The scale scheme is Q-Mamba DSQ (prior art); whether Q-Mamba or Nemotron measured it under periodic checkpointing is **unchecked** (full texts not read) |
+| power-of-two scales, `fp8s_*_g32` | **prior art** (OCP MX formats, shift scales); engineering only |
+| lagged / static column scales | **prior art** (static calibrated scales are standard, e.g. Quamba) |
+| Lemma R2c, Lemma SR-grain, FP8 fail-closed lemma | **ours**, incremental (extensions of T7 v3b / Lemma R2) |
+| H_mode = best (A4) | an **a posteriori running bound**: a classical technique (running error analysis); its use for scan certificates is unchecked |
+| C4 tightness for norm-only information | **elementary** (one-line attainment argument) |
+
+To read next: the full text of Nemotron 3 Ultra §(state cache) and of ReplaySSM, to decide the "rank-1 removes the
+checkpoint penalty" label (queued as W6-12).

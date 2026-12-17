@@ -119,6 +119,45 @@ python scripts/run_model_eval.py cert research/cassq/runs/kaggle/long --seqlen 3
 python scripts/run_model_eval.py cert research/cassq/runs/kaggle/long --seqlen 32768 --windows 1 --chunks 256 --topologies sequential --quants int8_rn,int8_rn_g32,bf16 --scope outputs --defect realized --layers 0,6,12,18 --tag _32k_l4_outreal
 ```
 
+## 8b. Wave 5 (`runs/kaggle/w5/<job>/`, `runs/wave5/`)
+Kaggle jobs: every `cassq-w5-*` and `cassq-w5b-*` entry of `JOBS` in `kaggle/make_cassq_kernels.py`. The exact commands
+are there; the output directory is the job name without the `cassq-w5-` / `cassq-` prefix. These jobs use the
+parallel runner: `par` processes, each with `CASSQ_THREADS = cpu_count // par`. Push the GPU job with
+`--accelerator NvidiaTeslaT4`. The kernels were spread over the 4 accounts as 3 + 3 + 3 + 2 (Wave 5) and 1 + 1 (5b).
+
+| job | outputs |
+|---|---|
+| cassq-w5-r2main | `r2main/cert_130m_2048_{r2f_a,r2f_b,r2c_all}.jsonl` |
+| cassq-w5-r2dec-{a,b,c} | `r2dec-{a,b,c}/decode_130m_8192_8k_r1_{a,b,c}.jsonl` |
+| cassq-w5-r1ppl13 | `r1ppl13/ppl_1.3b_2048_r1_{a,b}.jsonl` |
+| cassq-w5-ppl130 | `ppl130/ppl_130m_2048_w5_{a,b,stateonly}.jsonl` (Δppl against `wave2/ppl_130m_2048.jsonl` exact_fp64, same 16 windows) |
+| cassq-w5-r3 | `r3/cert_130m_2048_{r3a,r3c}.jsonl`, `r3/ppl_130m_2048_r3a.jsonl` |
+| cassq-w5-b6 | `b6/cert_130m_2048_{main_v3_w4to7,main_outreal_w4to7}.jsonl` (`--win_start 4`: windows 4–7 only) |
+| cassq-w5-32k{0,1} | `32k{0,1}/cert_130m_32768_32k_L<layers>{,_outreal}.jsonl` (20 layers, in groups of 4) |
+| cassq-w5-gpubench (T4) | `gpubench/gpu_cache_bench_w5.jsonl` (`--wave5`) |
+| cassq-w5b-r3v{1,2} | `w5b-r3v{1,2}/ppl_130m_2048_r3v_*.jsonl`, `w5b-r3v2/cert_130m_2048_r3v.jsonl` (Δppl against `r3/ppl_130m_2048_r3a.jsonl` exact_fp64) |
+
+Local (this host, at the same time as the Kaggle jobs):
+```bash
+CASSQ_SR=v3b python scripts/run_synthetic.py research/cassq/runs/wave5/synthetic_a4_hbest.jsonl --a4
+```
+```bash
+python scripts/run_model_eval.py alloc research/cassq/runs/wave5 --seqlen 2048 --windows 2 --chunk 64 --targets 5e-2,2e-2
+```
+`runs/wave5/synthetic_a4_hbest_nonnormal_fp32.jsonl` holds the A4 variations for the nonnormal family: fp32 at T = 64,
+then fp32 and bf16 at T = 8 and 16, seeds 0–2, all prefix topologies. They were produced by calling
+`run_synthetic.one("matrix", "nonnormal", top, q, T, seed)` in a loop, with errors recorded as rows.
+
+New quantizer names (`qpolicy` in `scripts/run_model_eval.py`):
+
+| name | quantizer |
+|---|---|
+| `int{b}_sr_r1[_gG]` | rank-1 scales with stochastic rounding |
+| `int{b}_rn_r1p2[_gG]` | power-of-two c_n |
+| `int{b}_rn_r1lag[_gG]` | c_n from the previous call |
+| `fp8_e4m3` / `fp8_e5m2` | plain FP8 cast with a range check |
+| `fp8s_e4m3_gG` / `fp8s_e5m2_gG` | power-of-two scale per G entries (the MXFP8 layout) |
+
 ## 9. Checking the numbers
 ```bash
 python scripts/count_checks.py

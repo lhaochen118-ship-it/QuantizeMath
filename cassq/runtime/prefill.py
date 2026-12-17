@@ -40,6 +40,14 @@ def leaf_summary(leaves: Summary, i: int) -> Summary:
     return Summary(leaves.A[i], leaves.b[i])
 
 
+def sr_bias_of(rb, x):
+    """Deterministic part of an SR defect: the quantizer's own bound if it gives one,
+    else u||x|| (legacy; every SR quantizer in cassq.quant now sets sr_bias)."""
+    if getattr(rb, "sr_bias", None) is not None:
+        return rb.sr_bias
+    return (2.0 ** -53) * (1 + 1e-12) * torch.linalg.vector_norm(x.reshape(x.shape[0], -1), dim=-1)
+
+
 def evaluate(dag, alg, leaves: Summary, policy: NodePolicy = None,
              shadow: bool = True, defect: str = "bound") -> EvalResult:
     """defect="realized": the deterministic local defect of RN/float
@@ -65,7 +73,7 @@ def evaluate(dag, alg, leaves: Summary, policy: NodePolicy = None,
         rec = NodeRecord(
             EA_bound=(ra.realized if (defect == "realized" and ra.realized is not None) else ra.bound) + fpA,
             # SR: E[q(x)|past] = fl(x/s) s; deterministic bias <= u ||x|| (kept in eb_det)
-            eb_det=fpb + ((2.0 ** -53) * (1 + 1e-12) * torch.linalg.vector_norm(base.b.reshape(base.b.shape[0], -1), dim=-1)
+            eb_det=fpb + (sr_bias_of(rb, base.b)
                           if rb.stochastic else
                           (rb.realized if (defect == "realized" and rb.realized is not None) else rb.bound)),
             eb_sr=rb.bound if rb.stochastic else torch.zeros_like(rb.bound),

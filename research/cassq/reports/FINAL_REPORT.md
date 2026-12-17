@@ -52,6 +52,8 @@ Of 13 sub-predictions, 9 were correct and 4 wrong.**
 | Kaggle decode 8K (bound + realized) | 23 595 840 (incl. T3) | 0 | positive (P4) |
 | 32K local rerun, 4 layers (bound + realized) | 22 106 784 | 0 | positive (P2) |
 | **total (D9)** | **593 540 432** | **0** | |
+| Wave 5 + 5b (17/12; `WAVE5_REPORT.md`) | 255 037 512 | 0 | 12 PASS, 6 mildly negative, 1 negative, 0 FAIL over 19 graded cases |
+| **total (after Wave 5)** | **848 577 944** | **0** | |
 | unit tests (now) | 776 tests | 0 failures | positive |
 
 Pre-registered criteria (D4) vs outcome:
@@ -184,3 +186,22 @@ when decays vanish.
   3e-14-size rigor gap in the RN bound) and fixed them all. No earlier verdict changes.
 - Acceptance odds: unchanged (top venue about 5–10 %, workshop about 40–60 %). The best framing is now "certificates for
   existing state-cache schemes (DSQ scales, low-precision checkpoint + replay as in ReplaySSM)".
+
+
+## 10. Wave 5 (17/12/2026; details in `WAVE5_REPORT.md`, DECISION_LOG D12)
+- **What changed in the case for a paper.**
+  - The periodic-checkpoint regime (R3; Nemotron 3 Ultra-style, not ReplaySSM's scheme — PRIOR_ART_AUDIT §9) now has
+    a clean, certified operating point: INT8 rank-1 g32 checkpoints every 16
+    tokens give Δppl −0.011 % (130m), and the certificate is at 1.08× the observed error.
+  - INT8-r1-g32 meets the pre-registered rel ≤ 1e-2 target for 88 % of heads (P5 closed).
+  - The 1.3b ppl result completes the size sweep: int4-r1-g32 +0.24 %.
+  - O1 is resolved for deterministic certificates (H_mode = best: matrix families 3.1e7 → 108).
+  - C4 is closed as a tightness statement rather than a new bound.
+- **Still missing for main track:** a fused kernel or vLLM numbers (A3 / W6-7, W6-8), C2, B4, and R2g. The unfused GPU
+  numbers (int4-r1 step 4–4.8× fp32; 16-token replay 1.9–4.5× at batch ≥ 8) are not a latency claim.
+- **Updated framing for §6 (c):** "certified low-precision checkpoints". The compounding of requantization error,
+  FP8-e4m3 being worse and SR helping are already reported (Nemotron 3 Super/Ultra, ReplaySSM). What we add is the
+  certificate, plus the observation that the quantizer choice decides the cost (per-row INT8 +0.28 % vs rank-1 INT8
+  −0.01 % at the same checkpoint frequency). Whether that observation is new is unchecked (W6-12).
+- **Odds:** unchanged for top venue (~5–10 %; still no kernel). Workshop odds rise somewhat (~50–65 %), because the
+  checkpoint result gives the paper one concrete practical recommendation. These are subjective estimates.

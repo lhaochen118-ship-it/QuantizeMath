@@ -1,0 +1,1 @@
+{"size": "130m", "seqlen": 2048, "windows": 16, "win_start": 0, "chunk": 16, "cfg": "fp8s_e5m2_g32", "scope": "outputs", "ppl": 22.1078905071661, "sec": 1483.5674254894257}

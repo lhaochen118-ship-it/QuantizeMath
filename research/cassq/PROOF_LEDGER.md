@@ -273,6 +273,9 @@ V_t = â_t² V_{t−1} + c_t² and M_t = max(|â_t| M_{t−1}, c_t), which is O(
 - O8 (open): a certified readout bound better than 46× (C4). (Tightness of T1-c is O2 = NEXT_RUNS C2.)
 Status summary (D10): open = O1 (matrix families), O2 (lower-bound family), O4 (Pinelis page check), O7-SR, O8;
 resolved = O3, O5, O6, Lemma R2.
+Status update (D12 / Wave 5): O7-SR **closed** (Lemma R2c). O1 **resolved for deterministic certificates**: H_mode = best
+(a posteriori incoming bound) brings the matrix-family median cert/obs from 3.1e7 to 108 (WAVE5_REPORT §3); the SR
+version is open (W6-2). New: Lemma SR-grain (a tiny rigor gap closed) and Lemma FP8. Open: O2, O4, O8, A4-SR.
 
 ## Lemma Q-RN (fp64 round-off in the integer quantizer; audit D8 item 6)
 Let s ≥ absmax(row)/qmax be an fp32 number (rounded up), t = fl(x/s) = (x/s)(1+δ) with |δ| ≤ u = 2⁻⁵³, and q = round(t).
@@ -294,3 +297,36 @@ Taking norms: ‖val − h‖ ≤ ‖s c/2‖(1 + 2.01u) + 5u‖h‖. The implem
 sum. Tested in `tests/test_realized_defect.py::test_rank1_quantizer_bound_valid`, and on real states
 (23.8 M checks, 0 violations, `runs/kaggle/col_diag`). Status: **PROVED** (elementary). Novelty: none as a
 quantizer (Q-Mamba DSQ). The certified bound is ours.
+
+## Lemma SR-grain (Wave 5, audit D12): granularity of the SR uniform draw
+`torch.rand` in fp64 returns k·2^-53. Hence the SR rounding up-probability is p' = P(u < p) = ⌈p·2^53⌉/2^53 ∈ [p, p + 2^-53),
+not p. Consequences, all now in the code:
+- the conditional mean offset (p' − p)·s is deterministic: it is added to the SR bias, so
+  ‖E[q(x)|past] − x‖ ≤ u‖x‖ + 2^-53‖s‖_F (IntQuantizer SR, `sr_bias`);
+- the predictable variance must bound p'(1 − p'): we use p(1 − p) + 2^-53 ≥ p'(1 − p') (|p'(1−p') − p(1−p)| ≤ |p' − p|);
+- the increment range uses max(p, 1 − p) + 2^-53.
+Before D12 the bias used only u‖x‖, and variance/range used p. The effect is ≤ 2^-53 relative to one quantization step
+(≈ 1e-16), far below every margin reported, but the T7 v3b statement was not formally covered without it. Status: fixed.
+
+## Lemma R2c (rank-1 scales with stochastic rounding; `Rank1IntQuantizer(mode="sr")`)
+Setting: h ∈ R^{P×N}, column scales c_n > 0 (any positive value), y = fl(h/c), row-group scales s (absmax of y over a
+group, divided by q_max, fp32 rounded up), t = fl(y/s), q = ⌊t⌋ + 1[u < t − ⌊t⌋], value v = fl(fl(q·s)·c).
+Claim: v − h = Z + β with
+- Z = (q − E[q|past])·s·c, which is conditionally mean-zero; its conditional variance is ≤ Σ (p(1−p) + 2^-53)(s c)², and
+  |Z_pn| ≤ s c (max(p, 1−p) + 2^-53);
+- β deterministic given the past, with ‖β‖ ≤ (5u‖h‖ + 4u‖s c‖)(1 + γ_{d+8}).
+Proof: t·s·c = h(1+δ1)(1+δ2), with δ1, δ2 the two divisions. E[q] = t + (p' − p). q·s is exact (|q| ≤ 2^7, s fp32), and
+the multiplication by c adds (1+δ4). Then |q| ≤ |t| + 1, so |q s c| ≤ |h|(1 + 2.01u) + s c. Summing:
+|β_pn| ≤ u s c + 2.01u|h| + 1.01u(|h|(1+2.01u) + s c) ≤ 5u|h| + 4u s c. No clamping occurs, because t ≤ q_max (the scale is
+rounded up and fl is monotone). The fp evaluation of the norms is covered by (1 + γ_{d+8}).
+The deterministic cap is ‖v − h‖ ≤ ‖s c‖(1 + 5u) + 5u‖h‖, times (1 + γ_{d+8}).
+With power-of-two c (`cmode="pow2"`), δ1 = δ4 = 0 and the same bound remains valid. The lagged c (`cmode="lag"`) is a
+positive vector fixed before the call, so the lemma applies unchanged.
+Status: proved. Empirical checks: `tests/test_realized_defect.py::test_sr_quantizers_model` (Monte-Carlo variance,
+range, cap) and `test_rank1_sr_certificates_hold`. This closes O7-SR.
+
+## Lemma FP8 (Wave 5)
+For fp8 e4m3 (u = 2^-4, η = 2^-10, max 448) and e5m2 (u = 2^-3, η = 2^-17, max 57344), the FloatQuantizer bound
+u‖x‖ + η√d holds for |x| ≤ max (standard RN model, including subnormals). torch saturates e4m3fn casts, so overflow
+produces no inf. The quantizer therefore fails closed whenever |x| > max (checked before the cast). Empirical check: worst
+err/bound 0.54 (e4m3) and 0.43 (e5m2) over 4 magnitude decades; `test_fp8_fails_closed_beyond_range`.
