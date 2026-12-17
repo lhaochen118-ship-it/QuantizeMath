@@ -1,0 +1,89 @@
+versions ['3.12.16', '2.3.5', '1.17.0', '0.21.4', '19.0.1']
+radius block16 fixed1 min median max [0.20636 0.34952 0.48585]
+radius block16 matched min median max [0.21719 0.26625 0.57048]
+radius full fixed1 min median max [0.27731 0.43449 0.56452]
+radius full matched min median max [0.63433 0.77715 0.89659]
+corpus tiny
+fixed1 fixed01 layer None wins 48 / 72 median % 6.446
+corrected fixed1 layer None wins 16 / 72 median % -5.393
+matched fixed1 layer None wins 72 / 72 median % 18.339
+block16 fixed1 layer None wins 72 / 72 median % 21.628
+block16 matched layer None wins 72 / 72 median % 2.697
+full matched layer None wins 72 / 72 median % 9.442
+full proc layer None wins 31 / 72 median % -1.265
+block16 proc16 layer None wins 72 / 72 median % 3.468
+proc16 matched layer None wins 30 / 72 median % -0.678
+store16 fixed1 layer None wins 72 / 72 median % 21.641
+store16 matched layer None wins 72 / 72 median % 2.701
+store16 block16 layer None wins 41 / 72 median % 0.001
+block16 matched layer 0 wins 12 / 12 median % 1.916
+block16 fixed1 layer 0 wins 12 / 12 median % 17.201
+FP 187.618
+3 fixed1 ppl 465.62 vs matched (seq) 0 /16
+3 matched ppl 317.253 vs matched (seq) 0 /16
+3 block16 ppl 317.029 vs matched (seq) 7 /16
+3 full ppl 308.473 vs matched (seq) 14 /16
+3 proc16 ppl 333.655 vs matched (seq) 0 /16
+3 proc ppl 317.204 vs matched (seq) 7 /16
+3 store16 ppl 316.964 vs matched (seq) 7 /16
+4 fixed1 ppl 228.205 vs matched (seq) 1 /16
+4 matched ppl 217.123 vs matched (seq) 0 /16
+4 block16 ppl 216.821 vs matched (seq) 10 /16
+4 full ppl 214.929 vs matched (seq) 14 /16
+4 proc16 ppl 218.854 vs matched (seq) 3 /16
+4 proc ppl 214.68 vs matched (seq) 10 /16
+4 store16 ppl 216.859 vs matched (seq) 10 /16
+corpus wiki
+fixed1 fixed01 layer None wins 71 / 72 median % 19.869
+corrected fixed1 layer None wins 24 / 72 median % -2.593
+matched fixed1 layer None wins 72 / 72 median % 14.036
+block16 fixed1 layer None wins 72 / 72 median % 16.345
+block16 matched layer None wins 72 / 72 median % 2.861
+full matched layer None wins 72 / 72 median % 9.377
+full proc layer None wins 9 / 72 median % -5.545
+block16 proc16 layer None wins 70 / 72 median % 1.233
+proc16 matched layer None wins 70 / 72 median % 1.593
+store16 fixed1 layer None wins 72 / 72 median % 16.359
+store16 matched layer None wins 72 / 72 median % 2.874
+store16 block16 layer None wins 37 / 72 median % 0.0
+block16 matched layer 0 wins 12 / 12 median % 1.734
+block16 fixed1 layer 0 wins 12 / 12 median % 11.622
+FP 258.046
+3 fixed1 ppl 830.03 vs matched (seq) 0 /16
+3 matched ppl 589.938 vs matched (seq) 0 /16
+3 block16 ppl 586.182 vs matched (seq) 10 /16
+3 full ppl 557.367 vs matched (seq) 12 /16
+3 proc16 ppl 618.019 vs matched (seq) 3 /16
+3 proc ppl 538.092 vs matched (seq) 10 /16
+3 store16 ppl 586.22 vs matched (seq) 9 /16
+4 fixed1 ppl 346.854 vs matched (seq) 3 /16
+4 matched ppl 328.457 vs matched (seq) 0 /16
+4 block16 ppl 326.386 vs matched (seq) 13 /16
+4 full ppl 325.531 vs matched (seq) 11 /16
+4 proc16 ppl 328.306 vs matched (seq) 8 /16
+4 proc ppl 320.092 vs matched (seq) 11 /16
+4 store16 ppl 326.467 vs matched (seq) 13 /16
+coverage tiny block16 fixed1 0 /72
+coverage tiny block16 matched 0 /72
+coverage tiny full fixed1 0 /72
+coverage tiny full matched 0 /72
+PPL relative gain percent, exploratory paired sequence interval tiny 3 0.071 [-0.628  0.775]
+PPL relative gain percent, exploratory paired sequence interval tiny 4 0.139 [-0.218  0.46 ]
+coverage wiki block16 fixed1 0 /72
+coverage wiki block16 matched 0 /72
+coverage wiki full fixed1 0 /72
+coverage wiki full matched 0 /72
+PPL relative gain percent, exploratory paired sequence interval wiki 3 0.637 [-0.443  1.771]
+PPL relative gain percent, exploratory paired sequence interval wiki 4 0.631 [0.207 1.054]
+warm tiny proc 72 /72 6.475
+warm tiny full 72 /72 6.208
+warm tiny matched 72 /72 14.653
+warm PPL tiny 3 310.735 vs proc 317.204
+warm PPL tiny 4 213.909 vs proc 214.68
+warm wiki proc 72 /72 3.163
+warm wiki full 72 /72 8.233
+warm wiki matched 72 /72 16.497
+warm PPL wiki 3 537.267 vs proc 538.092
+warm PPL wiki 4 319.733 vs proc 320.092
+assumed storage overhead, bits per weight [(16, 0.5), (128, 4.0)]
+V3.2 historical step zero logging discrepancy audited 72

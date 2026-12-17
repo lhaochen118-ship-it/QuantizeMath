@@ -39,3 +39,10 @@ Cập nhật lần cuối: 16/12/2026.
     cùng phương pháp). Ghi nhãn rõ: mới / đã có (trích dẫn) / chưa kiểm.
 20. Rà đầy đủ = trích tự động từ transcript các tin nhắn của mình, đối chiếu số/thuật ngữ với repo, rà file kết quả còn
     nằm ngoài repo (scratchpad); không rà bằng cách đọc lại cảm tính.
+
+## Cập nhật 17/12/2026 · áp dụng cho mọi lượt tiếp theo
+
+21. Tra báo cáo và dữ liệu thô trước khi lập job. Nếu cấu hình đã có số hợp lệ thì dùng lại, không chạy lại benchmark đó. Khi bắt buộc dựng đầu vào chung cho một phương pháp mới, chỉ chấm phương pháp mới. Tách kiểm toán số liệu khỏi huấn luyện và đánh giá lại mô hình.
+22. Chỉ đánh FAIL một hướng khi kết quả thực sự rất tiêu cực và đã kiểm tra kỹ mã, chiều ma trận, đơn vị, dữ liệu, baseline, ít nhất một thiết lập thay thế. Kết quả hơi âm, chưa chắc chắn hay nhạy với thiết lập được ghi PARTIAL hoặc NOT YET. Lỗi kỹ thuật phải sửa trước khi đánh giá hướng khoa học. Giữ nguyên kết quả và tiêu chí gốc, báo biến thể theo nhãn riêng.
+23. Chủ động thử biến thể có lý do cho hướng yếu. Mỗi lượt ghi dự đoán trước và nêu điều gì sẽ thay đổi quyết định nghiên cứu. Không lựa điểm tốt nhất hậu nghiệm rồi thay endpoint gốc.
+24. Tại mỗi bước chọn cách nhanh nhất không giảm độ chính xác. Dùng bộ nhớ đệm có fingerprint, dùng chung activation, chia việc độc lập giữa các CPU hoặc GPU, kiểm soát số luồng BLAS. Chỉ dùng Kaggle khi giảm thời gian thực sau khi tính cả xếp hàng và tải dữ liệu. Tuân thủ hạn mức và điều kiện nền tảng, không hạ precision của phép kiểm chuẩn để đổi lấy tốc độ.
