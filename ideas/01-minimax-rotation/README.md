@@ -65,7 +65,10 @@ Bỏ hạng thứ hai khi $s=0$. Khi $K>1$ cố định, cân bằng hai hạng 
 | [V9.2 · Chỉ mục dùng chung](shared-control/README.md) | Cùng basis, clip và số lần đánh giá, chuyển sang WikiText |
 | [V9.3 · Nén chặt và lớp dịch](compact-coset/README.md) | So hai cách dùng cùng hai bit trên từng hàng |
 | [V10 · Giới hạn chia sẻ](sharing-limit/README.md) | So sánh chính xác số mũ trên lưới hữu hạn |
+| [V10.1 · Hai hàng](pair-circle/README.md) | Giá minimax chính xác trong hai chiều |
 | [V11 · Ngân sách theo tile](tile-budget/README.md) | Hàng đợi, chưa chạy. Tối ưu cách chia sẻ ID theo số byte |
+| [V12 · Chuyển mô hình](scale-transfer/README.md) | Qwen2.5-1.5B ở sáu lớp |
+| [V12 CPU · GEMV](packed-gemv/README.md) | Đo trực tiếp trên mã 117 bit |
 | [GPTQ Calibration](../02-gptq-calibration/README.md) | Tách riêng lợi ích từ chuẩn hóa hướng và regularization |
 
 ```text

@@ -1,0 +1,8 @@
+{
+ "platform": "Kaggle CPU",
+ "version": 1,
+ "command": "python circle_pair.py",
+ "source_sha256": "a352b646d5fdaa63471e6a9622c9ad5217965476ac3f8b6e3c758339682eee54",
+ "output_sha256": "a84320151688a81bf09eec4d899c9d8db27e3c4394fe8dcd1c731c4975de6a58",
+ "note": "Imports sorted and split in repository after execution."
+}

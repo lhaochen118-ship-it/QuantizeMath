@@ -33,7 +33,10 @@ Nhánh [research/minimax-rotation-feedback](https://github.com/lhaochen118-ship-
 | [V9.2 · Chỉ mục dùng chung](01-minimax-rotation/shared-control/README.md) | Cùng basis, clip và số lần đánh giá, chuyển sang WikiText |
 | [V9.3 · Nén chặt và lớp dịch](01-minimax-rotation/compact-coset/README.md) | So hai cách dùng cùng hai bit trên từng hàng |
 | [V10 · Giới hạn chia sẻ](01-minimax-rotation/sharing-limit/README.md) | So sánh chính xác số mũ trên lưới hữu hạn |
+| [V10.1 · Hai hàng](01-minimax-rotation/pair-circle/README.md) | Giá minimax chính xác trong hai chiều |
 | [V11 · Ngân sách theo tile](01-minimax-rotation/tile-budget/README.md) | Hàng đợi, chưa chạy. Tối ưu cách chia sẻ ID theo số byte |
+| [V12 · Chuyển mô hình](01-minimax-rotation/scale-transfer/README.md) | Qwen2.5-1.5B ở sáu lớp |
+| [V12 CPU · GEMV](01-minimax-rotation/packed-gemv/README.md) | Đo trực tiếp trên mã 117 bit |
 
 Đọc [bản thảo](../docs/ROTATION_PAPER.md), [phản biện AI](01-minimax-rotation/AI_REVIEW.md), [báo cáo](../docs/ANGULAR_RESULTS.md) và [đặc tả thực thi](../docs/ANGULAR_REPRO.md) nếu làm bài 1. Với hồ sơ dẫn sang nhánh khác, dùng commit đã ghim để đọc mã và số liệu. Không tự gộp các nhánh hoặc thay cơ sở so sánh.
 

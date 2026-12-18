@@ -1,0 +1,228 @@
+{
+ "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+ "sha": "a961db72e75d52b18e6b0c9d379e51a26973b233385e0e127fdda7d648aec796",
+ "files": {
+  "new/1342.txt": "3f6bb9d6f78e0293b56acd4714dd68cb7d6d1d293402031ce9d5a216bcaf9d75",
+  "hold/2701.txt": "b5e88b71a1cda068e9ab1d94344c9d932338ba6da1a66def97a1aecd9cfcc87d",
+  "hold/35.txt": "2892e919000e17c83e1dac51b30f4675db50536b644d7579fe8a89bb399a9bdc",
+  "big/config.json": "0e8c8aa86468aba09c9d32157ff4bc2301c7e6c50e4398960425b2ea71e66f77",
+  "big/tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+ },
+ "tokens": "9e34df05ce8866716a6bff18c7abcafaab54865de7f5ed791cd2e1cb05f756e6",
+ "argv": [
+  "experiments/scale_transfer.py",
+  "..",
+  "../sb.so"
+ ],
+ "numpy": "2.3.5",
+ "sources": {
+  "ideas/01-minimax-rotation/scale-transfer/FREEZE.md": "62bd2df4e09e7af015a1cecad9792389d58430bd82cc71566b227626e0450f07",
+  "/workspace/scratch/326d91548a31/repo/experiments/scale_transfer.py": "b1da1e63881952c4193ad1acc9634f6ebcffffd6f9f3cac9ac93ddc0ddf9fe62",
+  "/workspace/scratch/326d91548a31/repo/experiments/schur_shared.py": "cc38ba9582ab3b94a76b55b97bdaf267c3d7e92c6becbb6ec089814353f1b4c9",
+  "qcalib/schur_bank.py": "a97bde7a65b9c99b94a7fe29e036550bad7019330abe13d9847cfde0ecbdb6d8",
+  "qcalib/schur_bank.cpp": "f0db08415c24a909cc9209964c2b8ea7e57517882b0ee9750de87ab2aceac301",
+  "experiments/schur_real.py": "287e695718388c2ec42c7603480fafce2035ba95f3f3077a981986befa525626",
+  "qcalib/angular_grid.py": "74bd327a9d55ea33ae18a545b81a191ad079266a47b4ea9bb7f8716c6fde055d",
+  "qcalib/angular.py": "a1bbf412222f653d1269b37f2d582581b911ac0514820387516a060e38daa107",
+  "experiments/angular_g32.py": "e1ded7d79c065e2a0aeeb40b843e2d3482f0013305d9f483d764608e4ed6d35f",
+  "experiments/smol_cpu.py": "c3de2df1903b3ff644287852e8388d412f8bda6454078fac00a7caba271ecf72",
+  "experiments/angular_real.py": "1a934fc5fd5e7068270670c6216936103ae620f9e5103d21a55669a694e86ec1",
+  "experiments/schur_checks.py": "66aebfcf58c148199ac5360a5917cbbc2ffbd71ba3b2a0390517408097dc0a46",
+  "ideas/01-minimax-rotation/schur-bank/FREEZE.md": "d47c3c0ced2a2d9fde766d044e6c5f17890d4de4921846b08a7ec217929ed457",
+  "ideas/01-minimax-rotation/row-regret/FREEZE.md": "d24e83a413574449667b70e09a4d4c2679f9210cb6873e52fb2eee8c040588b2"
+ },
+ "rows": [
+  {
+   "layer": 0,
+   "mode": "J",
+   "size": 368655,
+   "stats": {
+    "ids": 48,
+    "rows": 512,
+    "loss": 3.0407963741450263,
+    "relaxed_at_J": 2.3574690968306715,
+    "sha": "53a78ab7b038cfef4d4c99eabb6c42d046ebda189e8d481dab6a303c8adaa013"
+   },
+   "mse": [
+    0.012033975045701046,
+    0.010265952617952365
+   ]
+  },
+  {
+   "layer": 0,
+   "mode": "R",
+   "size": 368655,
+   "stats": {
+    "ids": 24576,
+    "rows": 512,
+    "loss": 2.337885190250412,
+    "relaxed_at_J": 2.3378851902504123,
+    "sha": "54622c964bea4415551e5e36abd0217afb9094b5655e3b455f8a39d380ee4f3a"
+   },
+   "mse": [
+    0.009335647335118125,
+    0.008023627185696169
+   ]
+  },
+  {
+   "layer": 5,
+   "mode": "J",
+   "size": 368655,
+   "stats": {
+    "ids": 48,
+    "rows": 512,
+    "loss": 2.892359637858357,
+    "relaxed_at_J": 2.2129055393046815,
+    "sha": "723ce959daaf71157c1755bec98f3d1229fcc2c6acdd4c5a7a7e291e50d1f9c5"
+   },
+   "mse": [
+    0.024491200555424683,
+    0.021997968431321825
+   ]
+  },
+  {
+   "layer": 5,
+   "mode": "R",
+   "size": 368655,
+   "stats": {
+    "ids": 24576,
+    "rows": 512,
+    "loss": 2.2066715241876125,
+    "relaxed_at_J": 2.206671524187612,
+    "sha": "d4e50b033e694a0b25e4e2b83766c47fb46ce58ff979b8fd4ff622eab6654376"
+   },
+   "mse": [
+    0.01878927197327529,
+    0.01716434061271767
+   ]
+  },
+  {
+   "layer": 10,
+   "mode": "J",
+   "size": 368655,
+   "stats": {
+    "ids": 48,
+    "rows": 512,
+    "loss": 3.7615486848733175,
+    "relaxed_at_J": 2.881779452404059,
+    "sha": "b8b5f3fb15576acc81eb3b9a15b6f9a85ce838f3874fbb79c47c8c881d850e92"
+   },
+   "mse": [
+    0.025901174524954697,
+    0.02519945857121685
+   ]
+  },
+  {
+   "layer": 10,
+   "mode": "R",
+   "size": 368655,
+   "stats": {
+    "ids": 24576,
+    "rows": 512,
+    "loss": 2.876769842993518,
+    "relaxed_at_J": 2.876769842993518,
+    "sha": "a70f6a0c96259888b5f870ef3c367da0ae01067d6d9822ac6d9ab774ed7fa45c"
+   },
+   "mse": [
+    0.019565972513539042,
+    0.01942050910203139
+   ]
+  },
+  {
+   "layer": 15,
+   "mode": "J",
+   "size": 368655,
+   "stats": {
+    "ids": 48,
+    "rows": 512,
+    "loss": 3.378750711750355,
+    "relaxed_at_J": 2.5959326578675044,
+    "sha": "0f67a537a5b72daba921fd704723d6f325ed8aa951715f342f318d012fdc7941"
+   },
+   "mse": [
+    0.02404505842653288,
+    0.022908744922452776
+   ]
+  },
+  {
+   "layer": 15,
+   "mode": "R",
+   "size": 368655,
+   "stats": {
+    "ids": 24576,
+    "rows": 512,
+    "loss": 2.5902631661298976,
+    "relaxed_at_J": 2.590263166129897,
+    "sha": "72b7998ec7614826f8c50d58212a66e9f1209aca18a5f95d42ebb36a9bbde8c6"
+   },
+   "mse": [
+    0.01877781842412056,
+    0.018143743443941804
+   ]
+  },
+  {
+   "layer": 20,
+   "mode": "J",
+   "size": 368655,
+   "stats": {
+    "ids": 48,
+    "rows": 512,
+    "loss": 3.7729077799998274,
+    "relaxed_at_J": 2.9091302086796405,
+    "sha": "f3ebb4868bac033076813051bfa3d4c6ba797b882c259dedff0538a30ab3bd7e"
+   },
+   "mse": [
+    0.019729637818211014,
+    0.01924007144357101
+   ]
+  },
+  {
+   "layer": 20,
+   "mode": "R",
+   "size": 368655,
+   "stats": {
+    "ids": 24576,
+    "rows": 512,
+    "loss": 2.895608821604661,
+    "relaxed_at_J": 2.8956088216046614,
+    "sha": "9d21408d0303c02c512d26f294d55f31b0dae89dd7484cdc41d0f6aa4eaf9175"
+   },
+   "mse": [
+    0.015576894464978895,
+    0.015063435857230321
+   ]
+  },
+  {
+   "layer": 27,
+   "mode": "J",
+   "size": 368655,
+   "stats": {
+    "ids": 48,
+    "rows": 512,
+    "loss": 2.9185946409223114,
+    "relaxed_at_J": 2.2451245426482678,
+    "sha": "1e4896beb1891aa1b05c8b23156898990028e64639259c2a99cf14146898f82f"
+   },
+   "mse": [
+    0.009878568609080582,
+    0.008454193575949457
+   ]
+  },
+  {
+   "layer": 27,
+   "mode": "R",
+   "size": 368655,
+   "stats": {
+    "ids": 24576,
+    "rows": 512,
+    "loss": 2.2397831843824916,
+    "relaxed_at_J": 2.2397831843824916,
+    "sha": "54880e11b74ea25dbe31d021859fd0e336c454c370fd2277a432bdcc5ab8cf94"
+   },
+   "mse": [
+    0.007841440246849124,
+    0.006872646136926815
+   ]
+  }
+ ]
+}

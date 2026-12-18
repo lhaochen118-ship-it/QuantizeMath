@@ -321,6 +321,11 @@ Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ
 
 ## 8. Hướng tiếp theo (xếp theo lợi ích / chi phí)
 
+### 18/12/2026 · Sau V12
+
+[Qwen2.5-1.5B](../ideas/01-minimax-rotation/scale-transfer/README.md) đã kiểm ở cấp projection, [GEMV](../ideas/01-minimax-rotation/packed-gemv/README.md) đã đo CPU trên các payload nhỏ, [cặp hai chiều](../ideas/01-minimax-rotation/pair-circle/README.md) đã kiểm trên Kaggle. Ưu tiên tiếp theo là PPL toàn mô hình lớn, throughput và đối chiếu chuyên gia về công thức đóng. Không lặp cell đã có.
+
+
 ### 18/12/2026 · Hàng đợi Minimax Rotation
 
 [V9](../ideas/01-minimax-rotation/schur-bank/README.md) và [V9.1](../ideas/01-minimax-rotation/row-regret/README.md) dùng chung ngân hàng trọng số. Tách theo checkpoint và lớp, chấm từng payload một lần. Dùng metadata và số đã lưu trước khi mở cell mới. Đã hoàn tất V9–V9.3 và kiểm V10. [V11](../ideas/01-minimax-rotation/tile-budget/README.md) vào hàng đợi cho lượt tiếp theo. Chạy đồng thời kiểm tối ưu tile và kiểm thứ tự bit. Khi xác nhận cần checkpoint lớn hơn, giữ matched byte, đo cả thời gian suy luận. Quy tắc 27 áp dụng toàn repo.

@@ -1,0 +1,1 @@
+V10.1. Hai hàng đơn vị, d=2, cùng phép quay tùy ý, decoder chuẩn hóa. Với q=1..64 dự đoán khe lớn nhất g của tập hiệu góc bằng 2 atan(1/q) hoặc nhỏ hơn. Kiểm công thức minimax 4 sin²(g/8) so với tối ưu trực tiếp tại góc xấu nhất và 16 góc ngẫu nhiên cho mỗi q. Seed 101211. PASS nếu sai lệch <1e-11. Không suy số mũ theo q từ fit.

@@ -1,0 +1,1 @@
+Sau khi AVX2 chỉ nhanh hơn dense ở 1/6 R, thử AVX512 VBMI với cùng gói, input, core và warmup. So p50 với dense và AVX2 đã lưu, không chạy lại các đối chứng. Khác đợt đo nên không xem tốc độ tương đối là đo ghép đồng thời. Dự đoán nhanh hơn AVX2 ở ≥4/6, kỳ vọng gần bằng dense cho Qwen. Giữ kiểm tra lỗi 1e-5.
