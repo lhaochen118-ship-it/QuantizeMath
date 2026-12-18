@@ -1,0 +1,7 @@
+# V8.3 · 18/12/2026 · Chốt trước khi mở kết quả Qwen
+
+Kiểm độc lập khả năng chuyển mô hình của V8.2 từng nhóm, đồng thời thử chọn ứng viên trải đều về hình học. Chọn Qwen2.5-0.5B, mlp.up_proj tầng 1, 5, 9, 13, 17, 21 (đếm từ 0), W3/W4, group4. Cache calibration V6.1 512 token. Đích WikiText-2 token 98304 đến trước 99328 gồm 8 chuỗi 128 token, không dùng chọn. Đo MSE tương đối trên output tuyến tính sau giải mã. Giữ nguyên 32 bit chỉ mục, scale, mã, quy tắc chọn theo S từng nhóm của V8.2. Không chỉnh tương quan toàn Gram.
+
+1. Endpoint chuyển mô hình dùng đúng 7 ID khác nhau của joint_search.distinct, không cập nhật xuyên nhóm. Dự đoán Plane thắng Givens ≥ 8/12 và trung vị giảm ≥ 0,5%. Ghi từng bit.
+2. Biến thể cho mỗi solver. Bắt đầu tại chỉ mục 0 (gần đồng nhất cho Givens). Pool từ 24 hoán vị Givens hoặc 24 variant Plane, cộng 0 và bảy ID từ bước 1 để bảo đảm đủ. Chọn xa nhất so với tập đã chọn theo khoảng cách bình phương 4 trừ tổng lũy thừa bốn các phần tử của R T^t. Khi hòa giữ theo thứ tự liệt kê. Mỗi solver lượng tử hóa 7 ứng viên khác ID trong mỗi nhánh. Phân biệt số lần đánh giá trọng số với chi phí sinh pool. Dự đoán lựa chọn trải đều giúp Plane hơn cách cũ ở ≥8/12, trung vị ≥0,5%. Báo cả Givens và so hai phương pháp sau đổi.
+3. Vô hiệu số đo nếu vi phạm byte, decode, số ID, fingerprint hoặc chọn theo đích. Xem lại tính tương đương do hoán vị không bảo toàn hồi tiếp. Nếu lợi ích nhỏ hay âm ghi PARTIAL. Không cộng mẫu chung checkpoint để suy ý nghĩa thống kê. Không xem là kiểm định PPL hoặc tối ưu thời gian.

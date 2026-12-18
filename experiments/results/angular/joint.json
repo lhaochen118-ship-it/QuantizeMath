@@ -1,0 +1,389 @@
+{
+ "test": "e386c5518b9c1efc081e8e80ccbaaf2c5eb8029919d1e87846e02b44466280ed",
+ "rows": [
+  {
+   "layer": 1,
+   "bits": 3,
+   "method": "givens",
+   "sha_before": "701fe557926176feb9997509e25c0670d0190315036c41ce370e8f58c2bacc1d",
+   "sha_after": "4c90c6b45d98e65670e968c560f364444a78bb4e27477f6acf2a7238ce157355",
+   "start": 0.01578741734840896,
+   "mse": 0.015706113714632257,
+   "history": [
+    3.6398486996175174,
+    3.545359279903383,
+    3.53044450707271
+   ],
+   "changed": 95,
+   "size": 774743
+  },
+  {
+   "layer": 1,
+   "bits": 4,
+   "method": "givens",
+   "sha_before": "dede5ca572c19348f23add3a99dc720a6f4d5156aa92d8ccc2a97a09b699b849",
+   "sha_after": "1443f848bf78a4a7a62c5aee2af8f6c8bd773ac44ddd1b628a775dfe4d24d0d8",
+   "start": 0.0029042217400376885,
+   "mse": 0.0028927390349934514,
+   "history": [
+    0.6705599629544331,
+    0.6490996236654778,
+    0.6469979247846842
+   ],
+   "changed": 96,
+   "size": 885335
+  },
+  {
+   "layer": 1,
+   "bits": 3,
+   "method": "plane",
+   "sha_before": "f33dc7d2603280111409691064c4033263dd83152ec9fe6edfa165a57336fdc3",
+   "sha_after": "9a935b47856b7a7a9c26f2c964b348046c89e2a013487298f2db61f50c24fc27",
+   "start": 0.015855317965272155,
+   "mse": 0.015837820959510387,
+   "history": [
+    3.6495053730309053,
+    3.527722987234184,
+    3.5145801681311575
+   ],
+   "changed": 86,
+   "size": 774743
+  },
+  {
+   "layer": 1,
+   "bits": 4,
+   "method": "plane",
+   "sha_before": "31db36d4cebba7d650bba72ce029d8c78fb7bbc9215c3101cdaab3c5b103125a",
+   "sha_after": "1832762ad689ae90b2e671c239e11b1156088e38ea4071141971bdaacc83a2b1",
+   "start": 0.002903806400082957,
+   "mse": 0.0029120643818586305,
+   "history": [
+    0.6665957399572323,
+    0.6466319355235637,
+    0.6439916345141816
+   ],
+   "changed": 78,
+   "size": 885335
+  },
+  {
+   "layer": 6,
+   "bits": 3,
+   "method": "givens",
+   "sha_before": "7d4ea61d1802af8f688c423b8e6eed17ff0ab6a93f3761d5c5b0cbd10ae4d05e",
+   "sha_after": "9226528316d4f3626d24c551eb58fcd018358aa452c4c2ad5cb188cbfe0112f7",
+   "start": 0.016689350167801043,
+   "mse": 0.016814920801478277,
+   "history": [
+    6.748339345694852,
+    6.501076047540035,
+    6.459645534452768
+   ],
+   "changed": 91,
+   "size": 774743
+  },
+  {
+   "layer": 6,
+   "bits": 4,
+   "method": "givens",
+   "sha_before": "c544e5cc8c755ea6f8737185380be5c17aef265effc4567c84602c6a43e9aaa0",
+   "sha_after": "7c32a63fa29b522e7e44694e2a5953ff6a4af5cc260fa2059207e4f6499cde24",
+   "start": 0.003107293820625369,
+   "mse": 0.0031099708420729974,
+   "history": [
+    1.2403506916542635,
+    1.1880718852706114,
+    1.1832031399662961
+   ],
+   "changed": 86,
+   "size": 885335
+  },
+  {
+   "layer": 6,
+   "bits": 3,
+   "method": "plane",
+   "sha_before": "deac02f41c8f9c8748aa3fbe5ff3035718ba0f917a43e5b6754f13d79eebd8e8",
+   "sha_after": "0ecd7309e1a2ef7ea3382672b6df48c3968ac95076eb9373f799dd85a71c3cfa",
+   "start": 0.01665405470325276,
+   "mse": 0.016858382660232752,
+   "history": [
+    6.760884775393809,
+    6.4838434308431765,
+    6.456219819664497
+   ],
+   "changed": 83,
+   "size": 774743
+  },
+  {
+   "layer": 6,
+   "bits": 4,
+   "method": "plane",
+   "sha_before": "f3aec9ad4a183f5fc6a350e99fee40e69afaa6aaab55eee14a750c566656c49e",
+   "sha_after": "e719dba35178b49a2d98b83981837ab02ba532d4204bd89e840c6c3afb9820f5",
+   "start": 0.003041604501133206,
+   "mse": 0.00308619640966309,
+   "history": [
+    1.228431211653934,
+    1.1792291775001533,
+    1.1724848715392384
+   ],
+   "changed": 83,
+   "size": 885335
+  },
+  {
+   "layer": 12,
+   "bits": 3,
+   "method": "givens",
+   "sha_before": "c8b38339b832e1f6d744c8c2cd943b16af10f2a09cfcf31fa49b16084715f877",
+   "sha_after": "e6ff1ca4fc066439c8cf2f2801689368e94e400d698c259342df732533c0e9f2",
+   "start": 0.015819245049316595,
+   "mse": 0.01604273825428613,
+   "history": [
+    9.187445478526909,
+    8.81797660200742,
+    8.766723561981184
+   ],
+   "changed": 110,
+   "size": 774743
+  },
+  {
+   "layer": 12,
+   "bits": 4,
+   "method": "givens",
+   "sha_before": "1fc2e6c08fcbc808daabc32f3555c1569323fbb251e125e55c6725da9bd1a474",
+   "sha_after": "c0a1d1e5a6930ccba59e2cd4ef484c25d8d7636e1b8a21de15f7f6f5c883cab3",
+   "start": 0.0028765665196418674,
+   "mse": 0.002886589093418428,
+   "history": [
+    1.6790366175108005,
+    1.614136241138084,
+    1.6064843332447365
+   ],
+   "changed": 95,
+   "size": 885335
+  },
+  {
+   "layer": 12,
+   "bits": 3,
+   "method": "plane",
+   "sha_before": "9ba9dbb27095894694a7e456f77ac2da4403adfa5bbe9d6b4aefb1902ee2cbbf",
+   "sha_after": "91d01e5f163715783c4f1fee5c5fe9125ddb031620e572f5fdf8d32376f85cfd",
+   "start": 0.015740547304699773,
+   "mse": 0.015860229700048894,
+   "history": [
+    9.153316705634671,
+    8.804247868072586,
+    8.74870378353377
+   ],
+   "changed": 92,
+   "size": 774743
+  },
+  {
+   "layer": 12,
+   "bits": 4,
+   "method": "plane",
+   "sha_before": "71f1d50a44489142b76d55df5bc9eb59a64b6c68db8e5fe115869164645caf7e",
+   "sha_after": "83811043bfe60bf06e43b8dcda702dd710c1335f5f9e1cc12de302700be7a3fd",
+   "start": 0.0029097404585828363,
+   "mse": 0.002894668991954449,
+   "history": [
+    1.6767756940641723,
+    1.6047895309723652,
+    1.5982158255146959
+   ],
+   "changed": 97,
+   "size": 885335
+  },
+  {
+   "layer": 18,
+   "bits": 3,
+   "method": "givens",
+   "sha_before": "b85e56cae10c49406c20a93004a60e0b961e601c79516cdf7c7eee1bfe1747db",
+   "sha_after": "32f41171672d36c90a384d9e19b88baead7ac727ff92f4c0e87e9b1b89dafb36",
+   "start": 0.015638470838584512,
+   "mse": 0.015630466828747542,
+   "history": [
+    9.714472286435813,
+    9.28440947467921,
+    9.233287144440343
+   ],
+   "changed": 97,
+   "size": 774743
+  },
+  {
+   "layer": 18,
+   "bits": 4,
+   "method": "givens",
+   "sha_before": "df3372a21b81e5397bc690debcbf27c3eccc2c07e700051b73a9e749b4ed0e01",
+   "sha_after": "066deaef139509b59ca70de00bc43df5067841e4b498787c2b4c74553374edd4",
+   "start": 0.002902751596380569,
+   "mse": 0.002867637073453208,
+   "history": [
+    1.7943512483879596,
+    1.7053767843171754,
+    1.695886726233726
+   ],
+   "changed": 98,
+   "size": 885335
+  },
+  {
+   "layer": 18,
+   "bits": 3,
+   "method": "plane",
+   "sha_before": "dd2eb5d5bc45954616d4ab637b8c1ba2c2520d32cf1935ea343ab563107643a0",
+   "sha_after": "e37d3ac124420698d31361fab1f4465f9c21301ae327e3f6ec47a867b836c8c8",
+   "start": 0.015737343513988675,
+   "mse": 0.015707774453495898,
+   "history": [
+    9.72978160088385,
+    9.291342211308532,
+    9.239673739816975
+   ],
+   "changed": 94,
+   "size": 774743
+  },
+  {
+   "layer": 18,
+   "bits": 4,
+   "method": "plane",
+   "sha_before": "a5ffce37ebf90a62ddc57ba6949c07f9dcefde9e8d0b0915df17ff402862a0aa",
+   "sha_after": "cdb14355ce2f8a3e27aac9e29961f711636c0d5867a5f99b6c04f1339148b864",
+   "start": 0.0028874522642031524,
+   "mse": 0.0028560304059818005,
+   "history": [
+    1.8009901585665546,
+    1.6966872350489983,
+    1.6875665871130319
+   ],
+   "changed": 93,
+   "size": 885335
+  },
+  {
+   "layer": 24,
+   "bits": 3,
+   "method": "givens",
+   "sha_before": "5edaf26d1daa9c029cb3b4d3d06b50c8091dcda3ade4a62ae8441239205ce333",
+   "sha_after": "b454aaaf46beb681550ee77abc2e16245be31b7041ec50931c124ba2688651c4",
+   "start": 0.013320929749675704,
+   "mse": 0.013455093755227748,
+   "history": [
+    19.16951263083012,
+    18.004379923960258,
+    17.889070244074688
+   ],
+   "changed": 92,
+   "size": 774743
+  },
+  {
+   "layer": 24,
+   "bits": 4,
+   "method": "givens",
+   "sha_before": "c101004031e75c4013424bd0acc46c6dfaac576226c048a96bad1c82f3547a57",
+   "sha_after": "9d0db908e846298c6374bd20a00364e67a341f161135f566c5afbcaeb9230807",
+   "start": 0.0024842343375691646,
+   "mse": 0.002482835650670884,
+   "history": [
+    3.4955447846519623,
+    3.313055137258991,
+    3.2933557274697285
+   ],
+   "changed": 88,
+   "size": 885335
+  },
+  {
+   "layer": 24,
+   "bits": 3,
+   "method": "plane",
+   "sha_before": "1e61b3c47d04348aa3eb033072e45cc5bd134f69aefdb2620fb2ecff68277fb8",
+   "sha_after": "7ab953120e509e255147ec04239b1f22956defdaa0b6b4c06a384112aec9cb6d",
+   "start": 0.013462844402600599,
+   "mse": 0.013547128745422266,
+   "history": [
+    19.173673500474578,
+    18.044236606656423,
+    17.928514864071587
+   ],
+   "changed": 88,
+   "size": 774743
+  },
+  {
+   "layer": 24,
+   "bits": 4,
+   "method": "plane",
+   "sha_before": "f1256f3f007f98b74077c2d67bc4e6948eab2137f3364b2f40b4f54a607b616e",
+   "sha_after": "7a0d294aeb7ae14ac7237509c37d544a5337ba04ecdccf80f64ed6dfbee03ea9",
+   "start": 0.002446852841261344,
+   "mse": 0.002473757625640024,
+   "history": [
+    3.471141929502452,
+    3.2918190221526773,
+    3.26994437678794
+   ],
+   "changed": 102,
+   "size": 885335
+  },
+  {
+   "layer": 28,
+   "bits": 3,
+   "method": "givens",
+   "sha_before": "a4712295ef905e2e1ecc1cb195fd9618805d178aa01c0a73dda6963a3c81bb52",
+   "sha_after": "b37adca36e2dd392b684e5288a24cd509b1c4e33a7b96f21680ed148a24641fb",
+   "start": 0.013825362911023271,
+   "mse": 0.013870462730503401,
+   "history": [
+    36.120369296418744,
+    33.35767136328138,
+    33.156476901271176
+   ],
+   "changed": 92,
+   "size": 774743
+  },
+  {
+   "layer": 28,
+   "bits": 4,
+   "method": "givens",
+   "sha_before": "51ff9c6b64083df2bbff576e1aed746acb358e39992b1b51740079888ec6d387",
+   "sha_after": "5376477af3d185fa19ff753f4cbbed364d4c9fd0de52a08b5ab14e0216160b9e",
+   "start": 0.0025922155075889094,
+   "mse": 0.0026077729789669656,
+   "history": [
+    6.740224316879009,
+    6.199775709244584,
+    6.171727863616611
+   ],
+   "changed": 106,
+   "size": 885335
+  },
+  {
+   "layer": 28,
+   "bits": 3,
+   "method": "plane",
+   "sha_before": "f590fad6ae22b646d9226bcb2475db1a6e24fbc7d91911d3fb5d4b10cf837c96",
+   "sha_after": "5d9528626f7f84c7a4bc0614d5f3cad91e478f8dc26efd6a862bb25ed69ce991",
+   "start": 0.013581328056966605,
+   "mse": 0.013973026967300267,
+   "history": [
+    35.94661244233872,
+    32.92083804966217,
+    32.511553508372664
+   ],
+   "changed": 99,
+   "size": 774743
+  },
+  {
+   "layer": 28,
+   "bits": 4,
+   "method": "plane",
+   "sha_before": "f4267356d33050bd076bf464dd27109d027b68a5f3f8a58275175d40ae890445",
+   "sha_after": "1dd3e8f800aea35507d6e9db9bfb50c4a905701ecc79f9a25477016c6afa6994",
+   "start": 0.0025768100260004246,
+   "mse": 0.0026461703722425087,
+   "history": [
+    6.786556936807467,
+    6.071900864650346,
+    6.021343948212023
+   ],
+   "changed": 112,
+   "size": 885335
+  }
+ ]
+}

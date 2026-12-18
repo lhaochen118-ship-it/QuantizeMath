@@ -1,6 +1,12 @@
 # QuantizeMath · Minimax rotation and finite-grid feedback
 
-Latest · Direction 1 · [Bounded-condition minimax proofs](docs/BOUNDED_THEORY.md) · [V5 results and execution spec](docs/BOUNDED_RESULTS.md) · [Audited numbers](experiments/results/bounded/summary.txt). Run `python experiments/bounded_audit.py` from the repository root with NumPy.
+[Sổ tay 10 hướng và các biến thể](ideas/README.md) · [Bàn giao bài 1](ideas/01-minimax-rotation/README.md) · [Protocol for new ideas](AGENTS.md)
+
+Latest · Direction 1 · [Paper draft](docs/ROTATION_PAPER.md) · [Main theorem on rotation bits](docs/PIVOT_THEOREM.md) · [Angular calibration](docs/ANGULAR_THEORY.md) · [Results](docs/ANGULAR_RESULTS.md) · [Reproduction](docs/ANGULAR_REPRO.md)
+
+For a fixed partition of d dimensions into k blocks, we derive a rotation-codebook excess term of order 2 raised to the power −2B/(d−k) at a fixed nontrivial condition cap. The finite-grid GPTQ experiments test the effect of calibration magnitudes separately. See [audited measurements](experiments/results/angular/summary.md). Run `python experiments/angular_audit.py` with NumPy. The draft and proofs await outside review.
+
+V5 · [Bounded-condition minimax proofs](docs/BOUNDED_THEORY.md) · [V5 results and execution spec](docs/BOUNDED_RESULTS.md) · [Audited numbers](experiments/results/bounded/summary.txt). Run `python experiments/bounded_audit.py` from the repository root with NumPy.
 
 [V4 generalization and equal-byte tests](docs/BUDGET_RESULTS.md) · [paired results](experiments/results/budget/summary.txt).
 

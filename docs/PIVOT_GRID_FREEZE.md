@@ -1,0 +1,6 @@
+# V7.3 · Đóng gói rotation và trọng số hữu hạn
+
+Bổ sung sau V7.2 và V6.2, kiểm cơ chế khác PPL. Mệnh đề cần kiểm là trong một lớp rule có feedback bị chặn và bước cố định trước khi chọn action, dither trừ đồng bộ giữ đúng loss ngay cả khi chỉ dùng mã hữu hạn. Đổi lại có thể phải dùng bước quá thô. Không áp đặt tính chất này cho làm tròn tất định.
+
+- SmolLM2-135M, sáu ma trận up ở lớp 0,5,11,17,23,29. Calibration cached V6.1. Test mới Tiny Shakespeare offset 65536 dài 1024 token, 8 chuỗi. Mỗi ma trận chia thành nhóm 4 tọa độ. Block-diagonal feedback. Q theo từng nhóm từ Gram, chiếu nón K≤4. So 32 bit chỉ mục pivot và 32 bit Givens tinh chỉnh như V7.2. Giữ cùng một rotation trên mọi hàng của mỗi nhóm. Cùng byte thực sau pack và decode. Không so độ nén với G32 vì scale dày hơn nhiều.
+- W3, W4. Cùng 3 chế độ. Dither trừ với bước FP16 làm tròn lên theo chặn, seed công khai uint64. Đối chứng tất định cùng bước. Thêm tất định absmax sau quay, scale FP16 thông thường. Chấm MSE teacher tương đối toàn ma trận. Với dither, kiểm không bão hòa và đối chiếu trace dự đoán với tổng loss mẫu, SE từ các hàng độc lập có mean riêng đã biết. Dung sai 5 SE, báo mọi lệch. Với Givens và pivot dùng chung seed. Dự đoán bước bảo đảm no-clip làm MSE cao hơn absmax trên phần lớn cấu hình. Không kỳ vọng thắng nhất quán do kết quả n hữu hạn ở V7.2. Không thay thế endpoint W3 G32.

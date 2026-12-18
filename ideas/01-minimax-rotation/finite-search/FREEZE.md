@@ -1,0 +1,6 @@
+# V8.1 · Chốt trước khi chạy
+
+Đã thấy V8 giảm lỗi sau khi chọn trong 7 ứng viên, trong khi Givens cũ tối ưu trace. Kiểm công bằng số ứng viên **chấm trên lưới hữu hạn**, không gọi là ngang thời gian. Dùng 6 lớp SmolLM2-135M up chưa chấm V8 (1,6,12,18,24,28). Calibration và grid group-4 absmax giống V8, mới dùng WikiText-2 test, offset token 73728, 1024 token, 8 chuỗi. W3 và W4, decoder độc lập, metadata 32 bit/nhóm.
+
+- Plane dùng danh sách V8 gồm chỉ mục chính, identity và 5 biến thể mặt phẳng. Givens dùng GMD từ 6 thứ tự trục khác nhau, đưa về cơ sở ban đầu trước khi mã hóa cả 6 góc, thêm chỉ mục gần identity. Công thức Givens như V7.2. Đối chứng thứ ba dùng identity và 6 rotation trực giao Haar từ chỉ mục seed 32 bit. Mọi trường hợp cùng 7 ứng viên, ghi số chỉ mục khác nhau. Cùng tối ưu chi phí lỗi tuyến tính từng nhóm theo Gram calibration, không refit scale. Kiểm từng cặp qua bộ đệm đã giải mã.
+- Endpoint chính là plane so với mỗi đối chứng, đạt nếu ≥ 8/12 cặp và trung vị giảm MSE ≥ 0.5% trước cả hai. Dự đoán lợi ích V8 giảm khi ngân sách tìm kiếm đồng nhất, đối chứng ngẫu nhiên có thể thắng. Giữ nguyên kết quả và số ứng viên dù xảy ra trùng lặp. Không phát biểu PPL hoặc vượt GPTQ group32.

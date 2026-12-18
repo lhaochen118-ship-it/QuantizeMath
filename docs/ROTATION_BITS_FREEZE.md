@@ -1,0 +1,5 @@
+# V7 · Dự đoán trước kiểm chứng ngân sách phép quay
+
+Giữ độc lập với V6.x. Loss dither cố định, feedback liên tục không tính vào metadata, chỉ lưu định danh rotation. Tổng số B bit một lớp có p cặp. Dự đoán minimax excess khi n≥3 trên phổ theo cặp, không tương quan chéo, cùng determinant bằng 1, bậc min(delta², 1/n) + rho 2^(-2B/p) với rho=sqrt(K)+1/sqrt(K)-2. Đối thủ được chọn sau khi biết codebook, trước khi thấy dữ liệu.
+
+Kiểm ba phần. (i) So công thức cosh với tối ưu feedback trực tiếp ở nhiều góc, kiểm cận điểm dưới trên lưới dày với K từ 1.01 đến 1e8. Sai số tương đối tối đa 1e-7 hoặc tuyệt đối 1e-9. (ii) Duyệt trục ở cùng khoảng cách với codebook đều 2^b, b=0..10, dự đoán log2 excess trên b có slope trong [-2.3,-1.7] trên 5 mức cuối khi K=4,16,256. Không dùng mô phỏng để thay chứng minh cho mọi codebook. (iii) Kiểm ghép p=3, ngân sách B không chia hết và estimator Cauchy ở n=3, 27, 243, 2187. Giữ phân vị bên cạnh trung bình vì đuôi n=3. So riêng loss biết shape và khi phải ước lượng. Kiểm clipping, determinant, số bit địa chỉ, tỷ lệ lỗi thực trên cận tích. Không chuyển hệ số này sang weight bits hay PPL.

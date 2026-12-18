@@ -1,6 +1,6 @@
 # Quy tắc làm việc (do người dùng đặt; phiên sau phải tuân theo)
 
-Cập nhật lần cuối: 16/12/2026.
+Cập nhật lần cuối: 18/12/2026.
 
 ## Giao tiếp
 1. **Hạn chế in nội dung ra màn hình.** Không in log dài, không dán bảng thô, không thuật lại từng bước.
@@ -46,3 +46,8 @@ Cập nhật lần cuối: 16/12/2026.
 22. Chỉ đánh FAIL một hướng khi kết quả thực sự rất tiêu cực và đã kiểm tra kỹ mã, chiều ma trận, đơn vị, dữ liệu, baseline, ít nhất một thiết lập thay thế. Kết quả hơi âm, chưa chắc chắn hay nhạy với thiết lập được ghi PARTIAL hoặc NOT YET. Lỗi kỹ thuật phải sửa trước khi đánh giá hướng khoa học. Giữ nguyên kết quả và tiêu chí gốc, báo biến thể theo nhãn riêng.
 23. Chủ động thử biến thể có lý do cho hướng yếu. Mỗi lượt ghi dự đoán trước và nêu điều gì sẽ thay đổi quyết định nghiên cứu. Không lựa điểm tốt nhất hậu nghiệm rồi thay endpoint gốc.
 24. Tại mỗi bước chọn cách nhanh nhất không giảm độ chính xác. Dùng bộ nhớ đệm có fingerprint, dùng chung activation, chia việc độc lập giữa các CPU hoặc GPU, kiểm soát số luồng BLAS. Chỉ dùng Kaggle khi giảm thời gian thực sau khi tính cả xếp hàng và tải dữ liệu. Tuân thủ hạn mức và điều kiện nền tảng, không hạ precision của phép kiểm chuẩn để đổi lấy tốc độ.
+
+## Cập nhật 18/12/2026 · lưu ý tưởng để đổi phiên
+
+25. Mỗi ý tưởng phát triển có một thư mục riêng dưới [ideas](../ideas/README.md), kể cả biến thể độc lập trong cùng hướng. Tạo ngay khi mở ý tưởng, dùng [mẫu](../ideas/TEMPLATE.md), nối vào mục lục và hồ sơ cha. Viết tiếng Việt rõ ràng, đủ trực giác, công thức, lập luận, đối chứng, mã, bằng chứng thuận và nghịch, điều kiện quyết định và lời nhắn để chat khác tiếp quản. Ghi rõ mốc nguồn nếu ở nhánh khác.
+26. Trước khi chạy lưu kế hoạch và dự đoán vào FREEZE.md của ý tưởng mới. Giữ các kế hoạch lịch sử tại đường dẫn gốc. Cập nhật hồ sơ khi có kết quả. Kiểm bằng `python experiments/ideas_check.py` trước khi push. Bàn giao trên GitHub, không nén ZIP.

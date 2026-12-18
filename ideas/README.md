@@ -1,0 +1,38 @@
+# Sổ tay nghiên cứu QuantizeMath
+
+Nhánh [research/minimax-rotation-feedback](https://github.com/lhaochen118-ship-it/QuantizeMath/tree/research/minimax-rotation-feedback) · cập nhật 18/12/2026. Mở đúng thư mục rồi sao chép đoạn **Bàn giao** ở cuối vào cuộc trò chuyện mới. Mỗi hồ sơ có trực giác, ký hiệu, giả thiết, chứng cứ trái chiều, cách triển khai và tiêu chí quyết định. Các liên kết dẫn về mã và số liệu gốc để tránh hai bản cùng một kết quả. V3 và V3.2 được tách riêng.
+
+## Chọn bài và câu hỏi
+
+| Hồ sơ | Vị trí | Câu hỏi quyết định |
+|---|---|---|
+| [01 · Minimax Rotation](01-minimax-rotation/README.md) | Bài 1, ưu tiên đầu | Sau tối ưu hồi tiếp, cần bao nhiêu bit để mô tả phép quay học từ n mẫu? |
+| [02 · GPTQ Calibration](02-gptq-calibration/README.md) | Bài 1, đi cùng 01 | Khi nào bỏ độ lớn của activation có ích hơn tăng damping? |
+| [03 · V4.1 Sign-bit Cayley](03-sign-bit-cayley/README.md) | Bài 2, ưu tiên đầu | Một bit định hướng có đủ để cải thiện trọng số sau giải mã? |
+| [04 · V4 Equal-Memory](04-equal-memory/README.md) | Bài 2, thực nghiệm | Nếu cấp cùng tổng số byte cho baseline thì lợi thế còn bao nhiêu? |
+| [05 · V3](05-v3/README.md) | Bài 2, thuật toán | Phần nào của thay đổi cơ sở làm giảm lỗi hữu hạn? |
+| [06 · V3.2](06-v3-2/README.md) | Bài 2, ablation | Thành phần nào cần giữ khi thay điều kiện chọn phép quay? |
+| [07 · CASS-Q](07-cass-q/README.md) | Bài 3 độc lập | Sai số bộ nhớ trạng thái Mamba2 cho phép dự báo sai số đầu ra đến đâu? |
+| [08 · Rotation Limits](08-rotation-limits/README.md) | Bổ trợ bài 1 hoặc bài riêng | Có giới hạn nào vẫn đúng sau khi cho phép quay? |
+| [09 · Stein-GPTQ](09-stein-gptq/README.md) | Hệ quả hoặc phụ lục | Chặn rủi ro thống kê chuyển được đến bước nào của GPTQ? |
+| [10 · CV Damping](10-cv-damping/README.md) | Đối chứng và kết quả âm | Khi nào chọn damping trên validation kém một mức cố định? |
+
+## Các ý tưởng phát triển từ bài 1
+
+| Thư mục | Quyết định dẫn đến bước tiếp theo |
+|---|---|
+| [Ước lượng theo hướng](02-gptq-calibration/angular/README.md) | Tách ảnh hưởng của bán kính và của ridge, đo theo từng checkpoint |
+| [Ngân sách chỉ mục](01-minimax-rotation/index-budget/README.md) | Chứng minh số mũ, kiểm chi phí địa chỉ ở ngân sách hữu hạn |
+| [Chống tràn lưới](01-minimax-rotation/finite-guard/README.md) | Kiểm bước lượng tử thực sự cần thiết khi dùng dither |
+| [V8 · Mã mặt phẳng](01-minimax-rotation/plane-code/README.md) | Thay lưới cầu bằng các mặt phẳng tọa độ khi phổ cho phép |
+| [V8.1 · Tìm kiếm hữu hạn](01-minimax-rotation/finite-search/README.md) | Cân bằng số lần lượng tử hóa |
+| [V8.2 · Tương quan giữa nhóm](01-minimax-rotation/joint-search/README.md) | Cân bằng số ID, kiểm nguy cơ khớp quá sát calibration |
+| [V8.3 · Độ đa dạng hình học](01-minimax-rotation/frame-diversity/README.md) | Chuyển sang Qwen, phân biệt số ID với độ khác nhau giữa cơ sở |
+
+Đọc [bản thảo](../docs/ROTATION_PAPER.md), [phản biện AI](01-minimax-rotation/AI_REVIEW.md), [báo cáo](../docs/ANGULAR_RESULTS.md) và [đặc tả thực thi](../docs/ANGULAR_REPRO.md) nếu làm bài 1. Với hồ sơ dẫn sang nhánh khác, dùng commit đã ghim để đọc mã và số liệu. Không tự gộp các nhánh hoặc thay cơ sở so sánh.
+
+## Lệnh mở đầu dùng chung cho chat mới
+
+> Đọc repo https://github.com/lhaochen118-ship-it/QuantizeMath trên nhánh research/minimax-rotation-feedback. Đọc AGENTS.md, docs/RULES.md, ideas/README.md rồi hồ sơ tôi chọn và các liên kết nguồn. Bắt đầu từ câu hỏi mở trong mục Bàn giao. Kiểm toán số cũ, chỉ chạy cell mới sau khi chốt dự đoán, giữ kết quả yếu và đối chứng cùng ngân sách. Trước khi phát triển một ý tưởng mới, tạo thư mục riêng theo ideas/TEMPLATE.md và thêm vào mục lục. Viết bằng tiếng Việt, push lên GitHub, không nén file.
+
+Kiểm cấu trúc và liên kết nội bộ bằng `python experiments/ideas_check.py` từ thư mục gốc. Xem [mẫu](TEMPLATE.md) và [quy tắc](../docs/RULES.md).
