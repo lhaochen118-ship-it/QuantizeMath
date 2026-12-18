@@ -36,6 +36,11 @@ Nhánh [research/minimax-rotation-feedback](https://github.com/lhaochen118-ship-
 | [V10.1 · Hai hàng](01-minimax-rotation/pair-circle/README.md) | Giá minimax chính xác trong hai chiều |
 | [V11 · Ngân sách theo tile](01-minimax-rotation/tile-budget/README.md) | Hàng đợi, chưa chạy. Tối ưu cách chia sẻ ID theo số byte |
 | [V12 · Chuyển mô hình](01-minimax-rotation/scale-transfer/README.md) | Qwen2.5-1.5B ở sáu lớp |
+| [V13 Qwen 1.5B](01-minimax-rotation/full-scale/README.md) | PPL toàn mô hình và tốc độ sinh |
+| [V13 GPU](01-minimax-rotation/gpu-gemv/README.md) | GEMV nén trên T4 |
+| [V13 Cặp có trọng số](01-minimax-rotation/weighted-pair/README.md) | Pha tối ưu và tra cứu tiền lệ |
+| [V13 Toàn hộp](01-minimax-rotation/full-box/README.md) | Tốc độ minimax khi mở rộng tập tia |
+| [V13 Danh sách pha](01-minimax-rotation/phase-list/README.md) | Dựng tất định và chứng chỉ |
 | [V12 CPU · GEMV](01-minimax-rotation/packed-gemv/README.md) | Đo trực tiếp trên mã 117 bit |
 
 Đọc [bản thảo](../docs/ROTATION_PAPER.md), [phản biện AI](01-minimax-rotation/AI_REVIEW.md), [báo cáo](../docs/ANGULAR_RESULTS.md) và [đặc tả thực thi](../docs/ANGULAR_REPRO.md) nếu làm bài 1. Với hồ sơ dẫn sang nhánh khác, dùng commit đã ghim để đọc mã và số liệu. Không tự gộp các nhánh hoặc thay cơ sở so sánh.

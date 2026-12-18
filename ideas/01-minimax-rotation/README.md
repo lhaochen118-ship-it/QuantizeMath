@@ -68,6 +68,11 @@ Bỏ hạng thứ hai khi $s=0$. Khi $K>1$ cố định, cân bằng hai hạng 
 | [V10.1 · Hai hàng](pair-circle/README.md) | Giá minimax chính xác trong hai chiều |
 | [V11 · Ngân sách theo tile](tile-budget/README.md) | Hàng đợi, chưa chạy. Tối ưu cách chia sẻ ID theo số byte |
 | [V12 · Chuyển mô hình](scale-transfer/README.md) | Qwen2.5-1.5B ở sáu lớp |
+| [V13 Qwen 1.5B](full-scale/README.md) | PPL toàn mô hình và tốc độ sinh |
+| [V13 GPU](gpu-gemv/README.md) | GEMV nén trên T4 |
+| [V13 Cặp có trọng số](weighted-pair/README.md) | Pha tối ưu và tra cứu tiền lệ |
+| [V13 Toàn hộp](full-box/README.md) | Tốc độ minimax khi mở rộng tập tia |
+| [V13 Danh sách pha](phase-list/README.md) | Dựng tất định và chứng chỉ |
 | [V12 CPU · GEMV](packed-gemv/README.md) | Đo trực tiếp trên mã 117 bit |
 | [GPTQ Calibration](../02-gptq-calibration/README.md) | Tách riêng lợi ích từ chuẩn hóa hướng và regularization |
 

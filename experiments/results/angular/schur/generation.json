@@ -1,0 +1,223 @@
+{
+ "rows": [
+  {
+   "mode": "R",
+   "source": 0,
+   "prompt": [
+    1435,
+    323,
+    67881,
+    1435,
+    304,
+    198,
+    1782,
+    1182
+   ],
+   "tokens": [
+    13,
+    1260,
+    572,
+    264,
+    2409,
+    883,
+    11,
+    323,
+    566,
+    572,
+    264,
+    1661,
+    24860
+   ],
+   "decode_seconds": 3.363272328000221,
+   "tokens_per_second": 3.567953715819117,
+   "prefill_seconds": 2.264581813999939,
+   "relative_logits_error": 1.200672287510341e-06,
+   "bytes": 598802064
+  },
+  {
+   "mode": "R",
+   "source": 4,
+   "prompt": [
+    11,
+    323,
+    11105,
+    1181,
+    6083,
+    64295,
+    311,
+    752
+   ],
+   "tokens": [
+    13,
+    358,
+    572,
+    773,
+    1753,
+    14453,
+    518,
+    419,
+    11,
+    429,
+    358,
+    1410,
+    537
+   ],
+   "decode_seconds": 3.3621509589997913,
+   "tokens_per_second": 3.5691437256493352,
+   "prefill_seconds": 2.230500181000025,
+   "relative_logits_error": 1.200672287510341e-06,
+   "bytes": 598802064
+  },
+  {
+   "mode": "R",
+   "source": 8,
+   "prompt": [
+    58134,
+    315,
+    7988,
+    3842,
+    11959,
+    76,
+    757,
+    59896
+   ],
+   "tokens": [
+    11,
+    323,
+    279,
+    29658,
+    3881,
+    13042,
+    315,
+    264,
+    3738,
+    3579,
+    13,
+    576,
+    11959
+   ],
+   "decode_seconds": 3.395514042999821,
+   "tokens_per_second": 3.5340746196409216,
+   "prefill_seconds": 2.28510467399974,
+   "relative_logits_error": 1.200672287510341e-06,
+   "bytes": 598802064
+  },
+  {
+   "mode": "J",
+   "source": 0,
+   "prompt": [
+    1435,
+    323,
+    67881,
+    1435,
+    304,
+    198,
+    1782,
+    1182
+   ],
+   "tokens": [
+    315,
+    279,
+    1968,
+    13,
+    1260,
+    572,
+    264,
+    1661,
+    24860,
+    11,
+    714,
+    566,
+    572
+   ],
+   "decode_seconds": 3.350687194999864,
+   "tokens_per_second": 3.581354898752489,
+   "prefill_seconds": 2.2378401849996408,
+   "relative_logits_error": 7.768783713703594e-07,
+   "bytes": 598802064
+  },
+  {
+   "mode": "J",
+   "source": 4,
+   "prompt": [
+    11,
+    323,
+    11105,
+    1181,
+    6083,
+    64295,
+    311,
+    752
+   ],
+   "tokens": [
+    13,
+    358,
+    572,
+    1221,
+    304,
+    279,
+    14132,
+    315,
+    2087,
+    311,
+    279,
+    33496,
+    11
+   ],
+   "decode_seconds": 3.3214003380003305,
+   "tokens_per_second": 3.612933937143113,
+   "prefill_seconds": 2.2537009490001765,
+   "relative_logits_error": 7.768783713703594e-07,
+   "bytes": 598802064
+  },
+  {
+   "mode": "J",
+   "source": 8,
+   "prompt": [
+    58134,
+    315,
+    7988,
+    3842,
+    11959,
+    76,
+    757,
+    59896
+   ],
+   "tokens": [
+    11,
+    2670,
+    279,
+    47980,
+    315,
+    279,
+    3283,
+    315,
+    4929,
+    647,
+    16576,
+    11,
+    879
+   ],
+   "decode_seconds": 3.3249755960000584,
+   "tokens_per_second": 3.609049045182763,
+   "prefill_seconds": 2.209280390999993,
+   "relative_logits_error": 7.768783713703594e-07,
+   "bytes": 598802064
+  }
+ ],
+ "argv": [
+  "experiments/generate_qwen.py",
+  "..",
+  "../fullcache",
+  "../vb.so"
+ ],
+ "cpu": 0,
+ "library": "1a2c648b941214538599441cfce560fb210b23271a40aa53384d30d84360657b",
+ "numpy": "2.3.5",
+ "sources": {
+  "/workspace/scratch/326d91548a31/repo/experiments/generate_qwen.py": "16599dcda657a46371415e597eb79d0f8b851d825d555da809147f47b7790bc4",
+  "qcalib/vbmi.cpp": "9aebd68a261a28664f7043bd70c801591b4ff9b39854e59d116854a9cf25d238",
+  "qcalib/packed_gemv.cpp": "aaacf9ead35f28030db40db9bc5184949e3fee1a849e75cacd85e88688200b5b",
+  "experiments/full_scale.py": "55ccd4bb9dad98493fb1a53cb6eb37d8b7060043a95fe67d4d6ea78e44b19067"
+ }
+}

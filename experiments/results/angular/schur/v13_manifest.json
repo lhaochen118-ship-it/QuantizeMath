@@ -1,0 +1,97 @@
+{
+ "date": "2026-12-18",
+ "cpu": "Intel Xeon Platinum 8573C",
+ "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+ "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+ "versions": {
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "pyarrow": "19.0.1",
+  "tokenizers": "0.21.4"
+ },
+ "env": {
+  "OPENBLAS_NUM_THREADS": 1,
+  "OMP_NUM_THREADS": 1,
+  "PYTHONPATH": ".:../deps:experiments"
+ },
+ "commands": [
+  "python experiments/full_scale.py .. ../fullcache ../sb.so",
+  "python experiments/generate_qwen.py .. ../fullcache ../vb.so",
+  "python experiments/phase_list.py"
+ ],
+ "local_seed": null,
+ "inputs": {
+  "new/11.txt": "01b38ea4c710a84bc18d0bd41271a5a1a92b94e97b2812f4dece97d4a694725e",
+  "new/84.txt": "2b97b7f8aad508649481d8dd4f6b54f9b965ddb3ba634e9151c815f537b49e42",
+  "new/1342.txt": "3f6bb9d6f78e0293b56acd4714dd68cb7d6d1d293402031ce9d5a216bcaf9d75",
+  "wt2_test.parquet": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+  "big/tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "sb.so": "11082abc44c39c49eacfc852fbbabf4bf6d8e5c2182fd124e2cca2922eb63171",
+  "vb.so": "1a2c648b941214538599441cfce560fb210b23271a40aa53384d30d84360657b"
+ },
+ "checkpoint": "Qwen/Qwen2.5-1.5B@8faed761d45a263340a0528343f099c05c9a4323",
+ "kaggle": [
+  {
+   "entry": "qm13_box.py",
+   "accelerator": "CPU",
+   "submitted_sha256": "5317693dbc60cd3ecb7fe18457956953b143dd5b82b5aa83bd1398a951fc1806",
+   "result": "box.json",
+   "command": "timeout 80 kaggle kernels push -p qm13-box-1337",
+   "seed": null
+  },
+  {
+   "entry": "qm13_cpu.py",
+   "accelerator": "CPU",
+   "submitted_sha256": "69ff97bfb5b1ed4f3ca619024430faafbaba48a576bd3ec4443d36f55c74e2fd",
+   "result": "phase.json",
+   "command": "timeout 80 kaggle kernels push -p qm13-cpu-1337",
+   "seed": null
+  },
+  {
+   "entry": "qm13_gpu.py",
+   "accelerator": "Tesla T4",
+   "submitted_sha256": "c5315113980ac7ec2f81183a08f47a44b75d85b7561cdd460b108e262632c3af",
+   "result": "gpu.json",
+   "command": "timeout 80 kaggle kernels push -p qm13-gpu-1337 --accelerator NvidiaTeslaT4",
+   "seed": 1337
+  },
+  {
+   "entry": "qm13_graph.py",
+   "accelerator": "Tesla T4",
+   "submitted_sha256": "cff9555ae936b1a2b8df120db6849ea760d3dad92c06820f536f2fc3eeb8ca8b",
+   "result": "graph.json",
+   "command": "timeout 80 kaggle kernels push -p qm13-graph-1337 --accelerator NvidiaTeslaT4",
+   "seed": 1337
+  },
+  {
+   "entry": "qm13_word.py",
+   "accelerator": "Tesla T4",
+   "submitted_sha256": "3ef349d4b4408e0d00a843bd02ca2bff1d38f3feae367e2943d053a0f4f905b1",
+   "result": "word.json",
+   "command": "timeout 80 kaggle kernels push -p qm13-word-1337 --accelerator NvidiaTeslaT4",
+   "seed": 1337
+  }
+ ],
+ "sha256": {
+  "experiments/results/angular/schur/full.json": "95603f28ad985beb49d899f0d21a22b10e458a5c3fd3839b130266ae5cd8f667",
+  "experiments/results/angular/schur/generation.json": "639c563acc575f8bfe9bb654fa35292ef17009f18f90b022523344df6fd3075d",
+  "experiments/results/angular/schur/phase.json": "d6c9f74245343ef3e3330777d40161e611ff575b5922070d77c2ac6b913ead27",
+  "experiments/results/angular/schur/box.json": "9db6aab6417f486c1b317f413e4328922b4872f402ac08c2bf22edb9e4fb99de",
+  "experiments/results/angular/schur/gpu.json": "9e14db5fc120def5604852aaf6191cb1706c32753951d5a03068004f13653f1a",
+  "experiments/results/angular/schur/graph.json": "542707084adab8ede2d925f3825c5c62fe72fc9f66d8107866a3e0ad836453cd",
+  "experiments/results/angular/schur/word.json": "0b304a33c64bc05c3be0733685e6227238d1558ee00b2a59fe1d7d61adf18ba2",
+  "experiments/results/angular/schur/list.json": "be0bd0fc9c4b57ad6cba1d0f5a2a5152a22590b0c2406ad382afd4e02cb2f975",
+  "experiments/kaggle/qm13_graph.py": "cff9555ae936b1a2b8df120db6849ea760d3dad92c06820f536f2fc3eeb8ca8b",
+  "experiments/kaggle/qm13_box.py": "5317693dbc60cd3ecb7fe18457956953b143dd5b82b5aa83bd1398a951fc1806",
+  "experiments/kaggle/qm13_cpu.py": "82aebe979be7db0d64962be5d5177c1c2eed1de80d82b6ec150b44b6a1e6dbce",
+  "experiments/kaggle/qm13_word.py": "3ef349d4b4408e0d00a843bd02ca2bff1d38f3feae367e2943d053a0f4f905b1",
+  "experiments/kaggle/qm13_gpu.py": "cab888305582af738576fab74ab1c2207f1afe957554b69530317be111eb9d62",
+  "experiments/full_scale.py": "55ccd4bb9dad98493fb1a53cb6eb37d8b7060043a95fe67d4d6ea78e44b19067",
+  "experiments/generate_qwen.py": "16599dcda657a46371415e597eb79d0f8b851d825d555da809147f47b7790bc4",
+  "experiments/phase_list.py": "83fc13e7381d34f615b3c8f6050ba66d38b3c753e12ea26821cab5114a58d266",
+  "experiments/schur_shared.py": "cc38ba9582ab3b94a76b55b97bdaf267c3d7e92c6becbb6ec089814353f1b4c9",
+  "qcalib/schur_bank.py": "a97bde7a65b9c99b94a7fe29e036550bad7019330abe13d9847cfde0ecbdb6d8",
+  "qcalib/compact.py": "0ffbc5d975a84b95978165d7f083ff93834ad3d153771d449ac6724fe3cede06",
+  "qcalib/angular_grid.py": "74bd327a9d55ea33ae18a545b81a191ad079266a47b4ea9bb7f8716c6fde055d"
+ }
+}

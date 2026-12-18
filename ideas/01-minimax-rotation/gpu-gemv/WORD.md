@@ -1,0 +1,1 @@
+Sau khi Graph chỉ thắng 1/6, đổi cách lập chỉ mục. Mỗi lane lấy 3 byte cho 8 mã W3, tính offset ID một lần và dùng 8 phần tử input liên tiếp. Cùng 117 bit/nhóm, cùng graph, seed, shape và phép kiểm. Không chạy lại dense, so với dense T4 của Graph. Dự đoán nhanh hơn Graph 4/6. Nếu khác GPU thì tách riêng.

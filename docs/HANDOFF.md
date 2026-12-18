@@ -321,6 +321,13 @@ Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ
 
 ## 8. Hướng tiếp theo (xếp theo lợi ích / chi phí)
 
+### 18/12/2026 · Sau V13
+
+- [Toàn mô hình](../ideas/01-minimax-rotation/full-scale/README.md) đã đo NLL và sinh greedy trên CPU. R thắng J trên 12/12 cửa sổ ngắn Qwen2.5-1.5B, nhưng thua FP. Mở rộng bằng văn bản dài tách tài liệu và J lưu ID chung. Không lặp cell cũ.
+- [Kaggle T4](../ideas/01-minimax-rotation/gpu-gemv/README.md) đã đo riêng GEMV, Graph chỉ thắng dense 1/6. Chưa có tốc độ toàn mô hình GPU.
+- [Cặp có trọng số](../ideas/01-minimax-rotation/weighted-pair/README.md), [toàn hộp](../ideas/01-minimax-rotation/full-box/README.md) và [danh sách tất định](../ideas/01-minimax-rotation/phase-list/README.md) đã kiểm số. Ưu tiên tìm tiền lệ về tập hiệu góc và cận dưới kích thước danh sách. Chưa có phản biện chuyên gia bên ngoài.
+- [Kiểm toán](../experiments/full_audit.py) và [metadata](../experiments/results/angular/schur/v13_manifest.json). Hai file qm13_cpu và qm13_gpu đã sắp xếp import sau chạy, hash khi gửi và khi lưu được tách riêng.
+
 ### 18/12/2026 · Sau V12
 
 [Qwen2.5-1.5B](../ideas/01-minimax-rotation/scale-transfer/README.md) đã kiểm ở cấp projection, [GEMV](../ideas/01-minimax-rotation/packed-gemv/README.md) đã đo CPU trên các payload nhỏ, [cặp hai chiều](../ideas/01-minimax-rotation/pair-circle/README.md) đã kiểm trên Kaggle. Ưu tiên tiếp theo là PPL toàn mô hình lớn, throughput và đối chiếu chuyên gia về công thức đóng. Không lặp cell đã có.
