@@ -1,0 +1,1 @@
+Kaggle GPU Tesla T4. Dùng nhóm hàng thật W3 R14 của Qwen, so cùng phiên dense FP16 và Triton đọc bit-plane, thử kernel 2 warp so 4 warp. Có tính quay đầu vào. Kiểm FP32 tương đối <1e-4. Dự đoán 2 warp thắng 4 warp trên ít nhất nửa số ca. Không coi là token/s.

@@ -36,6 +36,14 @@ Nhánh [research/minimax-rotation-feedback](https://github.com/lhaochen118-ship-
 | [V10.1 · Hai hàng](01-minimax-rotation/pair-circle/README.md) | Giá minimax chính xác trong hai chiều |
 | [V11 · Ngân sách theo tile](01-minimax-rotation/tile-budget/README.md) | Hàng đợi, chưa chạy. Tối ưu cách chia sẻ ID theo số byte |
 | [V12 · Chuyển mô hình](01-minimax-rotation/scale-transfer/README.md) | Qwen2.5-1.5B ở sáu lớp |
+| [V15 Đối chứng tài liệu](01-minimax-rotation/paired-docs/README.md) | 32 văn bản, Schur trên Qwen 1.5B |
+| [V15 RTN](01-minimax-rotation/transfer-rtn/README.md) | Đối chứng không hiệu chuẩn trên 0.5B |
+| [V15 CUDA Graph](01-minimax-rotation/decode-graph/README.md) | Tốc độ sinh có KV trên T4 |
+| [V15 GEMV](01-minimax-rotation/real-gemv/README.md) | Projection lớp 14 từ checkpoint công khai |
+| [V15 Nhiều hàng](01-minimax-rotation/many-rows/README.md) | Từ trường hợp xấu nhất sang tích phân trên cầu |
+| [V15 Bảng cố định](01-minimax-rotation/fixed-bank/README.md) | Luật hai tham số K và q |
+| [V15 Ít cơ sở](01-minimax-rotation/few-rotations/README.md) | Kiểm tra lựa chọn riêng từng hàng |
+| [V15 Tinh chỉnh](01-minimax-rotation/finite-bank/README.md) | Cayley sau phép quay chung |
 | [V14 PPL dài](01-minimax-rotation/long-ppl/README.md) | Qwen2.5-1.5B, 1024 token mỗi chuỗi |
 | [V14 Nén ID chung](01-minimax-rotation/shared-pack/README.md) | Đổi hai bit scale lấy ID riêng |
 | [V14 Cửa sổ scale](01-minimax-rotation/scale-window/README.md) | Đối chứng nén offset cho cả hai phía |

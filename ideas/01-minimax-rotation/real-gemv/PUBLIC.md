@@ -1,0 +1,1 @@
+Không đưa cache riêng ra ngoài. Thử nghiệm GPU thay thế tải trực tiếp checkpoint Qwen2.5-1.5B công khai từ Hugging Face trong phiên Kaggle và lượng tử hóa lớp 14 tại đó bằng RTN, chọn cơ sở theo MSE từng nhóm. Input Gaussian seed 1515. Đo trên QKV, output, gate/up và down, giữ nguyên chốt 2 warp so 4 warp. Tách rõ với encoder Schur dùng cho PPL.

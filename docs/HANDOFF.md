@@ -321,6 +321,13 @@ Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ
 
 ## 8. Hướng tiếp theo (xếp theo lợi ích / chi phí)
 
+### 18/12/2026 · Sau V15
+
+- [Schur 1.5B](../ideas/01-minimax-rotation/paired-docs/README.md) thắng 26/32 tài liệu, [RTN 0.5B](../ideas/01-minimax-rotation/transfer-rtn/README.md) thắng J 31/32 cửa sổ. Không cộng hai đơn vị mẫu. Ưu tiên đổi nguồn calibration, so cùng checkpoint với GPTQ chuẩn có clipping tốt và giữ riêng tài liệu xác nhận mới.
+- [GPU](../ideas/01-minimax-rotation/decode-graph/README.md) đã có kết quả sinh thực trên 0.5B T4. Ưu tiên đường W3/W4 tối ưu cùng backend và KV dài. [GEMV](../ideas/01-minimax-rotation/real-gemv/README.md) dùng tải công khai trên Kaggle.
+- [M15](../ideas/01-minimax-rotation/many-rows/README.md) và [B15](../ideas/01-minimax-rotation/fixed-bank/README.md) cần phản biện cận dưới ở d=3, đối chiếu tiền lệ và xử lý r hữu hạn. Không suy từ định lý trên cầu sang W3 affine. Giữ mở d=2,K=2.
+- [Audit](../experiments/audit15.py) · [metadata](../experiments/results/angular/schur/manifest15.json). Giữ log tiêu cực và dương ở cùng thư mục. Chưa đóng hướng nghiên cứu.
+
 ### 18/12/2026 · Sau V14
 
 - [PPL dài](../ideas/01-minimax-rotation/long-ppl/README.md) R14 thắng J 3/3 miền với [ID chung](../ideas/01-minimax-rotation/shared-pack/README.md) và [offset scale](../ideas/01-minimax-rotation/scale-window/README.md). Kiểm thêm tài liệu độc lập vì nửa cuối WikiText-2 đổi dấu.

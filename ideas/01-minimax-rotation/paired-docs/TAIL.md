@@ -1,0 +1,1 @@
+Hậu kiểm sau khi thấy 6/32 ca tăng PPL. Đo chiều cải thiện của R14 trên 127 đích đầu và 128 đích cuối từng tài liệu, giữ ngữ cảnh. Chốt dự đoán trung bình NLL giảm ở cả hai nửa và kiểm bỏ từng tài liệu. Không thay endpoint chính hoặc chọn lại offset.

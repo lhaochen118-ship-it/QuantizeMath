@@ -68,6 +68,14 @@ Bỏ hạng thứ hai khi $s=0$. Khi $K>1$ cố định, cân bằng hai hạng 
 | [V10.1 · Hai hàng](pair-circle/README.md) | Giá minimax chính xác trong hai chiều |
 | [V11 · Ngân sách theo tile](tile-budget/README.md) | Hàng đợi, chưa chạy. Tối ưu cách chia sẻ ID theo số byte |
 | [V12 · Chuyển mô hình](scale-transfer/README.md) | Qwen2.5-1.5B ở sáu lớp |
+| [V15 Đối chứng tài liệu](paired-docs/README.md) | 32 văn bản, Schur trên Qwen 1.5B |
+| [V15 RTN](transfer-rtn/README.md) | Đối chứng không hiệu chuẩn trên 0.5B |
+| [V15 CUDA Graph](decode-graph/README.md) | Tốc độ sinh có KV trên T4 |
+| [V15 GEMV](real-gemv/README.md) | Projection lớp 14 từ checkpoint công khai |
+| [V15 Nhiều hàng](many-rows/README.md) | Từ trường hợp xấu nhất sang tích phân trên cầu |
+| [V15 Bảng cố định](fixed-bank/README.md) | Luật hai tham số K và q |
+| [V15 Ít cơ sở](few-rotations/README.md) | Kiểm tra lựa chọn riêng từng hàng |
+| [V15 Tinh chỉnh](finite-bank/README.md) | Cayley sau phép quay chung |
 | [V14 PPL dài](long-ppl/README.md) | Qwen2.5-1.5B, 1024 token mỗi chuỗi |
 | [V14 Nén ID chung](shared-pack/README.md) | Đổi hai bit scale lấy ID riêng |
 | [V14 Cửa sổ scale](scale-window/README.md) | Đối chứng nén offset cho cả hai phía |

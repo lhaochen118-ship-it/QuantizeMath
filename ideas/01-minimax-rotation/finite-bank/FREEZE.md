@@ -1,0 +1,1 @@
+Nối V14 với V10. Dự đoán danh sách chung O_{d,r}(log q) phép quay là đủ, còn chọn ID riêng từ danh sách thêm K dịch nhỏ giảm bình phương bán kính theo K^(-2/(d-1)). Kiểm Kaggle CPU bằng net tiếp tuyến có và không có dịch, d=3,4,5, q=4,8,16,32, 256 hướng mỗi cấu hình. Đòi không tăng lỗi khi giữ identity và giảm trung vị ≥10% trên ≥9/12 cấu hình.
