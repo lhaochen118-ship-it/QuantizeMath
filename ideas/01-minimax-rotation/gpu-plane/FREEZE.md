@@ -1,0 +1,1 @@
+Kaggle T4. Ba mặt phẳng bit W3 mỗi nhóm, một warp đọc 3 từ uint32, cùng 117 bit và đầu vào seed 1337. So với số dense và Graph V13 đã có. Đo cả quay và đo core, 31 mẫu 50 replay. Dự đoán thắng Graph ≥4/6, sai số tương đối FP32 <1e-4.

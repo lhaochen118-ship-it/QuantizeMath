@@ -36,6 +36,13 @@ Nhánh [research/minimax-rotation-feedback](https://github.com/lhaochen118-ship-
 | [V10.1 · Hai hàng](01-minimax-rotation/pair-circle/README.md) | Giá minimax chính xác trong hai chiều |
 | [V11 · Ngân sách theo tile](01-minimax-rotation/tile-budget/README.md) | Hàng đợi, chưa chạy. Tối ưu cách chia sẻ ID theo số byte |
 | [V12 · Chuyển mô hình](01-minimax-rotation/scale-transfer/README.md) | Qwen2.5-1.5B ở sáu lớp |
+| [V14 PPL dài](01-minimax-rotation/long-ppl/README.md) | Qwen2.5-1.5B, 1024 token mỗi chuỗi |
+| [V14 Nén ID chung](01-minimax-rotation/shared-pack/README.md) | Đổi hai bit scale lấy ID riêng |
+| [V14 Cửa sổ scale](01-minimax-rotation/scale-window/README.md) | Đối chứng nén offset cho cả hai phía |
+| [V14 Bit plane GPU](01-minimax-rotation/gpu-plane/README.md) | Ba mặt phẳng bit trên Tesla T4 |
+| [V14 Tile GPU](01-minimax-rotation/gpu-tile/README.md) | Tích lũy theo tile không padding |
+| [V14 GPU ghép projection](01-minimax-rotation/gpu-fused/README.md) | ID trong hai bit thấp của scale |
+| [V14 Minimax nhiều chiều](01-minimax-rotation/dimension-box/README.md) | Tốc độ tối ưu khi r ≥ d cố định |
 | [V13 Qwen 1.5B](01-minimax-rotation/full-scale/README.md) | PPL toàn mô hình và tốc độ sinh |
 | [V13 GPU](01-minimax-rotation/gpu-gemv/README.md) | GEMV nén trên T4 |
 | [V13 Cặp có trọng số](01-minimax-rotation/weighted-pair/README.md) | Pha tối ưu và tra cứu tiền lệ |

@@ -68,6 +68,13 @@ Bỏ hạng thứ hai khi $s=0$. Khi $K>1$ cố định, cân bằng hai hạng 
 | [V10.1 · Hai hàng](pair-circle/README.md) | Giá minimax chính xác trong hai chiều |
 | [V11 · Ngân sách theo tile](tile-budget/README.md) | Hàng đợi, chưa chạy. Tối ưu cách chia sẻ ID theo số byte |
 | [V12 · Chuyển mô hình](scale-transfer/README.md) | Qwen2.5-1.5B ở sáu lớp |
+| [V14 PPL dài](long-ppl/README.md) | Qwen2.5-1.5B, 1024 token mỗi chuỗi |
+| [V14 Nén ID chung](shared-pack/README.md) | Đổi hai bit scale lấy ID riêng |
+| [V14 Cửa sổ scale](scale-window/README.md) | Đối chứng nén offset cho cả hai phía |
+| [V14 Bit plane GPU](gpu-plane/README.md) | Ba mặt phẳng bit trên Tesla T4 |
+| [V14 Tile GPU](gpu-tile/README.md) | Tích lũy theo tile không padding |
+| [V14 GPU ghép projection](gpu-fused/README.md) | ID trong hai bit thấp của scale |
+| [V14 Minimax nhiều chiều](dimension-box/README.md) | Tốc độ tối ưu khi r ≥ d cố định |
 | [V13 Qwen 1.5B](full-scale/README.md) | PPL toàn mô hình và tốc độ sinh |
 | [V13 GPU](gpu-gemv/README.md) | GEMV nén trên T4 |
 | [V13 Cặp có trọng số](weighted-pair/README.md) | Pha tối ưu và tra cứu tiền lệ |

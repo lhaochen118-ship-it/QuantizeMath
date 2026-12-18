@@ -1,0 +1,1 @@
+Hậu kiểm sau khi thấy nửa sau WikiText-2 tăng PPL. So sánh J và R14 trên các đoạn liên tiếp 128 đích, đoạn đầu 127, giữ nguyên ngữ cảnh 1024. Tính thêm tổng chênh NLL nếu bỏ lần lượt từng đoạn. Dự đoán dấu lợi ích toàn miền không đổi. Không thay tiêu chí gốc, không coi các đoạn là độc lập.

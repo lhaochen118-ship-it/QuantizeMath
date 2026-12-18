@@ -321,6 +321,13 @@ Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ
 
 ## 8. Hướng tiếp theo (xếp theo lợi ích / chi phí)
 
+### 18/12/2026 · Sau V14
+
+- [PPL dài](../ideas/01-minimax-rotation/long-ppl/README.md) R14 thắng J 3/3 miền với [ID chung](../ideas/01-minimax-rotation/shared-pack/README.md) và [offset scale](../ideas/01-minimax-rotation/scale-window/README.md). Kiểm thêm tài liệu độc lập vì nửa cuối WikiText-2 đổi dấu.
+- [Plane](../ideas/01-minimax-rotation/gpu-plane/README.md) cải thiện so Graph nhưng [tile](../ideas/01-minimax-rotation/gpu-tile/README.md) và [ghép projection](../ideas/01-minimax-rotation/gpu-fused/README.md) chưa thắng dense. Ưu tiên profiler trên payload thật.
+- [Minimax nhiều chiều](../ideas/01-minimax-rotation/dimension-box/README.md) cần phản biện cận dưới, tiền lệ và trường hợp r nhỏ hơn d.
+- [Kiểm toán](../experiments/audit14.py) và [metadata](../experiments/results/angular/schur/v14_manifest.json). Giữ nguyên nguồn thực thi để kiểm hash, gồm biến acts không dùng trong long14 và biến vòng lặp t cục bộ trong kernel tile.
+
 ### 18/12/2026 · Sau V13
 
 - [Toàn mô hình](../ideas/01-minimax-rotation/full-scale/README.md) đã đo NLL và sinh greedy trên CPU. R thắng J trên 12/12 cửa sổ ngắn Qwen2.5-1.5B, nhưng thua FP. Mở rộng bằng văn bản dài tách tài liệu và J lưu ID chung. Không lặp cell cũ.

@@ -1,0 +1,1 @@
+V14c. Sau Plane 2/6 so dense, thử tile đúng 256 hoặc 128 cột, không pad đến lũy thừa hai. Mỗi chương trình 4 warp tích lũy qua tile rồi reduce một lần. Dùng lại số Plane và Graph đã có. Cùng kiểm FP32, cùng chốt p50 31×50. Dự đoán cải thiện ≥3/6 so Plane, xem riêng d=4864,8960 do tỷ lệ padding cao.

@@ -1,0 +1,1 @@
+Dự đoán Θ(q^(-2d/(d-1))) với r≥d cố định nhờ định thức và Dirichlet đồng thời. Trên Kaggle CPU d=3,4,5, q=4,8,16,32,64, r=d, 64 bộ mỗi ca, 16 pha Haar. Dự đoán mọi sai số dây cung lớn nhất sau chọn pha ≤10 q^(-d/(d-1)). Kiểm riêng cận dưới bằng bộ cụm trực giao và sai số trị kỳ dị nhỏ nhất.

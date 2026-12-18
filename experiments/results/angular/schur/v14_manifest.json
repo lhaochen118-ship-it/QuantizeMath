@@ -1,0 +1,74 @@
+{
+ "cpu": "Intel Xeon Platinum 8573C",
+ "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+ "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+ "versions": {
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "pyarrow": "19.0.1",
+  "tokenizers": "0.21.4"
+ },
+ "env": {
+  "OPENBLAS_NUM_THREADS": 1,
+  "OMP_NUM_THREADS": 1,
+  "PYTHONPATH": ".:../deps:experiments"
+ },
+ "inputs": {
+  "new/11.txt": "01b38ea4c710a84bc18d0bd41271a5a1a92b94e97b2812f4dece97d4a694725e",
+  "new/84.txt": "2b97b7f8aad508649481d8dd4f6b54f9b965ddb3ba634e9151c815f537b49e42",
+  "new/1342.txt": "3f6bb9d6f78e0293b56acd4714dd68cb7d6d1d293402031ce9d5a216bcaf9d75",
+  "wt2_test.parquet": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+  "big/tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "sb.so": "11082abc44c39c49eacfc852fbbabf4bf6d8e5c2182fd124e2cca2922eb63171",
+  "vb.so": "1a2c648b941214538599441cfce560fb210b23271a40aa53384d30d84360657b"
+ },
+ "checkpoint": "Qwen/Qwen2.5-1.5B@8faed761d45a263340a0528343f099c05c9a4323",
+ "date": "2026-12-18",
+ "commands": [
+  "OPENBLAS_NUM_THREADS=6 python experiments/long14.py .. ../fullcache",
+  "python experiments/window14.py ../fullcache"
+ ],
+ "kaggle": [
+  {
+   "entry": "qm14_plane.py",
+   "result": "plane.json",
+   "command": "timeout 80 kaggle kernels push -p qm14-plane-1337 --accelerator NvidiaTeslaT4"
+  },
+  {
+   "entry": "qm14_dim.py",
+   "result": "dim.json",
+   "command": "timeout 80 kaggle kernels push -p qm14-dim-1337"
+  },
+  {
+   "entry": "qm14_tile.py",
+   "result": "tile.json",
+   "command": "timeout 80 kaggle kernels push -p qm14-tilefix-1337 --accelerator NvidiaTeslaT4"
+  },
+  {
+   "entry": "qm14_fused.py",
+   "result": "fused.json",
+   "command": "timeout 80 kaggle kernels push -p qm14-fused-1401 --accelerator NvidiaTeslaT4"
+  }
+ ],
+ "sha256": {
+  "experiments/full_scale.py": "55ccd4bb9dad98493fb1a53cb6eb37d8b7060043a95fe67d4d6ea78e44b19067",
+  "experiments/kaggle/qm14_dim.py": "e9625e7258b73b9f46e916323e9039addf579bb217718000131b0c1b0e471b8a",
+  "experiments/kaggle/qm14_fused.py": "d5faa4dfef2cc9abb426eba8acf7e991f13b686f7ff8bda1b34c83a660901a80",
+  "experiments/kaggle/qm14_plane.py": "ae0a15df7cf4ce9d9f00df3d8defca62ab4c7eb09eb58fd53e10e1495ebe365b",
+  "experiments/kaggle/qm14_tile.py": "9aa114d5db1aba9a1f90e8d9dc48acd4444d013708aee4a802baca35b25d5eea",
+  "experiments/long14.py": "923c4254d27b5677eec4ce0b9f94938a5d8b7045f4b4bbc7b527076b33caf660",
+  "experiments/results/angular/schur/dim.json": "363056498d052e640a1e04e86d30cd01807d86b6c181ecd30b8c0ed1e265888e",
+  "experiments/results/angular/schur/full.json": "95603f28ad985beb49d899f0d21a22b10e458a5c3fd3839b130266ae5cd8f667",
+  "experiments/results/angular/schur/fused.json": "4799761cac849ac216fbbfd4f72afc1e3c038db37cf37d7e722dc85b626b26a8",
+  "experiments/results/angular/schur/graph.json": "542707084adab8ede2d925f3825c5c62fe72fc9f66d8107866a3e0ad836453cd",
+  "experiments/results/angular/schur/long14_J.json": "5cc10de100348d67a1f081c97a1143c45566451600f3785dd307df50a3332d78",
+  "experiments/results/angular/schur/long14_R.json": "40ffde2550d7b16d5f033417dd17eadeee57f895355051892d422efca6cbb196",
+  "experiments/results/angular/schur/long14_R14.json": "9386d2d3c05e9cb8cc9ac5114d6699af6bb1b35a61eab05c170a25b505330044",
+  "experiments/results/angular/schur/long14_fp.json": "3dd75fcf91239e8d181921df492f7f364c9132329e601c21387f3a43a4486296",
+  "experiments/results/angular/schur/plane.json": "45445d046f521298502ac8067c1b887269e85fb0cd5545bbea6f19bf3a7bf00b",
+  "experiments/results/angular/schur/tile.json": "394d4e8b020d7bad83ab4eb44bd9fdd152eecebce75ebe712a72c941c4fa6d43",
+  "experiments/results/angular/schur/window14.json": "79cd0e9a57e5b80a9bc5c9dfc18844980aa8d74b1c35c4e95c7fc015de2970e0",
+  "experiments/window14.py": "7786903599b15c83a60383cc44c01a01479e1f0f83c4466403a88c547da1c146",
+  "qcalib/shared_pack.py": "4f6395b272c502be402ccb25765445e7e188eb03049a6fa5d27e1f4da2d4e146"
+ }
+}

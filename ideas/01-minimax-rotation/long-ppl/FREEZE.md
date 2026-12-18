@@ -1,0 +1,1 @@
+Qwen2.5-1.5B V13 giữ nguyên payload, FP64, mỗi tập Alice, Frankenstein, WikiText-2 lấy một chuỗi 1024 từ offset 8192, 8192, 32768, tách cửa sổ V13. Chấm 1023 đích và tách 511 đầu, 512 cuối. R thắng J trên ≥2/3 chuỗi và trung vị giảm PPL ≥1%. Báo cả FP.

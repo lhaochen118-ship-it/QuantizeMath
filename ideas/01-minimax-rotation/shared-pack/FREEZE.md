@@ -1,0 +1,1 @@
+J lưu 2 bit một lần trên mỗi nhóm của từng projection. Kiểm roundtrip chính xác từng byte của 112 gói SB09, đo kích thước thật. R14 dùng scale FP16 làm tròn bỏ 2 bit thấp (nearest ties even, chặn tràn và zero), 2 bit ID từng hàng. Cùng mã W3, cùng clip, không fit lại. Dự đoán R14 nhỏ hơn J và thắng J trên ≥2/3 chuỗi V14, giảm trung vị ≥1%.
