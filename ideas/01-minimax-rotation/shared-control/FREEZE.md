@@ -1,0 +1,5 @@
+# V9.2 · 18/12/2026 · Sau khi xem PPL của Smol V9, trước khi có PPL Qwen V9
+
+So R với J. Dùng I và ba Hadamard y hệt R, hai mức clipping, cùng 8 lượt, metric, truyền sai số đầy đủ, decoder W3 G32 y hệt. Với J mỗi projection riêng và mỗi nhóm 32 cột phải chọn 1 ID chung cho mọi hàng. Mỗi hàng vẫn tự chọn clipping tốt hơn trong hai mức. Chọn tổng loss có điều kiện nhỏ nhất của cả projection, không buộc các projection ghép q/k/v hay gate/up phải dùng chung lựa chọn. Vẫn ghi ID lặp theo định dạng để bằng byte. Báo cả lợi thế dung lượng tiềm năng nếu J được nén ID. J là greedy theo nhóm, không tối ưu toàn cục.
+
+Dự đoán R thắng J ≥3/4 trên hai sách cũ × hai checkpoint với trung vị giảm PPL ≥2%. Chỉ chạy J trên sách cũ, R dùng hash và số lưu. Đánh giá ngoài miền trên WikiText-2 raw token [131072,133120) mỗi tokenizer, 8 × 256, cùng teacher và payload, chỉ C, R, J. Dự đoán R thắng cả hai đối chứng trên từng model. So theo cặp chuỗi, không trộn PPL hai tokenizer. Nếu mức cải thiện nhỏ, giữ PARTIAL. Kiểm độc lập điều kiện chọn ID theo projection, khớp lỗi toàn hàng, SHA, byte, không tính lại R đã có. Không suy từ test hữu hạn ra tối ưu mọi phép quay dùng chung.

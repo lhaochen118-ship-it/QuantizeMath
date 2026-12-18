@@ -28,6 +28,12 @@ Nhánh [research/minimax-rotation-feedback](https://github.com/lhaochen118-ship-
 | [V8.1 · Tìm kiếm hữu hạn](01-minimax-rotation/finite-search/README.md) | Cân bằng số lần lượng tử hóa |
 | [V8.2 · Tương quan giữa nhóm](01-minimax-rotation/joint-search/README.md) | Cân bằng số ID, kiểm nguy cơ khớp quá sát calibration |
 | [V8.3 · Độ đa dạng hình học](01-minimax-rotation/frame-diversity/README.md) | Chuyển sang Qwen, phân biệt số ID với độ khác nhau giữa cơ sở |
+| [V9 · Phép quay theo hàng và nhóm](01-minimax-rotation/schur-bank/README.md) | Giảm PPL sau giải mã G32, chấm lỗi trên Schur |
+| [V9.1 · Minimax regret trên hàng](01-minimax-rotation/row-regret/README.md) | So sánh các payload hữu hạn khi metric đích chưa biết |
+| [V9.2 · Chỉ mục dùng chung](01-minimax-rotation/shared-control/README.md) | Cùng basis, clip và số lần đánh giá, chuyển sang WikiText |
+| [V9.3 · Nén chặt và lớp dịch](01-minimax-rotation/compact-coset/README.md) | So hai cách dùng cùng hai bit trên từng hàng |
+| [V10 · Giới hạn chia sẻ](01-minimax-rotation/sharing-limit/README.md) | So sánh chính xác số mũ trên lưới hữu hạn |
+| [V11 · Ngân sách theo tile](01-minimax-rotation/tile-budget/README.md) | Hàng đợi, chưa chạy. Tối ưu cách chia sẻ ID theo số byte |
 
 Đọc [bản thảo](../docs/ROTATION_PAPER.md), [phản biện AI](01-minimax-rotation/AI_REVIEW.md), [báo cáo](../docs/ANGULAR_RESULTS.md) và [đặc tả thực thi](../docs/ANGULAR_REPRO.md) nếu làm bài 1. Với hồ sơ dẫn sang nhánh khác, dùng commit đã ghim để đọc mã và số liệu. Không tự gộp các nhánh hoặc thay cơ sở so sánh.
 

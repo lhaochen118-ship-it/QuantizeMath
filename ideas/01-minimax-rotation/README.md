@@ -1,6 +1,11 @@
 # 01 · Minimax Rotation — trục chính của paper 1
 
+**Cập nhật V9–V10.** Ưu tiên [chọn cơ sở theo hàng](schur-bank/README.md) với [đối chứng dùng chung](shared-control/README.md) và [đối chứng đóng gói chặt](compact-coset/README.md). PPL tốt hơn đối chứng dùng chung 9/10 ca mô tả trên hai checkpoint, gồm các lượt xác nhận riêng. So dịch lưới cùng 117 bit/nhóm thắng 6/6, trung vị giảm 6,6970%. [Minimax regret](row-regret/README.md) gần như không thay quyết định so với chọn lỗi nhỏ nhất. [V10](sharing-limit/README.md) nêu bài toán trường hợp xấu nhất trên lưới hữu hạn, tách khỏi định lý P về dither. Dùng [audit](../../experiments/schur_audit.py) trên dữ liệu đã lưu. Các ghi chú V7–V8 dưới đây giữ vai trò lịch sử.
+
+
 **Quyết định ngày 18/12/2026.** Dẫn bài bằng giá của việc học và lưu một phép quay. Dùng [GPTQ Calibration](../02-gptq-calibration/README.md) để mô tả dữ liệu đầu vào và kiểm tra độ nhạy với cách ước lượng. Giữ hai nhánh [Stein](../09-stein-gptq/README.md) và [CV](../10-cv-damping/README.md) ở vai trò bổ trợ. Bản tiếng Anh nằm ở [ROTATION_PAPER.md](../../docs/ROTATION_PAPER.md). Đọc cả [lượt phản biện AI](AI_REVIEW.md), không xem đây là xác nhận của reviewer bên ngoài.
+
+Mục tiêu hiện hành là 90% khả năng được nhận tại NeurIPS. Mọi kết quả được đánh giá theo thí nghiệm và phạm vi định lý, chưa có mô hình xác suất nhận bài đã hiệu chuẩn.
 
 ## Trực giác
 
@@ -55,6 +60,12 @@ Bỏ hạng thứ hai khi $s=0$. Khi $K>1$ cố định, cân bằng hai hạng 
 | [finite-search](finite-search/README.md) | Gói weight + rotation, đối chứng cùng số lần thử |
 | [joint-search](joint-search/README.md) | Khắc phục trùng lặp và tối ưu lỗi xuyên nhóm |
 | [frame-diversity](frame-diversity/README.md) | Kiểm chuyển mô hình và chọn hình học trên Qwen |
+| [V9 · Phép quay theo hàng và nhóm](schur-bank/README.md) | Giảm PPL sau giải mã G32, chấm lỗi trên Schur |
+| [V9.1 · Minimax regret trên hàng](row-regret/README.md) | So sánh các payload hữu hạn khi metric đích chưa biết |
+| [V9.2 · Chỉ mục dùng chung](shared-control/README.md) | Cùng basis, clip và số lần đánh giá, chuyển sang WikiText |
+| [V9.3 · Nén chặt và lớp dịch](compact-coset/README.md) | So hai cách dùng cùng hai bit trên từng hàng |
+| [V10 · Giới hạn chia sẻ](sharing-limit/README.md) | So sánh chính xác số mũ trên lưới hữu hạn |
+| [V11 · Ngân sách theo tile](tile-budget/README.md) | Hàng đợi, chưa chạy. Tối ưu cách chia sẻ ID theo số byte |
 | [GPTQ Calibration](../02-gptq-calibration/README.md) | Tách riêng lợi ích từ chuẩn hóa hướng và regularization |
 
 ```text
@@ -80,8 +91,8 @@ python experiments/frame_audit.py
 - **PASS về toán** khi chứng minh chỉ phụ thuộc giả thiết đã nêu, phục hồi phép quay không dùng covariance và kiểm số khớp biên. Chứng minh cần kiểm ưu tiên học thuật riêng. Các test không thay phản biện.
 - **PASS ứng dụng** đòi giữ byte, công sức tìm kiếm có đối chứng, kiểm trên checkpoint và miền mới. Không dùng win rate về trace để thay PPL. **PARTIAL** nếu chỉ thắng khi biết target hay trước baseline yếu. **NOT YET** nếu chưa đo throughput hay có khác biệt giữa seed.
 - **FAIL** chỉ sau khi xác định phản ví dụ đúng miền hoặc có bằng chứng thực nghiệm rất âm, đã rà lại code, thay setup và giữ tất cả số cũ. Nếu chỉ sai một giả thiết thì sửa phát biểu, không xóa nhánh.
-- **Việc ưu tiên tiếp theo.** Đánh giá từ mã gọn V8 trong triển khai đầy đủ với cùng byte và cùng số ứng viên khác nhau, so với baseline Givens tối ưu trên cùng loss. Cần một tập mù mới. Kiểm ưu tiên học thuật về GMD và finite-rate feedback trước tuyên bố tính mới. Các khẳng định về tốc độ kernel và mô hình nhiều tỷ tham số còn mở.
+- **Ưu tiên cũ sau V8.** Đánh giá từ mã gọn V8 trong triển khai đầy đủ với cùng byte và cùng số ứng viên khác nhau, so với baseline Givens tối ưu trên cùng loss. Cần một tập mù mới. Kiểm ưu tiên học thuật về GMD và finite-rate feedback trước tuyên bố tính mới. Các khẳng định về tốc độ kernel và mô hình nhiều tỷ tham số còn mở.
 
 ## Bàn giao
 
-> Đọc lhaochen118-ship-it/QuantizeMath tại research/minimax-rotation-feedback, bắt đầu với ideas/01-minimax-rotation/README.md, AI_REVIEW.md và nhánh con phù hợp. Đọc RULES và sổ tay ideas. Phân biệt trace dither, số bit chỉ mục, byte thật, MSE và PPL. Không chạy lại cell đã có. Ưu tiên tấn công định lý P và V8, giữ hằng số và miền giả thiết tường minh. Mỗi ý tưởng mới cần thư mục riêng, dự đoán trước khi chạy, kiểm toán và push GitHub. Không tự kết luận đạt 80% NeurIPS.
+> Đọc lhaochen118-ship-it/QuantizeMath tại research/minimax-rotation-feedback, bắt đầu với ideas/01-minimax-rotation/README.md, AI_REVIEW.md và nhánh con phù hợp. Đọc RULES và sổ tay ideas. Phân biệt trace dither, số bit chỉ mục, byte thật, MSE và PPL. Không chạy lại cell đã có. Ưu tiên phản biện định lý P và V10, mở rộng đối chứng V9 và đọc tile-budget, giữ hằng số và miền giả thiết tường minh. Mỗi ý tưởng mới cần thư mục riêng, dự đoán trước khi chạy, kiểm toán và push GitHub. Không tự kết luận đạt 90% NeurIPS.

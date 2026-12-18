@@ -32,7 +32,7 @@ Cập nhật lần cuối: 18/12/2026.
 17. **Mọi con số ghi vào tài liệu phải tính lại được bằng máy** từ dữ liệu thô: thêm một dòng claim vào script kiểm
     (CASS-Q: `scripts/verify_claims.py`; GPTQ: `experiments/summarize_results.py` + quy trình đối chiếu ở `docs/HANDOFF.md` §13) và chạy nó trước commit.
     Tổng số (checks, test case) phải **tính xong rồi mới viết**, không ước.
-18. Mỗi file kết quả phải có **lệnh chính xác** sinh ra nó (REPRODUCE.md hoặc mục tương đương) kèm phiên bản môi trường,
+18. Mỗi file kết quả giữ **lệnh chính xác** trong metadata hoặc nhật ký máy cùng phiên bản môi trường,
     nguồn dữ liệu + checksum, seed. Khi một cờ CLI được dùng để thu hẹp thí nghiệm (`--layers`, `--quants`…), kiểm tra
     output có ghi lại cờ đó (code có thật sự tôn trọng nó không).
 19. Mỗi kết quả "mới" phải được đối chiếu prior art **trước khi** gọi là đóng góp (tìm cả bài cùng hiện tượng, không chỉ
@@ -51,3 +51,8 @@ Cập nhật lần cuối: 18/12/2026.
 
 25. Mỗi ý tưởng phát triển có một thư mục riêng dưới [ideas](../ideas/README.md), kể cả biến thể độc lập trong cùng hướng. Tạo ngay khi mở ý tưởng, dùng [mẫu](../ideas/TEMPLATE.md), nối vào mục lục và hồ sơ cha. Viết tiếng Việt rõ ràng, đủ trực giác, công thức, lập luận, đối chứng, mã, bằng chứng thuận và nghịch, điều kiện quyết định và lời nhắn để chat khác tiếp quản. Ghi rõ mốc nguồn nếu ở nhánh khác.
 26. Trước khi chạy lưu kế hoạch và dự đoán vào FREEZE.md của ý tưởng mới. Giữ các kế hoạch lịch sử tại đường dẫn gốc. Cập nhật hồ sơ khi có kết quả. Kiểm bằng `python experiments/ideas_check.py` trước khi push. Bàn giao trên GitHub, không nén ZIP.
+
+
+## Áp dụng cho toàn repo từ 18/12/2026
+
+27. Chỉ viết paper và hướng dẫn tái lập khi đã hoàn tất toàn bộ một hướng nghiên cứu. Viết cả hai một lần ở cuối. Trong quá trình phát triển, không soạn mới hay sửa dần hai loại tài liệu này, kể cả bản nháp đã có. Quy tắc này áp dụng cho mọi hướng và thay thế yêu cầu cũ về cập nhật hai tài liệu theo từng vòng. Vẫn giữ hồ sơ ý tưởng, chứng minh kỹ thuật, dự đoán trước thí nghiệm, code, dữ liệu gốc, metadata và kiểm toán tự động theo quy tắc 11, 17, 18 và 25–26.

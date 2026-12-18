@@ -1,0 +1,961 @@
+{
+ "model": "smol",
+ "source": "032b1e1b9c1ed0fe399051bfbff462fb317e1bff967c31142ccfcaf2a3233b6a",
+ "fingerprint": "j-df9f40f8c47baccf3a5a0fc98b7d069ce646df70fe95dae96fe728fe79c28ce0",
+ "argv": [
+  "experiments/schur_shared.py",
+  "..",
+  "../sbcache",
+  "smol",
+  "032b1e1b9c1ed0fe399051bfbff462fb317e1bff967c31142ccfcaf2a3233b6a",
+  "../sb.so",
+  "score"
+ ],
+ "encode_argv": [
+  "experiments/schur_shared.py",
+  "..",
+  "../sbcache",
+  "smol",
+  "032b1e1b9c1ed0fe399051bfbff462fb317e1bff967c31142ccfcaf2a3233b6a",
+  "../sb.so",
+  "encode"
+ ],
+ "sources": {
+  "qcalib/schur_bank.py": "a97bde7a65b9c99b94a7fe29e036550bad7019330abe13d9847cfde0ecbdb6d8",
+  "qcalib/schur_bank.cpp": "f0db08415c24a909cc9209964c2b8ea7e57517882b0ee9750de87ab2aceac301",
+  "experiments/schur_real.py": "287e695718388c2ec42c7603480fafce2035ba95f3f3077a981986befa525626",
+  "qcalib/angular_grid.py": "74bd327a9d55ea33ae18a545b81a191ad079266a47b4ea9bb7f8716c6fde055d",
+  "qcalib/angular.py": "a1bbf412222f653d1269b37f2d582581b911ac0514820387516a060e38daa107",
+  "experiments/angular_g32.py": "e1ded7d79c065e2a0aeeb40b843e2d3482f0013305d9f483d764608e4ed6d35f",
+  "experiments/smol_cpu.py": "c3de2df1903b3ff644287852e8388d412f8bda6454078fac00a7caba271ecf72",
+  "experiments/angular_real.py": "1a934fc5fd5e7068270670c6216936103ae620f9e5103d21a55669a694e86ec1",
+  "experiments/schur_checks.py": "66aebfcf58c148199ac5360a5917cbbc2ffbd71ba3b2a0390517408097dc0a46",
+  "ideas/01-minimax-rotation/schur-bank/FREEZE.md": "d47c3c0ced2a2d9fde766d044e6c5f17890d4de4921846b08a7ec217929ed457",
+  "ideas/01-minimax-rotation/row-regret/FREEZE.md": "d24e83a413574449667b70e09a4d4c2679f9210cb6873e52fb2eee8c040588b2",
+  "/workspace/scratch/326d91548a31/repo/experiments/schur_shared.py": "cc38ba9582ab3b94a76b55b97bdaf267c3d7e92c6becbb6ec089814353f1b4c9",
+  "ideas/01-minimax-rotation/shared-control/FREEZE.md": "ff11e4962146da5fdb5284a381e427a36a47f87ba4d307c6ee891e7110dd7ec4"
+ },
+ "wiki": "345f770d35d10c6c89262927a3cc6853537aa6f4c04ff7964e9262a4ff3a2b3b",
+ "rows": [
+  {
+   "mode": "J",
+   "bits": 3,
+   "sha256": "8e046cd45f94d012e670d34845f9a418d1ab6515df2a7f967cabe81b67c1c48c",
+   "bytes": 49768200,
+   "matrices": 210,
+   "alice": [
+    2.672567008103758,
+    2.9964955703569167,
+    2.9203193358864166,
+    2.978241761506381,
+    3.291014153389707,
+    2.647733753400514,
+    2.6851934925585343,
+    3.1052183783766707
+   ],
+   "frank": [
+    3.4210494420081194,
+    3.999339152285562,
+    3.6621153312586485,
+    3.5311939978854,
+    3.472896818721961,
+    3.8060509617690057,
+    3.77324246555387,
+    3.3874710200718643
+   ]
+  },
+  {
+   "mode": "J",
+   "bits": 3,
+   "sha256": "8e046cd45f94d012e670d34845f9a418d1ab6515df2a7f967cabe81b67c1c48c",
+   "bytes": 49768200,
+   "matrices": 210,
+   "wiki": [
+    4.0319094645212825,
+    3.969349806998496,
+    3.804764052534994,
+    4.01192903802803,
+    3.5249836124529534,
+    3.631960803011898,
+    4.321590299403485,
+    3.519159967436095
+   ]
+  },
+  {
+   "mode": "C",
+   "bits": 3,
+   "sha256": "5aac2506e38e2c07107cb9795d653d140bd3f5fa14baff714a5e19db9ced9cc5",
+   "bytes": 49768200,
+   "matrices": 210,
+   "wiki": [
+    4.209512514334666,
+    4.256348254989259,
+    3.9576118049979025,
+    4.293992493404671,
+    3.772238084723375,
+    3.66296474229579,
+    4.444869894735198,
+    3.7192775485952416
+   ]
+  },
+  {
+   "mode": "R",
+   "bits": 3,
+   "sha256": "7bc408de795533f74098226dbb16177e17302c1df3fd3db9d8389d989af76dad",
+   "bytes": 49768200,
+   "matrices": 210,
+   "wiki": [
+    3.9855908973862486,
+    3.970157263080427,
+    3.719098977052705,
+    4.002322312967908,
+    3.471134435510664,
+    3.427552213962098,
+    4.137690337170631,
+    3.4345342750749346
+   ]
+  }
+ ],
+ "layers": [
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 132.59381483871664,
+   "relaxed_at_J": 106.35910228835549,
+   "sha": "c3e484882a37474b153ca3f430e5a9c8461e7a4b3f9f8595fc0019af2f488ba4"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 4.293606293423911,
+   "relaxed_at_J": 3.3717446279590675,
+   "sha": "ef71d555cee1fe1ff568ad305df57553be4c2aa8c731f68cace703053c8aa1e6"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 244.5942606036051,
+   "relaxed_at_J": 185.79513247704188,
+   "sha": "7fd84aefd29680bb9d65eee764e336d1c491e322925dec33ee46e4484040e4c2"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 112.86104161722847,
+   "relaxed_at_J": 87.68113310606338,
+   "sha": "5c2faa21c4dcd65d445c32193864626dd5fb1ae5e121b4cddf97b43eb24adcf4"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 105.30487342194525,
+   "relaxed_at_J": 80.94217778615781,
+   "sha": "aec993ee150b598d37dcf136cc91692ede56091a581d3394c7087086cb49d82d"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 33.50903666288099,
+   "relaxed_at_J": 25.94256111306174,
+   "sha": "2b04e5fcf82763eafac0c97ce6032a5ba6b597f61357c7d6e646ce4eb3043759"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 478.674639581996,
+   "relaxed_at_J": 364.6542761537536,
+   "sha": "907c322a9c645cf1832fa11cfc41d9e1e540eaed8cde2695c047793d569e9779"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 186.36067086959036,
+   "relaxed_at_J": 143.66209809830315,
+   "sha": "736e22682566cc02c2146cc87860b2e4e6a8954981a0dd9c459e83367953e177"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 129.33750567980323,
+   "relaxed_at_J": 100.18092063504444,
+   "sha": "9eedc52d4635361345c545699f923ccf6cb5a154a8b73cabb499545e927a46f7"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 35.720305614785545,
+   "relaxed_at_J": 27.73042909769247,
+   "sha": "1e22d041e7589d0f8984f228857d9170fc6aa45ffd7a728d86aac6b1fc08b364"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 512.0192379981388,
+   "relaxed_at_J": 389.84051407716385,
+   "sha": "b2c362a87b35d35c4806ed3caf51ac23292c0d1813fe33c615c220ad8e416bfc"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 181.9303409294374,
+   "relaxed_at_J": 140.13914837241626,
+   "sha": "da7eca797195dab5e7cecf430b820f75d4f16d313b1d507de7a9211b977b9ad6"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 124.1517640599748,
+   "relaxed_at_J": 96.10739437566771,
+   "sha": "3b67d182633ce433555942ef2420e1ba67521093439b96dc9f9d66f1de8c6952"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 51.80436224621238,
+   "relaxed_at_J": 39.80543190513311,
+   "sha": "4e386baf1f3366e25ad3e26145c5df244d65e19be360a1a374a00c47e3aa5f49"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 532.4044755797022,
+   "relaxed_at_J": 405.2963093959045,
+   "sha": "1e7380cc9d2b6a8cbee77938cb9b861c97c590a88c9cbe055fc0b793d0a1ca79"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 214.68219602551818,
+   "relaxed_at_J": 164.87521231884597,
+   "sha": "684a7dba47c6788d2427a70c694379acfafaff1064f62a37bcc3aaff4366c58a"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 137.84876267231942,
+   "relaxed_at_J": 106.60539801977208,
+   "sha": "481a2428e27bea6e4ef60eae4caef540abba408e2970e071cab4fdc1bb294d6b"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 55.60116593888294,
+   "relaxed_at_J": 42.42002527456161,
+   "sha": "d77e7e6d21cb943958d669f17f771118c5f7723260eac95c11e3dcf6374f52ab"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 537.46740494201,
+   "relaxed_at_J": 409.22573773270074,
+   "sha": "8fa7f30b95694364713eb6a8f12f4c087ca83ef66bcd7a5d771a8b2a620652b3"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 212.30653856566215,
+   "relaxed_at_J": 163.00791015432478,
+   "sha": "8da0a109df56c85d23060523d269a7c24d71a9321623595e8c29d57a73d1beb2"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 124.29431671618997,
+   "relaxed_at_J": 96.44642958435318,
+   "sha": "27a9457a382e89d1a1ff3c35a67e8884fc118cbc2e46a2eeb3f1d7bf8b85cd04"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 59.005364065091804,
+   "relaxed_at_J": 45.35068858255817,
+   "sha": "97d0b08a12d30aeb37824564e1a5d36b66547e0ed430abd363ae6b4d949090cf"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 526.7915167955039,
+   "relaxed_at_J": 401.24419486922795,
+   "sha": "bef5a52d24756cf75b5684dddd4d12f2dbc2414bbcd3aa06484713d6a4596b6b"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 204.13936418416995,
+   "relaxed_at_J": 157.4489874320063,
+   "sha": "a8cf6bff38ae5e9acb4e27360bde9c8234e801d590cac46329b62ea34a4f1463"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 131.19829556569985,
+   "relaxed_at_J": 101.25902496201236,
+   "sha": "e328e6ea6fb8bf40dfee3bd9276aa9d74e0eebb3bf74ac088eb451f37f29fd2f"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 62.12360906063647,
+   "relaxed_at_J": 47.69008082395023,
+   "sha": "6ade6a05ec0540af10f05c641e0dad696edc6f5ceeb95a9fe51df2e9459e6c4f"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 524.2665038048904,
+   "relaxed_at_J": 399.97812317635544,
+   "sha": "2f526c608c75e8c82a8f357a9733fd26235f3b0b83e767299baf2c366d281447"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 216.95352399685015,
+   "relaxed_at_J": 166.84625941905696,
+   "sha": "14a823ffc7d397b3e7a60cded743574ac70cc028d7e396a2eed893d3dbc2e636"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 118.76406780655438,
+   "relaxed_at_J": 93.24548495749707,
+   "sha": "338df5bd226f3d5386a6d77d17af8a244b030c9416a1a1544590c5f7dc22078e"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 55.471138917218,
+   "relaxed_at_J": 42.31114263979714,
+   "sha": "61dcd3d7e4235869fa17d82c91117029ff38f745e6420913f8264fc3361855f8"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 531.9876994869858,
+   "relaxed_at_J": 405.40850103207,
+   "sha": "22a3cd983afa00eaa0de274735caee8a20e1c8c616cb641ff457f0bb96926040"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 211.53414451597683,
+   "relaxed_at_J": 163.44166125197623,
+   "sha": "85b260822436f3cff5cbd875bdb34fbb0950216f3a2a27fb0fddebc92d2c6a76"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 116.16135467927512,
+   "relaxed_at_J": 91.02510098703603,
+   "sha": "f248894b2cd16933c6d91094eb761abd1720701bcb5c4301fe5d7d4102f11dfe"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 44.920358850754,
+   "relaxed_at_J": 34.399319058598934,
+   "sha": "b3c4d16a1d502ff4167dd1ea6a1365c916195b8c2a49c0f7c5230e303a1e0ada"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 497.24092773224436,
+   "relaxed_at_J": 378.5184045806762,
+   "sha": "5e711acd88278a9ae04a189ddcb231315f32082a4c277ced40f7bbd507ecdad7"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 189.57158533128555,
+   "relaxed_at_J": 146.48954906398313,
+   "sha": "121146102b00ab365e4d2926de1a718cf5d78c50ee75448f281fc91726a0b932"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 107.90688717342894,
+   "relaxed_at_J": 83.95640037969403,
+   "sha": "3052565ba7e713a30c8a3055600dfeb528ce6c5486d3db51251621756c676a33"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 60.384488314483626,
+   "relaxed_at_J": 46.67981246659697,
+   "sha": "890e364e77320eda90d82a535384fc5d53fdad2434c789f5bf5a3b581c9f847f"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 483.90377729229226,
+   "relaxed_at_J": 369.82159047925614,
+   "sha": "d3d36a7f80ae7dbc1f197c2385fa8f61828dc7c5b17ea414dd2f8710fe69eb35"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 184.80619395492272,
+   "relaxed_at_J": 143.12514922677386,
+   "sha": "568c1aa65ffe6d24dc053cf2802e623ca271b7748ecfaef108d9fce15f493fed"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 106.08791920517659,
+   "relaxed_at_J": 82.1112990830997,
+   "sha": "3017c116611334930257e88fc61d4f5de5bf1d4a41373e27fe88ab210469ab04"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 88.76608836873582,
+   "relaxed_at_J": 67.57921765734058,
+   "sha": "0e73499c9f0664fedc67f6f20fd53f553103182fc1da36484c7142ea1ac3f803"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 513.0009050691302,
+   "relaxed_at_J": 391.50848583327536,
+   "sha": "6807d535780681e69abcfea2ed6f34eded5a9d4bf4ca970439b58cd7e9cb5adc"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 236.75008090971534,
+   "relaxed_at_J": 183.8619723408198,
+   "sha": "ebbdd51ac7278d057cd0fb8591af9390228327086c067a034ee918e6d59a6ca1"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 124.71227508901042,
+   "relaxed_at_J": 96.40651182758839,
+   "sha": "4f6aaf82db09cc7b94f49260a31180b267c8a0f932dbcad7124bf2bf492e87ea"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 80.48559781629808,
+   "relaxed_at_J": 61.883313470078,
+   "sha": "230f5ee6d18685c95d35cdb76fefe5ab407c16a64fe1f7f1c283fa031224ac6c"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 548.982003593368,
+   "relaxed_at_J": 418.7972597979777,
+   "sha": "0ba760706afac6a92b1e053c6d1838800da8336bb04f25d664361fc6f1f7fd52"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 265.7326374610651,
+   "relaxed_at_J": 206.51760156726593,
+   "sha": "305c127c3eea52c427c619f2ed7eb684d1855c92f627244df3124d42f3d8b945"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 99.51262429065231,
+   "relaxed_at_J": 76.98542713560998,
+   "sha": "ec2edfb84c3420d3e42f77e931e9411ae9ded21f4ce0effb5c80eac27e00e200"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 72.10790669521565,
+   "relaxed_at_J": 55.19426309454356,
+   "sha": "89d6a1e241fd2a2b8dc69678adb5a9c93ed4f1b3e105fb13b62f0b9490acf197"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 540.4182043979534,
+   "relaxed_at_J": 413.0675940162552,
+   "sha": "519cb54489e923f9fa0bb1eaf5505986f95866398990b6e46aa9e2a34f9d1f31"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 249.05526348592082,
+   "relaxed_at_J": 193.54019509418754,
+   "sha": "a056e987364d511234c28da436f24feb482732cd79ad621d4bfb06e9ec32acf8"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 115.18643057744609,
+   "relaxed_at_J": 89.31293310726568,
+   "sha": "9697b7ed78abf5357dc9929d411b6fffe56f9dd7fc007688ae40d9be5f033efc"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 65.44965655153163,
+   "relaxed_at_J": 49.88324219224961,
+   "sha": "cc9093bfcb022cd3954a2688b21865be3f0d1daa66c14b9ab72397770dd2b14b"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 533.986123717642,
+   "relaxed_at_J": 408.82378999712375,
+   "sha": "ac6054c16ca12a606c48c0065cc06a99338cbd80dc1cb5a58a837ac217df305b"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 226.31759997082412,
+   "relaxed_at_J": 176.20637858411678,
+   "sha": "b0204161b8e185eb2fd07c478cf95956da89dcfbe917996749fa262d7cb1467a"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 106.44758019323649,
+   "relaxed_at_J": 82.84758395049153,
+   "sha": "2db23cad233ab3f14aa15f602d03dbfde308748cabf938a658ce6ffa2645fa5b"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 52.92212023930133,
+   "relaxed_at_J": 40.65867114649641,
+   "sha": "fdc050207b3cad9b1bb472155fe7a9ffc766e881ee24764b3541b7e5c1302f01"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 537.215016310416,
+   "relaxed_at_J": 411.3988310939047,
+   "sha": "bd8a29fe297448899fa891dbfe6a75cd1eb4c713b955744acbd648c3866bc2c4"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 217.3801681826821,
+   "relaxed_at_J": 169.66788542841977,
+   "sha": "03010b7fbc4826b884724c78823388e163cea189fccea50a28f546d5de8b06f0"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 109.69348226084631,
+   "relaxed_at_J": 85.74144122725231,
+   "sha": "643210a81ff5dd6146445133423af201504c9fe594444b0a11dcc54f62085ffa"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 46.756980854515284,
+   "relaxed_at_J": 35.727720229890764,
+   "sha": "a87ac58e83bb75e7a4a0651d27c4cb471fc02e9b1e68fadafde18b1af209e791"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 521.2707258077693,
+   "relaxed_at_J": 399.77052912293556,
+   "sha": "5f68f08b7e35c4fd4b9f5d167f96670c9e935e9703d523d377cff43e3e85997b"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 200.06493999413172,
+   "relaxed_at_J": 156.8107380513364,
+   "sha": "b33b2e41eacf9e35a9696d43f084fb1804354f7905fbb49be51facf73443f902"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 110.14855451160373,
+   "relaxed_at_J": 85.44376380280127,
+   "sha": "0b5f1c6d9f93634c13fc720baf196a2a52ce794ea59b6c464dd89ec7a6d37c9a"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 63.97455027977243,
+   "relaxed_at_J": 49.67186402143336,
+   "sha": "02f49f37b4f0f58b65676ccb6a8e15fb60bcd9455e45c1b0ceedb691a214f9df"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 526.0474282672066,
+   "relaxed_at_J": 403.2863980352987,
+   "sha": "2f8b9a2978a573fad815689fce7358915a4292213460cb3cbc33192496186b91"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 215.50316860634075,
+   "relaxed_at_J": 167.8069983197933,
+   "sha": "5fc1674b1cc067f594bc34bd4de08fb766e673760230cf2f8ada62284927e5b9"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 100.01446657314716,
+   "relaxed_at_J": 78.62351283183091,
+   "sha": "17e0dd9271048b3c4eafdb471b21ddaf2ca0ca88fd6b2916b288de5c1357e8a3"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 72.14941168330157,
+   "relaxed_at_J": 55.18386829789215,
+   "sha": "cb89e4102dad7d0389d8d16f6a6111b85c6fb0db043e112e9379d73af6d0c1ff"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 531.9068446898651,
+   "relaxed_at_J": 408.8116985078005,
+   "sha": "8d7b552b5f21e482c9d2dbaa3e91ec61652a6de1e0232d5567725c7782283315"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 223.85120485632157,
+   "relaxed_at_J": 174.75244826012678,
+   "sha": "5a3ab36854c5c1ccd11e7e45f5513eafa643e181e759d429d6ac3023e68104d7"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 99.5525387105194,
+   "relaxed_at_J": 78.80136224648278,
+   "sha": "f7896e57bd8055412d877f7bcf2c6c85970414f8b5c48215cf7f637245399182"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 61.80642691452824,
+   "relaxed_at_J": 47.71626187106651,
+   "sha": "ffb2475b74297ce6eea1c6c241925ed6b85d3a6cdb2da286229ada6452279957"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 504.17518538602985,
+   "relaxed_at_J": 387.1944071034775,
+   "sha": "c51f5c925ad4fa802aeeea7243a77d5fd771e23d36869ff2c21eb2a0bfa537e5"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 202.62792410726368,
+   "relaxed_at_J": 158.38477084596724,
+   "sha": "0091ce5dd53de4cf4fcb9569b2b190274101c6b6d5c31f5894e611a27defa955"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 91.5559477663437,
+   "relaxed_at_J": 71.47693025899983,
+   "sha": "3052bd01a4cce4d38aebb537132b15a2464227eeccfa36b0c2b10e0a0cfcb141"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 77.7805629210732,
+   "relaxed_at_J": 59.4214791484359,
+   "sha": "cf0fff9fb996ea57a0d31fbc9ba8e231b0fb2186bc7686aac6aa90c2c51ca0e4"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 486.278411573634,
+   "relaxed_at_J": 376.04401171861093,
+   "sha": "6c6c838edacb793ab5cc4f74412bba101fb8c004d563225b164ebf5855eab2fb"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 206.51273640844323,
+   "relaxed_at_J": 161.71756584264864,
+   "sha": "99eeffa3263bdf462af13e331fab5ff4e13fd6f40b7eecef075a4b574f56f447"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 111.80711961098675,
+   "relaxed_at_J": 87.49273046996986,
+   "sha": "cd74942faa3897041f7a0b7d548282826c0ce7452d78554a01d790038510dd89"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 95.00277640498607,
+   "relaxed_at_J": 72.70582140862462,
+   "sha": "53eeadb0ee23530e044711a8f6ec93113ec9062b8ed6ebd8ad9b6febfbdfaa07"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 484.46820622868626,
+   "relaxed_at_J": 374.41309773014814,
+   "sha": "292efdc478f29cc6ee1725abdf74ce28d7909aa83386bbdf5e6339bdb72d1581"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 209.97217102548552,
+   "relaxed_at_J": 164.01609332241526,
+   "sha": "179c96842eee899c93c3f0c53c4371d989023fbc68ce4f00ec9873fd18420d72"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 108.26997876041233,
+   "relaxed_at_J": 84.3873401034192,
+   "sha": "44da971691ea33602e048fae2ca2a1566912a6e5f622d9aa6cad1e23da785698"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 57.33760189132852,
+   "relaxed_at_J": 43.55452252897233,
+   "sha": "30a50470a8143801a998ddc8f911fb0bdbfd6f5eb4e5717acbe324a7642d9429"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 508.4081580398249,
+   "relaxed_at_J": 391.82096325045023,
+   "sha": "b60aeb2b729f476bd0ccae4b2b70db261f35390ccfc739e5529b3c2428a8bbd6"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 218.19930442406314,
+   "relaxed_at_J": 170.33057419093433,
+   "sha": "777c0e89ab16c85f87ea9cf04909b7b9580d232f3122a5f1458be8e8f804de79"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 113.90196641100916,
+   "relaxed_at_J": 88.97396434094526,
+   "sha": "975aefd3a7de47eae53cfb84a1db85012c1c46ff27ac859170b21d19a724867b"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 80.34653965623241,
+   "relaxed_at_J": 61.40614199546918,
+   "sha": "a699373cfe7ccea1abc0ea6ca9b823cf590fe74aedc477fad18371acd260417f"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 492.56615026287903,
+   "relaxed_at_J": 379.5247962363946,
+   "sha": "d8d2ab645ce9da2d08ee21b341d42492148b45e3af35a7458613ff560fe70c17"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 211.73775645395096,
+   "relaxed_at_J": 165.69243623151957,
+   "sha": "21049c05ec8da0d21b2d8e641d2932d0c0ab14b185d951b271b4976cd111cd11"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 128.6480487788482,
+   "relaxed_at_J": 102.53781635233418,
+   "sha": "eb15b7abfbdfbc7e14b3d5139a7e73fd097745d3d556573197fff68522e2c127"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 90.66404315543176,
+   "relaxed_at_J": 69.37390166596536,
+   "sha": "41b30c18e916436f2165a8b8a43cc08303942c65e8fdb1b30dfe6b05fed0e3eb"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 500.5608821510343,
+   "relaxed_at_J": 384.87918799763935,
+   "sha": "c09ff5af2495cda6cb71f98100a98abdc672147eb074f0b3b8e032cb8f04a59b"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 206.03681211594628,
+   "relaxed_at_J": 160.38282092448287,
+   "sha": "1ebdbcbcf9c145534e3655239f75edab4c1f425c6dd6d0238f97153b042a03e5"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 118.81585766558865,
+   "relaxed_at_J": 94.37139656690344,
+   "sha": "862c97fdde97f00dee6c7aef88c28234fb0c413721c80b81779b0755f3f5af2a"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 59.31774599708673,
+   "relaxed_at_J": 44.92086248242727,
+   "sha": "fa3ee1db28f55599744ac045734f8d950647128203552365b56ec1415518e93c"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 515.0854630984877,
+   "relaxed_at_J": 395.28671814317477,
+   "sha": "4201ab8ee78b22c28e625e9b29549824f2444de4c1293660a3b5482a1d0c1286"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 206.5309940887867,
+   "relaxed_at_J": 161.53133445079695,
+   "sha": "bdfe6d5eaaf31c93d1ebbf12386a284b1353510dac0f2411a5dda4f66530d9d7"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 116.32228165458022,
+   "relaxed_at_J": 90.02246130863195,
+   "sha": "232dccf2cce593b33d2c8596cc31e106896b05e81e90cc9544ab9cbc1a61080f"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 83.46199277303727,
+   "relaxed_at_J": 64.0600981681512,
+   "sha": "933e7af0575cf98518f3ad489141c06a3d6958f240004a8005d24544020457ac"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 522.2538368333609,
+   "relaxed_at_J": 399.0278920100884,
+   "sha": "49fd2b708f394bbb71010bafb363c5797621b3595f0da05dd6e785118a9b01d3"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 221.42626925934175,
+   "relaxed_at_J": 172.11428257728957,
+   "sha": "281677c95a65e48613f1ca2673ce6f50cfa8ae468e611b44750948fa837dc515"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 117.51110567061815,
+   "relaxed_at_J": 91.65438264926325,
+   "sha": "d4e50f7e0d29be3dcb94bf370d6a26dd8c06199749e5d14de94b903d96052734"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 128.90180645150326,
+   "relaxed_at_J": 98.50852001672268,
+   "sha": "96e26ae1ec0dd8cc145c117b8070cb3b3c0e7cebddfbdd1055f89204d5f8119f"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 501.2835297864291,
+   "relaxed_at_J": 382.73303336245027,
+   "sha": "80c8468a7656dff1fc0a4b89aa16cdf9bfd9124c2edb92e68d03194121652f55"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 222.9274269263475,
+   "relaxed_at_J": 174.05562559568685,
+   "sha": "d49905b2b7fc87dafc02ca360016c98476568183ca7c37e60351b49b4cfe7846"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 104.56629328858503,
+   "relaxed_at_J": 80.99093991727196,
+   "sha": "fd72125e885b6613db0bf8addf04fabb410a0ed935bf5d5ae4c2c8ebcc155ea4"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 82.05845219790416,
+   "relaxed_at_J": 62.3265601167665,
+   "sha": "7e021cdb7b52df7a78a446ac4299aeff5f7d9c4b07e6c8a5166f76bbb6d631bd"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 465.8309235964184,
+   "relaxed_at_J": 356.9262968090502,
+   "sha": "ab9966dcf352418f98c3b2614c31d75d79383eb08ca5422393995c278cdd5901"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 201.9798843077906,
+   "relaxed_at_J": 157.6999321450074,
+   "sha": "2fbf8f09c35725e22d9f194ca6c1f27e78afde6e9b0f2a205028e156a03a6226"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 107.34701866473802,
+   "relaxed_at_J": 83.39355992797903,
+   "sha": "dcf1827842aa2153ce876ff6f00118140bac40c8a67d77fc33a64781ee60bca3"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 95.66315892917078,
+   "relaxed_at_J": 72.3207113253352,
+   "sha": "396a7d4072eb932af10cf00c85f4fce1f023ac9633c78667d9faae672ecdeeee"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 390.5151994986272,
+   "relaxed_at_J": 299.7998594712476,
+   "sha": "64a0d4c8992b46bef12061cf8ce4dc97a7302cc54e53594531ba1a6425acebe3"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 142.64799070876924,
+   "relaxed_at_J": 110.28059794042628,
+   "sha": "73173022162ab1a908ecc3477c86382c597a35eb6feba325f938e866cad3c191"
+  },
+  {
+   "ids": 54,
+   "rows": 960,
+   "loss": 99.05000834452517,
+   "relaxed_at_J": 76.96625924448733,
+   "sha": "aab0f0f9bbd46f0dca282e17199f6e30d38d276d79595b293d29cec89100e4eb"
+  },
+  {
+   "ids": 18,
+   "rows": 576,
+   "loss": 103.08941505610223,
+   "relaxed_at_J": 78.37256625057618,
+   "sha": "7e5983530aa4fab67f26e27b10a73cb754b499b994f1ffaa3497df60a5a0a2cb"
+  },
+  {
+   "ids": 36,
+   "rows": 3072,
+   "loss": 303.829885934682,
+   "relaxed_at_J": 233.09202612358314,
+   "sha": "03035185e2aeb2254a2da5c4fefc24d4ab1562d99788ec9bd105778a1fad90a8"
+  },
+  {
+   "ids": 48,
+   "rows": 576,
+   "loss": 108.69574592823662,
+   "relaxed_at_J": 85.21438145666637,
+   "sha": "50d188cd25876a9490e27d71f4f5bbcb67446955b948eb657ea79b7963a05fce"
+  }
+ ]
+}

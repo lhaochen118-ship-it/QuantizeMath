@@ -2,7 +2,9 @@
 
 [Sổ tay 10 hướng và các biến thể](ideas/README.md) · [Bàn giao bài 1](ideas/01-minimax-rotation/README.md) · [Protocol for new ideas](AGENTS.md)
 
-Latest · Direction 1 · [Paper draft](docs/ROTATION_PAPER.md) · [Main theorem on rotation bits](docs/PIVOT_THEOREM.md) · [Angular calibration](docs/ANGULAR_THEORY.md) · [Results](docs/ANGULAR_RESULTS.md) · [Reproduction](docs/ANGULAR_REPRO.md)
+**V9–V10** · [Per-row group rotations](ideas/01-minimax-rotation/schur-bank/README.md) · [Matched control](ideas/01-minimax-rotation/shared-control/README.md) · [Compact buffers](ideas/01-minimax-rotation/compact-coset/README.md) · [Finite-grid sharing bound](ideas/01-minimax-rotation/sharing-limit/README.md)
+
+V6–V8 · Direction 1 · [Paper draft](docs/ROTATION_PAPER.md) · [Main theorem on rotation bits](docs/PIVOT_THEOREM.md) · [Angular calibration](docs/ANGULAR_THEORY.md) · [Results](docs/ANGULAR_RESULTS.md) · [Reproduction](docs/ANGULAR_REPRO.md)
 
 For a fixed partition of d dimensions into k blocks, we derive a rotation-codebook excess term of order 2 raised to the power −2B/(d−k) at a fixed nontrivial condition cap. The finite-grid GPTQ experiments test the effect of calibration magnitudes separately. See [audited measurements](experiments/results/angular/summary.md). Run `python experiments/angular_audit.py` with NumPy. The draft and proofs await outside review.
 

@@ -1,0 +1,3 @@
+# Thăm dò sau V9.1
+
+Chỉ hai hàng đổi quyết định so với argmin khi ρ = 0,25. Kiểm cơ chế bằng cách dựng lại các tích vô hướng trên các gói đã lưu, không chấm lại mô hình. Lấy mọi lớp, bốn bộ ma trận ghép mỗi lớp, mẫu cố định mỗi 16 hàng bắt đầu từ 0 để giảm chi phí. Bổ sung ρ = 0,50, 0,75 và 0,99. Đối chiếu lựa chọn cũ tại 0,25 với payload M trên mẫu này. Đánh giá tỷ lệ khác argmin và tổng cải thiện worst regret so với argmin. Dự đoán tỷ lệ khác <1% ở cả hai checkpoint tại 0,99. Nếu vẫn hiếm, bỏ bước chọn minimax theo hàng khỏi mặc định, giữ công thức như công cụ phân tích. Không dùng để chọn radius theo PPL.

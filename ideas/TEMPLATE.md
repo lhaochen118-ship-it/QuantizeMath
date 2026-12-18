@@ -2,6 +2,8 @@
 
 Ghi ngày, người đọc dự kiến, nhánh hoặc commit cơ sở, câu hỏi có thể bị bác bỏ và quyết định hiện tại. Mở thư mục trước khi bắt đầu. Ghi các ý tưởng con có giả thuyết riêng vào thư mục con.
 
+Theo quy tắc 27, đây là ghi chú nghiên cứu. Chỉ viết paper và hướng dẫn tái lập một lần sau khi hoàn tất hướng.
+
 ## Trực giác
 
 Đưa một ví dụ đơn giản, điểm yếu của phương pháp gần nhất, vì sao thay đổi có thể giúp và một tình huống nó có thể hại. Ghi nguồn đối chiếu tính mới.
@@ -16,7 +18,7 @@ Dẫn đến mã, bảng thô, thiết lập, commit hoặc hash. Báo mẫu s�
 
 ## Thực thi
 
-Ghi pseudocode, module, giao diện input/output, seed, split, đối chứng, byte, smoke test, lệnh audit, lệnh sinh cell mới và cách phục hồi cache. Trước khi chạy, lưu dự đoán và tiêu chí vào FREEZE.md trong cùng thư mục. Sau khi mở test, giữ nguyên kế hoạch và tách mọi thay đổi ra nhánh thí nghiệm riêng.
+Ghi pseudocode, module, giao diện input/output, seed, split, đối chứng, byte, smoke test, vị trí metadata và kiểm toán. Trước khi chạy, lưu dự đoán và tiêu chí vào FREEZE.md trong cùng thư mục. Sau khi mở test, giữ nguyên kế hoạch và tách mọi thay đổi ra nhánh thí nghiệm riêng.
 
 ## Điều kiện quyết định
 

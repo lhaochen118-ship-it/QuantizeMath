@@ -2,6 +2,8 @@
 
 **18/12/2026 · [Sổ tay liên phiên](../ideas/README.md)** gồm 10 hướng và các nhánh con. Ý tưởng mới cần [thư mục riêng](../ideas/TEMPLATE.md).
 
+**18/12/2026 · Minimax Rotation V9–V10** [Hồ sơ hiện hành](../ideas/01-minimax-rotation/README.md) · [Đối chứng theo bit](../ideas/01-minimax-rotation/compact-coset/README.md) · [Cận hữu hạn](../ideas/01-minimax-rotation/sharing-limit/README.md) · [Số liệu](../experiments/results/angular/schur). Kiểm lại số từ dữ liệu đã lưu bằng `python experiments/schur_audit.py`. Không lặp các thí nghiệm đã báo. Quy tắc 27 áp dụng mọi hướng.
+
 **18/12/2026 · Hướng 1, V8.3** [Paper draft](ROTATION_PAPER.md) · [Định lý P](PIVOT_THEOREM.md) · [Kết quả](ANGULAR_RESULTS.md) · [Tái lập](ANGULAR_REPRO.md). Nhánh `research/minimax-rotation-feedback`. Đọc bảng audit trước khi tạo job, không chấm lại benchmark V1–V8.3.
 
 **17/12/2026 · Hướng 1, V5.2** [Lý thuyết B1–B6](BOUNDED_THEORY.md) · [Kết quả và đặc tả](BOUNDED_RESULTS.md). Nhánh hiện tại `research/minimax-rotation-feedback`. Không lặp V5. Dùng audit từ dữ liệu đã lưu.
@@ -318,6 +320,11 @@ Mục đích: trả lời câu hỏi ở 5.5 — CV có cần thiết, hay chỉ
 ---
 
 ## 8. Hướng tiếp theo (xếp theo lợi ích / chi phí)
+
+### 18/12/2026 · Hàng đợi Minimax Rotation
+
+[V9](../ideas/01-minimax-rotation/schur-bank/README.md) và [V9.1](../ideas/01-minimax-rotation/row-regret/README.md) dùng chung ngân hàng trọng số. Tách theo checkpoint và lớp, chấm từng payload một lần. Dùng metadata và số đã lưu trước khi mở cell mới. Đã hoàn tất V9–V9.3 và kiểm V10. [V11](../ideas/01-minimax-rotation/tile-budget/README.md) vào hàng đợi cho lượt tiếp theo. Chạy đồng thời kiểm tối ưu tile và kiểm thứ tự bit. Khi xác nhận cần checkpoint lớn hơn, giữ matched byte, đo cả thời gian suy luận. Quy tắc 27 áp dụng toàn repo.
+
 
 ### Cập nhật mới nhất · 17/12/2026 · V3.2
 

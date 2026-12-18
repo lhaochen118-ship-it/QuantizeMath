@@ -1,0 +1,7 @@
+# V10 · Chốt trước kiểm chứng hữu hạn
+
+Câu hỏi hoàn toàn khác V7. Giữ số nguyên trong hộp, bắt buộc ít nhất một tọa độ chạm biên q theo trị tuyệt đối. Scale riêng liên tục, không tính bit scale. Tách chỉ mục dùng chung cho ít nhất hai hàng khỏi chỉ mục riêng từng hàng. Dự đoán minimax theo sai số bình phương là Θ_d(q⁻²) khi chia sẻ bắt buộc, Θ_d(q⁻² 2^(−2B/(d−1))) khi độc lập. Thử cận cả khi encoder biết chính xác trọng số.
+
+1. Test seed 101203. d=2,3,4,8,32, q=1,3,7,15,31. Mỗi cặp có 128 hàng chuẩn hóa từ Gaussian, 2d vector trục mang dấu, hai hướng sát nhau gây cản trở. Kiểm nghiệm Cayley liên tục, tính trực giao, decode chỉ từ ID, số ID và chứng chỉ trên từng hàng. Số bit địa chỉ ceil(log2 d), thêm h=0,2,4,6,8 bit mỗi tọa độ. Chứng nhận sai số theo cận, không fit slope từ các hàng thường rồi coi như minimax.
+2. Với d=2 tính chính xác lỗ phủ lớn nhất trên đường tròn cho phép quay cố định, Q=1,3,7,15 và h trên. Dùng khoảng cách dây cung với scale chuẩn hóa. So độ dốc log2 sai số bình phương khi tăng h. Dự đoán slope từ h=4 đến h=8 thuộc [−2,4; −1,6] cho ≥3/4 q. So với sàn chia sẻ cho hai hàng. Kiểm khoảng cách tối thiểu bằng duyệt mọi cặp hướng gốc ở d=2,3 với số mã ≤5000. So với bất đẳng thức có chứng minh, không dùng ngưỡng slope để quyết định tính đúng theorem.
+3. PASS kiểm số nếu sai số đồng nhất thức dưới 1e−11, mọi địa chỉ và phục hồi hợp lệ, không vi phạm cận vượt dung sai 1e−12. Điểm không đạt chỉ báo kiểm lại thuật toán. Tách riêng q, d cố định khỏi thực nghiệm G32 bất đối xứng và PPL. Không tuyên bố tính mới khi chưa rà đối chiếu ngoài.
